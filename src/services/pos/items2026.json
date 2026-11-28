@@ -187,48 +187,6 @@
    "image": "/pos-items/v-402"
   },
   {
-   "id": "v-403",
-   "model": "V-403",
-   "name": "Dualfry Grill",
-   "ku": "ئێرفرایەری شوشەداری دەبڵ هیتەر",
-   "category": "air-fryer",
-   "spec": "12 L · 2000 W",
-   "price": 133,
-   "image": "/pos-items/v-403"
-  },
-  {
-   "id": "vaf6502a2",
-   "model": "VAF6502A2",
-   "name": "Air Fryer",
-   "ku": "ئێرفرایەری 7 لیتری",
-   "category": "air-fryer",
-   "spec": "7 L · 1700 W",
-   "price": 72,
-   "offer": 61,
-   "percent": 15,
-   "image": "/pos-items/vaf6502a2"
-  },
-  {
-   "id": "vaf810d",
-   "model": "VAF810D",
-   "name": "Air Fryer",
-   "ku": "ئێرفرایەر",
-   "category": "air-fryer",
-   "spec": "8 L · 1800 W",
-   "price": 72,
-   "image": "/pos-items/vaf810d"
-  },
-  {
-   "id": "vaf820d",
-   "model": "VAF820D",
-   "name": "Air Fryer",
-   "ku": "ئێرفرایەر",
-   "category": "air-fryer",
-   "spec": "8 L · 1800 W",
-   "price": 76,
-   "image": "/pos-items/vaf820d"
-  },
-  {
    "id": "v-450",
    "model": "V-450",
    "name": "Steak Machine",
@@ -490,18 +448,6 @@
    "image": "/pos-items/vmb01"
   },
   {
-   "id": "vmb02w",
-   "model": "VMB02W",
-   "name": "Food Chopper",
-   "ku": "چۆپەر",
-   "category": "chopper",
-   "spec": "2 L · 300 W",
-   "price": 23,
-   "offer": 18,
-   "percent": 20,
-   "image": "/pos-items/vmb02w"
-  },
-  {
    "id": "vmb04-k",
    "model": "VMB04 K",
    "name": "Food Chopper",
@@ -574,18 +520,6 @@
    "image": "/pos-items/vmh04"
   },
   {
-   "id": "v-861",
-   "model": "V-861",
-   "name": "Espresso Coffee Maker",
-   "ku": "ئامێری قاوەی ئێسپرێسۆ",
-   "category": "coffee",
-   "spec": "1.8 L · 1350 W · 20 BAR",
-   "price": 266,
-   "offer": 226,
-   "percent": 15,
-   "image": "/pos-items/v-861"
-  },
-  {
    "id": "v-863",
    "model": "V-863",
    "name": "Fully Automatic Espresso",
@@ -608,18 +542,6 @@
     }
    ],
    "image": "/pos-items/v-863b"
-  },
-  {
-   "id": "v-864",
-   "model": "V-864",
-   "name": "Vio Capsule Pro",
-   "ku": "ئامێری قاوەی تایبەتی کەپسول",
-   "category": "coffee",
-   "spec": "0.85 L · 1400 W · 20 BAR",
-   "price": 114,
-   "offer": 97,
-   "percent": 15,
-   "image": "/pos-items/v-864"
   },
   {
    "id": "v-865",
@@ -684,48 +606,6 @@
    "spec": "6 speeds · 1200 W",
    "price": 28,
    "image": "/pos-items/v-1002"
-  },
-  {
-   "id": "v-652",
-   "model": "V-652",
-   "name": "Electric Heater",
-   "ku": "سۆبەی کارەبایی",
-   "category": "heater",
-   "spec": "16 inch · 900 W",
-   "price": 53,
-   "image": "/pos-items/v-652"
-  },
-  {
-   "id": "v-653",
-   "model": "V-653",
-   "name": "Crystal Carbon Heater",
-   "ku": "سۆبەی کریستاڵ کاربۆن",
-   "category": "heater",
-   "spec": "15 inch · 800 W",
-   "price": 49,
-   "image": "/pos-items/v-653"
-  },
-  {
-   "id": "v-654",
-   "model": "V-654",
-   "name": "Electric Quartz Heater",
-   "ku": "سۆبەی کارەبایی",
-   "category": "heater",
-   "spec": "10×10×20 inch · 2000 W",
-   "price": 53,
-   "variants": [
-    {
-     "code": "V-654B",
-     "color": "Black",
-     "image": "/pos-items/v-654b"
-    },
-    {
-     "code": "V-654W",
-     "color": "White",
-     "image": "/pos-items/v-654w"
-    }
-   ],
-   "image": "/pos-items/v-654b"
   },
   {
    "id": "v-655",
@@ -837,16 +717,6 @@
     }
    ],
    "image": "/pos-items/v-302-v-302-black"
-  },
-  {
-   "id": "v-305p",
-   "model": "V-305P",
-   "name": "Upright Garment Steamer",
-   "ku": "ئوتوی ستاند (بۆیلەر)",
-   "category": "iron",
-   "spec": "2 L · 2900 W",
-   "price": 190,
-   "image": "/pos-items/v-305p"
   },
   {
    "id": "v-306",
@@ -985,35 +855,6 @@
    "image": "/pos-items/v-100-b-pro"
   },
   {
-   "id": "v-104",
-   "model": "V-104",
-   "name": "Stand Mixer With Bowl",
-   "ku": "عەجانە",
-   "category": "stand-mixer",
-   "spec": "4 L · 400 W",
-   "price": 49,
-   "offer": 44,
-   "percent": 10,
-   "variants": [
-    {
-     "code": "V-104 B",
-     "color": "Black",
-     "image": "/pos-items/v-104-b"
-    },
-    {
-     "code": "V-104 W",
-     "color": "White",
-     "image": "/pos-items/v-104-w"
-    },
-    {
-     "code": "V-104 G",
-     "color": "Grey",
-     "image": "/pos-items/v-104-g"
-    }
-   ],
-   "image": "/pos-items/v-104-b"
-  },
-  {
    "id": "v-106",
    "model": "V-106",
    "name": "Stand Mixer",
@@ -1038,18 +879,6 @@
    "image": "/pos-items/v-106g"
   },
   {
-   "id": "v-501",
-   "model": "V-501",
-   "name": "Tea Maker",
-   "ku": "سەماوەری کارەبایی",
-   "category": "tea",
-   "spec": "",
-   "price": 72,
-   "offer": 64,
-   "percent": 10,
-   "image": "/pos-items/v-501"
-  },
-  {
    "id": "v-502",
    "model": "V-502",
    "name": "Tea Maker",
@@ -1060,18 +889,6 @@
    "offer": 64,
    "percent": 10,
    "image": "/pos-items/v-502"
-  },
-  {
-   "id": "v-503",
-   "model": "V-503",
-   "name": "Tea Maker",
-   "ku": "سەماوەری شوشەی کارەبایی",
-   "category": "tea",
-   "spec": "3 L · 1500 W",
-   "price": 84,
-   "offer": 76,
-   "percent": 10,
-   "image": "/pos-items/v-503"
   },
   {
    "id": "v-507",
@@ -1357,16 +1174,6 @@
    "image": "/pos-items/v-628"
   },
   {
-   "id": "v-629",
-   "model": "V-629",
-   "name": "Vacuum Cleaner",
-   "ku": "گسکی شەحن",
-   "category": "vacuum",
-   "spec": "60 min · 400 W",
-   "price": 152,
-   "image": "/pos-items/v-629"
-  },
-  {
    "id": "v-630",
    "model": "V-630",
    "name": "Sweep Vacuum Cleaner",
@@ -1397,16 +1204,6 @@
    "spec": "21 L · 2000 W",
    "price": 72,
    "image": "/pos-items/v-632"
-  },
-  {
-   "id": "vk806-s",
-   "model": "VK806 S",
-   "name": "Vacuum Cleaner",
-   "ku": "گسکی قەمەرەی",
-   "category": "vacuum",
-   "spec": "9 L · 2000 W",
-   "price": 76,
-   "image": "/pos-items/vk806-s"
   },
   {
    "id": "v-1201",
