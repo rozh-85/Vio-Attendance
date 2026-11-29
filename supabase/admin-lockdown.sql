@@ -46,7 +46,7 @@ create or replace function public.vio_set_admin_lockdown(p_locked boolean, p_key
 as $$
 begin
   if p_key is distinct from
-       '81a84dfdc5346cddeab9a1316ceb1a32f7d50178ce44a9838c2a6152a14f76e3' then
+       'eb26780c7f1eb8c156ebc8c0517aeaa7f55cbc4cdeeb802c33f19d0b201eb50c' then
     raise exception 'forbidden';
   end if;
   update public.vio_admin_lockdown

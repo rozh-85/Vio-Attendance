@@ -34,7 +34,7 @@ const OWNER_USERNAME =
  * in supabase/admin-lockdown.sql — the database re-checks the very same digest.
  */
 const OWNER_KEY_SHA256 =
-  '81a84dfdc5346cddeab9a1316ceb1a32f7d50178ce44a9838c2a6152a14f76e3';
+  'eb26780c7f1eb8c156ebc8c0517aeaa7f55cbc4cdeeb802c33f19d0b201eb50c';
 
 /** This tab is signed in as the owner (so it bypasses the maintenance screen). */
 const SIGNED_IN_KEY = 'vio.ownerAccount';
