@@ -12,7 +12,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Logo } from '@/components/Logo';
 import { AuthField, AuthShell, PasswordField } from '@/components/auth/AuthShell';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { ArrowRight, Building, CalendarDays, Check, CheckCircle, Clock, Eye, FileText, Logout, Menu, Pencil, Plus, Search, Trash, User, X } from '@/components/icons';
+import { ArrowRight, Building, CalendarDays, Check, CheckCircle, Clock, Download, Eye, FileText, Logout, Menu, Pencil, Plus, Search, Trash, User, X } from '@/components/icons';
 import {
   CITIES,
   GENDER_LABEL,
@@ -29,6 +29,7 @@ import {
 import { OrdersError, getOrdersStore, ordersErrorMessage } from '@/services/orders/store';
 import type { NewSalesOrder, OrderShift, OrderStatus, SellerOrder, SellerSession } from '@/services/orders/types';
 import { cn } from '@/utils/cn';
+import { exportSellerOrdersPdf } from '@/services/report/sellerOrdersPdf';
 import { FieldError, Label, inputClass } from '@/components/orders/SellerFormParts';
 import { ItemPicker } from '@/components/orders/ItemPicker';
 import { loadPriceList, type PriceListItem } from '@/services/orders/profitStore';
@@ -829,6 +830,7 @@ function SellerWorkspace({
           {!placesPage && view.kind === 'mine' && !mineError && (
             <MyOrders
               orders={mine}
+              seller={session.displayName}
               loading={loadingMine}
               onEdit={(order) => go({ kind: 'edit', order })}
               onDelete={(order) => void remove(order)}
@@ -869,11 +871,14 @@ function lockReason(o: SellerOrder): string {
  */
 function MyOrders({
   orders,
+  seller,
   loading,
   onEdit,
   onDelete,
 }: {
   orders: SellerOrder[];
+  /** Whose orders, for the PDF's title. */
+  seller: string;
   loading: boolean;
   onEdit: (order: SellerOrder) => void;
   onDelete: (order: SellerOrder) => void;
@@ -954,6 +959,19 @@ function MyOrders({
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
+        <Button
+          variant="outline"
+          className="h-11 shrink-0"
+          leftIcon={<Download width={17} height={17} />}
+          disabled={!shown.length}
+          onClick={() => {
+            const label = MY_RANGES.find((r) => r.id === range)?.label ?? 'All';
+            const period = `${range === 'all' ? 'All orders' : label}${query.trim() ? ` · search “${query.trim()}”` : ''}`;
+            exportSellerOrdersPdf({ orders: shown, seller, period });
+          }}
+        >
+          Export PDF
+        </Button>
       </div>
 
       <Card className="overflow-hidden">
