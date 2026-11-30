@@ -377,17 +377,12 @@
    "percent": 20,
    "variants": [
     {
-     "code": "V-804B",
-     "color": "Black",
-     "image": "/pos-items/v-804b"
-    },
-    {
      "code": "V-804K",
      "color": "Beige",
      "image": "/pos-items/v-804k"
     }
    ],
-   "image": "/pos-items/v-804b"
+   "image": "/pos-items/v-804k"
   },
   {
    "id": "v-805",
@@ -797,6 +792,18 @@
     }
    ],
    "image": "/pos-items/v-106g"
+  },
+  {
+   "id": "v-501",
+   "model": "V-501",
+   "name": "Tea Maker",
+   "ku": "سەماوەری کارەبایی",
+   "category": "tea",
+   "spec": "",
+   "price": 72,
+   "offer": 64,
+   "percent": 10,
+   "image": "/pos-items/v-501"
   },
   {
    "id": "v-502",

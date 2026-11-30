@@ -139,7 +139,9 @@ export function todayPrice(item: PosItem, settings: PosSettings): { usd: number;
 }
 
 /** One more piece; the same code and colour share a line. */
-export function addItem(lines: SaleLine[], item: PosItem, variant: PosVariant | undefined, settings: PosSettings): SaleLine[] {
+export function addItem(lines: SaleLine[], item: PosItem, chosen: PosVariant | undefined, settings: PosSettings): SaleLine[] {
+  // An item in one colour only has nothing to choose.
+  const variant = chosen ?? (item.variants?.length === 1 ? item.variants[0] : undefined);
   const code = variant?.code ?? item.model;
   const color = variant?.color ?? '';
   const same = lines.find((l) => l.itemId === item.id && l.code === code && l.color === color);

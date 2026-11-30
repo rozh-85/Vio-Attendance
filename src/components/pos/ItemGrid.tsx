@@ -182,7 +182,7 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
   eager: boolean;
 }) {
   // No colour until one is pressed: the invoice then asks for it.
-  const [index, setIndex] = useState<number | null>(null);
+  const [index, setIndex] = useState<number | null>(item.variants?.length === 1 ? 0 : null);
   const ku = lang === 'ku';
   const variant = index === null ? undefined : item.variants?.[index];
   const price = todayPrice(item, settings);
@@ -260,7 +260,7 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
                 title={colorName(v.color, ku)}
                 aria-label={`${item.model} ${colorName(v.color, ku)}${each[i] ? ` ${t.inInvoice(each[i])}` : ''}`}
                 aria-pressed={i === index}
-                onClick={() => setIndex(i === index ? null : i)}
+                onClick={() => setIndex(i === index && item.variants!.length > 1 ? null : i)}
                 className="relative grid size-7 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
                 <span className={cn('size-4 rounded-full border border-black/15', i === index && 'ring-2 ring-[#475569] ring-offset-2 ring-offset-[#fff]')} style={{ background: COLORS[v.color]?.hex }} />
