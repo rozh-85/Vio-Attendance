@@ -236,7 +236,7 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, left, onAdd, o
             {num(price.iqd)} <span className="text-[11px] font-semibold text-ink-400">IQD</span>
           </span>
           <span className={cn('block whitespace-nowrap text-xs font-medium leading-[18px] tabular-nums text-ink-500', side)}>
-            {usd(price.usd)}
+            {item.iqd !== undefined ? t.fixedPrice : usd(price.usd)}
             {off > 0 && <s className="ms-1.5 font-normal text-ink-400">{usd(item.price)}</s>}
           </span>
         </span>

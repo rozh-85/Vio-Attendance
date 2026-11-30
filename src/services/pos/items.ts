@@ -57,6 +57,7 @@ function allItems(changes: PosItemChange[]): PosItem[] {
     if (!change) return item;
     const next: PosItem = { ...item, hidden: change.hidden ?? false };
     if (change.price !== undefined) next.price = change.price;
+    if (change.iqd !== undefined && item.iqd !== undefined) next.iqd = change.iqd;
     if (change.offer === null) delete next.offer;
     else if (change.offer !== undefined) next.offer = change.offer;
     if (next.price !== item.price || next.offer !== item.offer) delete next.percent;
@@ -85,7 +86,7 @@ export function priceOf(item: PosItem, offer: PosOffer, today = new Date()): num
 
 /** The percentage off today, as the price list prints it. */
 export function percentOff(item: PosItem, price: number): number {
-  if (item.price <= 0 || price >= item.price) return 0;
+  if (item.iqd !== undefined || item.price <= 0 || price >= item.price) return 0;
   return item.percent ?? Math.round((1 - price / item.price) * 100);
 }
 

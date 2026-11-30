@@ -258,4 +258,10 @@ select v.item_id, v.color, v.qty, timestamptz '2026-11-30 11:37:00+03', v.note
   ) as v(item_id, color, qty, note)
 on conflict (item_id, color) do nothing;
 
+-- Nescafé Dolce Gusto Lungo capsules, added to the till on 30/11/2026 at a
+-- fixed 10,000 IQD: 40 boxes, counted from when this is run.
+insert into public.pos_stock (item_id, color, counted, counted_at, note)
+values ('dg-lungo', '', 40, now(), '')
+on conflict (item_id, color) do nothing;
+
 notify pgrst, 'reload schema';

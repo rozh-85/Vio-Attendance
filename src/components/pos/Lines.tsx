@@ -33,7 +33,8 @@ export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, m
   const changed = line.discount > 0 || line.price !== line.list;
   const [editing, setEditing] = useState(changed);
   const ku = lang === 'ku';
-  const variants = items.find((i) => i.id === line.itemId)?.variants ?? [];
+  const item = items.find((i) => i.id === line.itemId);
+  const variants = item?.variants ?? [];
   const missing = variants.length > 0 && !line.color;
   // The colour has its own row of circles, so the name goes without it.
   const title = variants.length ? (ku ? line.ku || line.name : line.name) : lineName(line, lang);
@@ -48,7 +49,7 @@ export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, m
           </div>
           <div className="flex items-baseline justify-between gap-3 text-[13px]">
             <span className="min-w-0 truncate text-ink-500">
-              {title} · <span className={ltrText}>{usd(line.usd)}</span>
+              {title} · {item?.iqd !== undefined ? t.fixedPrice : <span className={ltrText}>{usd(line.usd)}</span>}
             </span>
             {line.discount > 0 ? (
               <s className={cn('shrink-0 tabular-nums text-ink-400', ltrText)}>{num(gross)}</s>
