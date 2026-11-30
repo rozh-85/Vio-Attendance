@@ -199,18 +199,6 @@
    "image": "/pos-items/v-450"
   },
   {
-   "id": "v-225",
-   "model": "V-225",
-   "name": "Juicer And Blender",
-   "ku": "عەسارەی سێتی 5 کارە",
-   "category": "blender",
-   "spec": "2.5 L · 1200 W",
-   "price": 99,
-   "offer": 89,
-   "percent": 10,
-   "image": "/pos-items/v-225"
-  },
-  {
    "id": "v-226",
    "model": "V-226",
    "name": "Blender And Grinder",
@@ -245,18 +233,6 @@
    "image": "/pos-items/v-229"
   },
   {
-   "id": "v-230",
-   "model": "V-230",
-   "name": "Juice Extractor",
-   "ku": "عەسارەی 4 کارە",
-   "category": "blender",
-   "spec": "2 L · 1000 W",
-   "price": 114,
-   "offer": 97,
-   "percent": 15,
-   "image": "/pos-items/v-230"
-  },
-  {
    "id": "v-231",
    "model": "V-231",
    "name": "Table Blender",
@@ -279,16 +255,6 @@
    "offer": 89,
    "percent": 10,
    "image": "/pos-items/v-232"
-  },
-  {
-   "id": "v-806",
-   "model": "V-806",
-   "name": "Blender, Chopper & Grinder",
-   "ku": "سێتی عەسارە و چۆپەر و تاحونە",
-   "category": "blender",
-   "spec": "1.75 L · 800 W",
-   "price": 57,
-   "image": "/pos-items/v-806"
   },
   {
    "id": "v-233",
@@ -448,18 +414,6 @@
    "image": "/pos-items/vmb01"
   },
   {
-   "id": "vmb04-k",
-   "model": "VMB04 K",
-   "name": "Food Chopper",
-   "ku": "چۆپەر",
-   "category": "chopper",
-   "spec": "2 L · 300 W",
-   "price": 23,
-   "offer": 18,
-   "percent": 20,
-   "image": "/pos-items/vmb04-k"
-  },
-  {
    "id": "vmc03",
    "model": "VMC03",
    "name": "Food Chopper",
@@ -494,18 +448,6 @@
    "offer": 22,
    "percent": 20,
    "image": "/pos-items/vmh01"
-  },
-  {
-   "id": "vmh02",
-   "model": "VMH02",
-   "name": "Food Chopper",
-   "ku": "چۆپەر",
-   "category": "chopper",
-   "spec": "2 L · 300 W",
-   "price": 23,
-   "offer": 18,
-   "percent": 20,
-   "image": "/pos-items/vmh02"
   },
   {
    "id": "vmh04",
@@ -799,28 +741,6 @@
    "image": "/pos-items/v-603"
   },
   {
-   "id": "vtov-56h",
-   "model": "VTOV-56H",
-   "name": "Electric Oven",
-   "ku": "فڕنی کارەبایی",
-   "category": "oven",
-   "spec": "60 L · 2100 W",
-   "price": 133,
-   "variants": [
-    {
-     "code": "VTOV-56H B",
-     "color": "Black",
-     "image": "/pos-items/vtov-56h-b"
-    },
-    {
-     "code": "VTOV-56H G",
-     "color": "Grey",
-     "image": "/pos-items/vtov-56h-g"
-    }
-   ],
-   "image": "/pos-items/vtov-56h-b"
-  },
-  {
    "id": "v-100",
    "model": "V-100",
    "name": "Stand Mixer",
@@ -891,6 +811,18 @@
    "image": "/pos-items/v-502"
   },
   {
+   "id": "v-503",
+   "model": "V-503",
+   "name": "Tea Maker",
+   "ku": "سەماوەری شوشەی کارەبایی",
+   "category": "tea",
+   "spec": "3 L · 1500 W",
+   "price": 84,
+   "offer": 76,
+   "percent": 10,
+   "image": "/pos-items/v-503"
+  },
+  {
    "id": "v-507",
    "model": "V-507",
    "name": "Tea Maker",
@@ -899,16 +831,6 @@
    "spec": "1.5 L · 1500 W",
    "price": 49,
    "image": "/pos-items/v-507"
-  },
-  {
-   "id": "v-508",
-   "model": "V-508",
-   "name": "Tea Maker",
-   "ku": "کتری و قۆری کارەبایی",
-   "category": "tea",
-   "spec": "1.5 L · 1500 W",
-   "price": 49,
-   "image": "/pos-items/v-508"
   },
   {
    "id": "v-510",
@@ -1071,16 +993,6 @@
    "image": "/pos-items/v-523"
   },
   {
-   "id": "v-524",
-   "model": "V-524",
-   "name": "Vio Chrono Tea Maker",
-   "ku": "چایسازی کارەبایی",
-   "category": "tea",
-   "spec": "1.7 + 1.0 L · 1500 W",
-   "price": 100,
-   "image": "/pos-items/v-524"
-  },
-  {
    "id": "v-525",
    "model": "V-525",
    "name": "Vio Novo Tea Maker",
@@ -1206,72 +1118,6 @@
    "image": "/pos-items/v-632"
   },
   {
-   "id": "v-1201",
-   "model": "V-1201",
-   "name": "Vio Air Conditioner",
-   "ku": "سپلیتی جوڵاو",
-   "category": "air-cooler",
-   "spec": "12000 BTU · 1350 W",
-   "price": 285,
-   "offer": 257,
-   "percent": 10,
-   "image": "/pos-items/v-1201"
-  },
-  {
-   "id": "v-1202",
-   "model": "V-1202",
-   "name": "Vio Air Conditioner",
-   "ku": "سپلیتی جوڵاو",
-   "category": "air-cooler",
-   "spec": "12000 BTU · 1350 W",
-   "price": 285,
-   "offer": 257,
-   "percent": 10,
-   "image": "/pos-items/v-1202"
-  },
-  {
-   "id": "v-1203",
-   "model": "V-1203",
-   "name": "Vio Air Cooler",
-   "ku": "موبەریدەی جوڵاو",
-   "category": "air-cooler",
-   "spec": "5.5 L · 110 W",
-   "price": 92,
-   "variants": [
-    {
-     "code": "V-1203G",
-     "color": "Grey",
-     "image": "/pos-items/v-1203g"
-    },
-    {
-     "code": "V-1203W",
-     "color": "White",
-     "image": "/pos-items/v-1203w"
-    }
-   ],
-   "image": "/pos-items/v-1203g"
-  },
-  {
-   "id": "v-1204",
-   "model": "V-1204",
-   "name": "Vio Air Cooler",
-   "ku": "موبەریدەی جوڵاو",
-   "category": "air-cooler",
-   "spec": "52 L · 250 W",
-   "price": 253,
-   "image": "/pos-items/v-1204"
-  },
-  {
-   "id": "v-1205",
-   "model": "V-1205",
-   "name": "Vio Air Cooler",
-   "ku": "موبەریدەی جوڵاوی دەبڵ پانکە",
-   "category": "air-cooler",
-   "spec": "45 L · 220 W",
-   "price": 158,
-   "image": "/pos-items/v-1205"
-  },
-  {
    "id": "v-750",
    "model": "V-750",
    "name": "Vio Aircleaner Mini",
@@ -1330,30 +1176,6 @@
    "offer": 74,
    "percent": 10,
    "image": "/pos-items/v-900b"
-  },
-  {
-   "id": "v-903",
-   "model": "V-903",
-   "name": "Vio Slushie",
-   "ku": "ئامێری دروستکردنی ئەزبەرید",
-   "category": "cooling",
-   "spec": "1.8 L · 200 W",
-   "price": 184,
-   "offer": 166,
-   "percent": 10,
-   "variants": [
-    {
-     "code": "V-903B",
-     "color": "Black",
-     "image": "/pos-items/v-903b"
-    },
-    {
-     "code": "V-903W",
-     "color": "White",
-     "image": "/pos-items/v-903w"
-    }
-   ],
-   "image": "/pos-items/v-903b"
   }
  ]
 }
