@@ -377,12 +377,12 @@
    "percent": 20,
    "variants": [
     {
-     "code": "V-804K",
-     "color": "Beige",
-     "image": "/pos-items/v-804k"
+     "code": "V-804B",
+     "color": "Black",
+     "image": "/pos-items/v-804b"
     }
    ],
-   "image": "/pos-items/v-804k"
+   "image": "/pos-items/v-804b"
   },
   {
    "id": "v-805",
@@ -557,11 +557,6 @@
      "code": "V-655",
      "color": "White",
      "image": "/pos-items/v-655-v-655-white"
-    },
-    {
-     "code": "V-655",
-     "color": "Black",
-     "image": "/pos-items/v-655-v-655-black"
     }
    ],
    "image": "/pos-items/v-655-v-655-white"
@@ -577,16 +572,11 @@
    "variants": [
     {
      "code": "V-656",
-     "color": "White",
-     "image": "/pos-items/v-656-v-656-white"
-    },
-    {
-     "code": "V-656",
      "color": "Black",
      "image": "/pos-items/v-656-v-656-black"
     }
    ],
-   "image": "/pos-items/v-656-v-656-white"
+   "image": "/pos-items/v-656-v-656-black"
   },
   {
    "id": "v-657",
@@ -792,18 +782,6 @@
     }
    ],
    "image": "/pos-items/v-106g"
-  },
-  {
-   "id": "v-501",
-   "model": "V-501",
-   "name": "Tea Maker",
-   "ku": "سەماوەری کارەبایی",
-   "category": "tea",
-   "spec": "",
-   "price": 72,
-   "offer": 64,
-   "percent": 10,
-   "image": "/pos-items/v-501"
   },
   {
    "id": "v-502",
