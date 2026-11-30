@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { APP_NAME, BRAND, BRAND_NAME, logoSvgMarkup } from '@/brand';
-import { GENDER_LABEL, SHIFT_LABEL, STATUS_LABEL, countsAsSale, formatIqd, purchaseText } from '@/services/orders/options';
+import { GENDER_LABEL, SHIFT_LABEL, STATUS_LABEL, countsAsSale, purchaseText } from '@/services/orders/options';
 import type { SellerOrder } from '@/services/orders/types';
 
 const STATUS_PAINT: Record<string, string> = {
@@ -28,7 +28,6 @@ export function buildSellerOrdersPdfHtml({ orders, seller, period }: { orders: S
   const sales = orders.filter((o) => countsAsSale(o.status));
   const total = sales.reduce((n, o) => n + o.totalPrice, 0);
   const pieces = orders.reduce((n, o) => n + (o.quantity ?? 1), 0);
-  const count = (status: SellerOrder['status']) => orders.filter((o) => o.status === status).length;
   const when = (iso: string) => format(new Date(iso), 'd MMM yy, hh:mm a');
 
   const rows = orders
@@ -64,11 +63,7 @@ body{font-family:'Rabar 013','Segoe UI',Tahoma,Arial,sans-serif;color:#1f2937;ba
 .brand{font-size:22px;font-weight:800}.sub{font-size:9px;letter-spacing:2px;text-transform:uppercase;opacity:.8}
 .divider{width:1px;height:40px;background:#ffffff55}.title{font-size:19px;font-weight:700}.period{font-size:11px;opacity:.9;margin-top:3px}
 .when{margin-left:auto;text-align:right;font-size:10px;opacity:.9}
-.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
-.kpi{border:1px solid ${BRAND.redLine};border-radius:10px;padding:9px 12px}
-.kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.kpi span{color:#6b7280;font-size:10px}
-.kpi.main{background:${BRAND.redTint}}.kpi.main b{color:${BRAND.redDark}}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px}
 th{background:${BRAND.red};color:#fff;text-align:left;text-transform:uppercase;font-size:8.5px;letter-spacing:.5px;padding:7px 6px}
 td{padding:6px;border-bottom:1px solid #f0e2e3;vertical-align:top;overflow-wrap:anywhere}
 td b{display:block;font-weight:700}td small{display:block;color:#6b7280;font-size:9px;margin-top:1px}
@@ -84,14 +79,6 @@ tfoot td{font-weight:800;background:${BRAND.redTint};border-top:2px solid ${BRAN
 thead{display:table-header-group}tr{break-inside:avoid}
 </style></head><body>
 <div class="band"><div>${logoSvgMarkup(40, 10)}</div><div><div class="brand">${esc(BRAND_NAME)}</div><div class="sub">${esc(APP_NAME)}</div></div><div class="divider"></div><div><div class="title" dir="auto">${esc(seller)} · orders</div><div class="period">${esc(period)}</div></div><div class="when">Made<br><b>${esc(format(new Date(), 'd MMM yyyy, hh:mm a'))}</b></div></div>
-<div class="kpis">
-<div class="kpi"><b>${orders.length}</b><span>Orders</span></div>
-<div class="kpi main"><b>${esc(formatIqd(total))}</b><span>Sales (cancelled &amp; returned not counted)</span></div>
-<div class="kpi"><b>${pieces}</b><span>Pieces</span></div>
-<div class="kpi"><b>${count('new')}</b><span>New</span></div>
-<div class="kpi"><b>${count('delivered')}</b><span>Delivered</span></div>
-<div class="kpi"><b>${count('cancelled') + count('returned')}</b><span>Cancelled or returned</span></div>
-</div>
 <table>
 <colgroup><col style="width:10%"><col style="width:11%"><col style="width:9.5%"><col style="width:15%"><col style="width:11%"><col style="width:4%"><col style="width:8%"><col style="width:10%"><col style="width:7%"><col></colgroup>
 <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Delivery</th><th>Item</th><th style="text-align:right">Pcs</th><th style="text-align:right">Price</th><th>Sold on</th><th>Status</th><th>Note</th></tr></thead>

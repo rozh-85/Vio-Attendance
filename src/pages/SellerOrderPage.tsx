@@ -886,6 +886,7 @@ function MyOrders({
   const [range, setRange] = useState<MyRange>('all');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<SellerOrder | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const shown = useMemo(() => {
     const today = todayKey();
@@ -963,12 +964,7 @@ function MyOrders({
           variant="outline"
           className="h-11 shrink-0"
           leftIcon={<Download width={17} height={17} />}
-          disabled={!shown.length}
-          onClick={() => {
-            const label = MY_RANGES.find((r) => r.id === range)?.label ?? 'All';
-            const period = `${range === 'all' ? 'All orders' : label}${query.trim() ? ` · search “${query.trim()}”` : ''}`;
-            exportSellerOrdersPdf({ orders: shown, seller, period });
-          }}
+          onClick={() => setExporting(true)}
         >
           Export PDF
         </Button>
@@ -1129,6 +1125,8 @@ function MyOrders({
         </div>
       </Card>
 
+      {exporting && <ExportMonths orders={orders} seller={seller} onClose={() => setExporting(false)} />}
+
       {open && (
         <OrderDetails
           order={open}
@@ -1150,6 +1148,42 @@ function MyOrders({
         the old sheet and orders your manager has marked are locked.
       </p>
     </div>
+  );
+}
+
+/** Which month goes into the PDF: every month the seller has orders in, or all of them. */
+function ExportMonths({ orders, seller, onClose }: { orders: SellerOrder[]; seller: string; onClose: () => void }) {
+  const months = useMemo(() => {
+    const byMonth = new Map<string, SellerOrder[]>();
+    for (const o of orders) {
+      const key = format(new Date(o.createdAt), 'yyyy-MM');
+      byMonth.set(key, [...(byMonth.get(key) ?? []), o]);
+    }
+    return [...byMonth.entries()].sort(([a], [b]) => b.localeCompare(a));
+  }, [orders]);
+  const pick = (list: SellerOrder[], period: string) => {
+    const sorted = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.orderNo - a.orderNo);
+    exportSellerOrdersPdf({ orders: sorted, seller, period });
+    onClose();
+  };
+  const row = 'flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left transition hover:border-brand-300 hover:bg-brand-50';
+  return (
+    <Modal open onClose={onClose} title="Export PDF" description="Choose the month to put in the PDF.">
+      <div className="space-y-2">
+        {months.map(([key, list]) => (
+          <button key={key} type="button" className={row} onClick={() => pick(list, format(parseISO(`${key}-01`), 'MMMM yyyy'))}>
+            <span className="font-semibold text-ink-900">{format(parseISO(`${key}-01`), 'MMMM yyyy')}</span>
+            <span className="text-sm tabular-nums text-ink-500">
+              {list.length} {list.length === 1 ? 'order' : 'orders'}
+            </span>
+          </button>
+        ))}
+        <button type="button" className={cn(row, 'bg-slate-50')} onClick={() => pick(orders, 'All orders')}>
+          <span className="font-semibold text-ink-900">All months</span>
+          <span className="text-sm tabular-nums text-ink-500">{orders.length} orders</span>
+        </button>
+      </div>
+    </Modal>
   );
 }
 
