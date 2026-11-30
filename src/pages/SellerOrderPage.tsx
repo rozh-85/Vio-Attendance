@@ -8,6 +8,7 @@ import { Screen } from '@/components/Screen';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Modal } from '@/components/ui/Modal';
 import { Logo } from '@/components/Logo';
 import { AuthField, AuthShell, PasswordField } from '@/components/auth/AuthShell';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -854,8 +855,6 @@ const MY_RANGES = [
 ] as const;
 type MyRange = (typeof MY_RANGES)[number]['id'];
 
-const MY_PAGE = 20;
-
 /** Why the seller cannot change an order, for the lock's tooltip. */
 function lockReason(o: SellerOrder): string {
   if (o.status !== 'new') return `${STATUS_LABEL[o.status]} by your manager — ask them to change it.`;
@@ -881,7 +880,7 @@ function MyOrders({
 }) {
   const [range, setRange] = useState<MyRange>('all');
   const [query, setQuery] = useState('');
-  const [page, setPage] = useState(0);
+  const [open, setOpen] = useState<SellerOrder | null>(null);
 
   const shown = useMemo(() => {
     const today = todayKey();
@@ -906,11 +905,6 @@ function MyOrders({
     });
   }, [orders, range, query]);
 
-  const pages = Math.max(1, Math.ceil(shown.length / MY_PAGE));
-  useEffect(() => {
-    if (page >= pages) setPage(pages - 1);
-  }, [page, pages]);
-
   if (loading) return <p className="py-10 text-center text-ink-400">Loading…</p>;
 
   if (orders.length === 0) {
@@ -925,7 +919,8 @@ function MyOrders({
     );
   }
 
-  const rows = shown.slice(page * MY_PAGE, page * MY_PAGE + MY_PAGE);
+  // Every order at once, newest first: no pages to click through.
+  const rows = shown;
   const cell = 'px-2 py-3 sm:px-4';
 
   return (
@@ -936,10 +931,7 @@ function MyOrders({
             <button
               key={r.id}
               type="button"
-              onClick={() => {
-                setRange(r.id);
-                setPage(0);
-              }}
+              onClick={() => setRange(r.id)}
               className={cn(
                 'whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition',
                 range === r.id ? 'bg-raised text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900',
@@ -959,10 +951,7 @@ function MyOrders({
             className={cn(inputClass, 'h-11 border-slate-200 pl-10 text-sm')}
             placeholder="Search customer, phone, item or #order…"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(0);
-            }}
+            onChange={(e) => setQuery(e.target.value)}
           />
         </label>
       </div>
@@ -992,7 +981,19 @@ function MyOrders({
                 {rows.map((o) => {
                   const later = o.source === 'app' && dayKey(new Date(o.createdAt)) !== dayKey(new Date(o.enteredAt));
                   return (
-                    <tr key={o.id} className="border-b border-slate-100 align-top last:border-0 hover:bg-slate-50/60">
+                    <tr
+                      key={o.id}
+                      tabIndex={0}
+                      aria-label={`Order ${o.orderNo}, ${o.customerName}: show all details`}
+                      onClick={() => setOpen(o)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setOpen(o);
+                        }
+                      }}
+                      className="cursor-pointer border-b border-slate-100 align-top outline-none last:border-0 hover:bg-slate-50/60 focus-visible:bg-brand-50/50"
+                    >
                       <td className={cn(cell, 'sm:whitespace-nowrap')}>
                         <div className="font-mono font-bold text-ink-900">#{o.orderNo}</div>
                         <div className="whitespace-nowrap text-xs text-ink-500">
@@ -1063,7 +1064,7 @@ function MyOrders({
                           <Badge tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Badge>
                         </div>
                       </td>
-                      <td className={cn(cell, 'whitespace-nowrap text-right')}>
+                      <td className={cn(cell, 'whitespace-nowrap text-right')} onClick={(e) => o.canChange && e.stopPropagation()}>
                         {o.canChange ? (
                           <div className="inline-flex flex-col gap-1">
                             <button
@@ -1106,21 +1107,24 @@ function MyOrders({
           <span className="font-bold text-ink-700">
             {shown.length} {shown.length === 1 ? 'order' : 'orders'}
           </span>
-          {pages > 1 && (
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-ink-500">
-                Page {page + 1} of {pages}
-              </span>
-              <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-                Previous
-              </Button>
-              <Button size="sm" variant="outline" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>
-                Next
-              </Button>
-            </div>
-          )}
+          <span className="text-xs text-ink-500">Tap an order to see all of it.</span>
         </div>
       </Card>
+
+      {open && (
+        <OrderDetails
+          order={open}
+          onClose={() => setOpen(null)}
+          onEdit={() => {
+            setOpen(null);
+            onEdit(open);
+          }}
+          onDelete={() => {
+            setOpen(null);
+            onDelete(open);
+          }}
+        />
+      )}
 
       <p className="flex items-start gap-2 text-xs leading-5 text-ink-400">
         <Clock width={14} height={14} className="mt-0.5 shrink-0" />
@@ -1128,6 +1132,75 @@ function MyOrders({
         the old sheet and orders your manager has marked are locked.
       </p>
     </div>
+  );
+}
+
+/** Everything about one order, to read; changing it stays with the Edit button. */
+function OrderDetails({ order: o, onClose, onEdit, onDelete }: { order: SellerOrder; onClose: () => void; onEdit: () => void; onDelete: () => void }) {
+  const later = o.source === 'app' && dayKey(new Date(o.createdAt)) !== dayKey(new Date(o.enteredAt));
+  const when = (iso: string) => format(new Date(iso), 'EEE d MMM yyyy · hh:mm a');
+  const rows: [string, ReactNode][] = [
+    ['Date', when(o.createdAt)],
+    ['Customer', o.customerName],
+    ['Phone', <span className="font-mono">{o.customerPhone}</span>],
+    ['Second phone', o.secondPhone ? <span className="font-mono">{o.secondPhone}</span> : ''],
+    ['Gender', o.gender ? GENDER_LABEL[o.gender].en : ''],
+    ['City', o.city],
+    ['Address', o.address],
+    ['Item', [o.itemModel, o.itemCategory].filter(Boolean).join(' · ')],
+    ['Pieces', String(o.quantity ?? 1)],
+    ['Sold on', o.platform],
+    ['Shift', o.shift ? SHIFT_LABEL[o.shift].en : ''],
+    ['Bought', purchaseText(o.purchaseCount, o.purchase)],
+    ['Note', o.note.trim()],
+    ['Saved', later || o.editedAt ? when(o.enteredAt) : ''],
+    ['Edited', o.editedAt ? when(o.editedAt) : ''],
+  ];
+  return (
+    <Modal open onClose={onClose} className="max-w-lg p-0! sm:p-0!">
+      <div className="border-b border-slate-100 bg-slate-50/70 px-5 pb-4 pt-5 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2 pr-10">
+          <span className="font-mono text-lg font-bold text-ink-900">#{o.orderNo}</span>
+          <Badge tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Badge>
+          {o.source === 'import' && <Badge>Old sheet</Badge>}
+          {later && <Badge tone="warning">Added later</Badge>}
+          {o.editedAt && <Badge tone="note">Edited</Badge>}
+        </div>
+        <div className="mt-1.5 text-3xl font-bold tabular-nums text-brand-700">
+          {o.totalPrice.toLocaleString('en-US')}
+          <span className="ml-1 text-sm font-semibold text-ink-400">IQD</span>
+        </div>
+      </div>
+      <dl className="divide-y divide-slate-100 px-5 sm:px-6">
+        {rows
+          .filter(([, v]) => v !== '')
+          .map(([label, value]) => (
+            <div key={label} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-3 text-sm">
+              <dt className="text-ink-500">{label}</dt>
+              <dd dir="auto" className="min-w-0 whitespace-pre-line break-words text-left font-semibold text-ink-900">
+                {value}
+              </dd>
+            </div>
+          ))}
+      </dl>
+      <div className="border-t border-slate-100 px-5 py-4 sm:px-6">
+        {o.canChange ? (
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" leftIcon={<Pencil width={16} height={16} />} onClick={onEdit}>
+              Edit
+            </Button>
+            <Button variant="ghost" className="text-rose-600 hover:bg-rose-50" leftIcon={<Trash width={16} height={16} />} onClick={onDelete}>
+              Delete
+            </Button>
+          </div>
+        ) : (
+          <p className="flex items-start gap-2 text-xs leading-5 text-ink-500">
+            <Clock width={14} height={14} className="mt-0.5 shrink-0" />
+            {lockReason(o)}
+          </p>
+        )}
+      </div>
+    </Modal>
   );
 }
 
