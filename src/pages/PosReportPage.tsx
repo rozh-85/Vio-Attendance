@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { format } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
 import { AdminLayout } from '@/components/AdminLayout';
 import { MultiSelect, type MultiSelectOption } from '@/components/orders/MultiSelect';
 import { PriceList } from '@/components/pos/PriceList';
 import { ItemsCard, TimeCard } from '@/components/pos/ReportViews';
 import { SaleDrawer, type SaleMode } from '@/components/pos/SaleDrawer';
 import { SalesList } from '@/components/pos/SalesList';
+import { StockList } from '@/components/pos/StockList';
 import { Labelled, Segmented, SummaryCard, field } from '@/components/pos/ui';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -17,6 +18,7 @@ import { PosError, num, rateText, usd } from '@/services/pos/logic';
 import { printInvoice } from '@/services/pos/print';
 import { EMPTY_FILTERS, REPORT_PERIODS, REPORT_STATUSES, activeFilters, buildReport, describeDays, describeFilters, reportSales, type ReportFilters, type ReportPeriod, type ReportStatus } from '@/services/pos/report';
 import { printReport } from '@/services/pos/reportPrint';
+import { shelfOf, type StockRow } from '@/services/pos/stock';
 import { getPosStore, type PosSetup } from '@/services/pos/store';
 import type { Sale } from '@/services/pos/types';
 import { exportPosExcel } from '@/services/report/posExcel';
@@ -29,6 +31,7 @@ const TABS = [
   { id: 'items', label: 'Items sold' },
   { id: 'invoices', label: 'Invoices' },
   { id: 'times', label: 'Days and hours' },
+  { id: 'stock', label: 'Stock' },
   { id: 'prices', label: 'Prices and settings' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
@@ -55,10 +58,23 @@ export function PosReportPage() {
   const [error, setError] = useState<{ setup: boolean; message: string } | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [open, setOpen] = useState<{ id: string; mode: SaleMode } | null>(null);
+  // The shelf (supabase/pos-stock.sql): its rows, or why they could not be read.
+  const [stock, setStock] = useState<{ rows: StockRow[]; setup: boolean; error: string; loading: boolean }>({ rows: [], setup: false, error: '', loading: true });
   const set = (change: Partial<ReportFilters>) => setFilters((f) => ({ ...f, ...change }));
+
+  const loadStock = useCallback(async () => {
+    try {
+      const rows = await store.stock(startOfDay(new Date()));
+      setStock({ rows, setup: false, error: '', loading: false });
+    } catch (err) {
+      const setup = err instanceof PosError && err.code === 'NOT_SET_UP';
+      setStock((s) => ({ ...s, setup, error: setup ? '' : posErrorMessage(err), loading: false }));
+    }
+  }, [store]);
 
   const load = useCallback(async () => {
     void store.setup().then(setSetup);
+    void loadStock();
     try {
       setSales(await store.report());
       setError(null);
@@ -68,7 +84,7 @@ export function PosReportPage() {
     } finally {
       setLoading(false);
     }
-  }, [store]);
+  }, [store, loadStock]);
 
   useEffect(() => {
     void load();
@@ -136,7 +152,7 @@ export function PosReportPage() {
         </div>
       </div>
 
-      <Segmented<Tab> phone={2} label="POS report" value={tab} options={[...TABS]} onChange={setTab} className="mt-5 sm:w-max sm:max-w-full" />
+      <Segmented<Tab> phone={2} label="POS report" value={tab} options={[...TABS]} onChange={setTab} className="mt-5 sm:w-max sm:max-w-full max-sm:[&_[role=group]>*:last-child]:col-span-2" />
 
       <div className="mt-5 space-y-4 sm:space-y-5">
         {error && (
@@ -155,6 +171,30 @@ export function PosReportPage() {
 
         {tab === 'prices' ? (
           <PriceList store={store} setup={setup} items={items} onChanged={() => void load()} />
+        ) : tab === 'stock' ? (
+          stock.setup ? (
+            <Card className="border-amber-200 bg-amber-50/60 p-6 text-amber-900">
+              <h2 className="text-lg font-bold">One step left</h2>
+              <p className="mt-1 max-w-3xl">
+                Open Supabase, SQL editor, paste the file supabase/pos-stock.sql, press Run, then come back here. It puts in the stock moved to the winter market on 30 November 2026, and from then on every sale takes its pieces off. Until then the till sells without counting stock.
+              </p>
+              <Button className="mt-4" variant="outline" onClick={() => void loadStock()}>
+                Try again
+              </Button>
+            </Card>
+          ) : stock.error && !stock.rows.length ? (
+            <Card className="border-amber-200 bg-amber-50/60 p-6 text-amber-900">
+              <h2 className="text-lg font-bold">Could not load the stock</h2>
+              <p className="mt-1 max-w-3xl">{stock.error}</p>
+              <Button className="mt-4" variant="outline" onClick={() => void loadStock()}>
+                Try again
+              </Button>
+            </Card>
+          ) : stock.loading ? (
+            <Card className="px-5 py-16 text-center text-ink-500">Loading…</Card>
+          ) : (
+            <StockList store={store} items={items} rows={stock.rows} settings={setup.settings} onSaved={(rows) => setStock({ rows, setup: false, error: '', loading: false })} />
+          )
         ) : (
           <>
             {/* The period and a search on top, the list filters as equal fields under them. */}
@@ -249,6 +289,7 @@ export function PosReportPage() {
           store={store}
           items={items}
           settings={setup.settings}
+          shelf={shelfOf(stock.rows)}
           owner
           onChanged={changed}
           onClose={() => setOpen(null)}

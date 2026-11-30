@@ -10,8 +10,9 @@ import { Button } from '@/components/ui/Button';
 import { activeCart, addItem, changeCart, closeCart, countKey, draftFrom, isEmpty, keepDesk, loadDesk, needsColor, nextCart, openCart, repriceDesk, takeItem, type Cart, type Desk } from '@/services/pos/cart';
 import { TEXT, posErrorMessage, readLang, saveLang, type PosLang } from '@/services/pos/i18n';
 import { DEFAULT_SETTINGS, mergeItems } from '@/services/pos/items';
-import { customerOk, num, piecesOf, rateText, totalOf } from '@/services/pos/logic';
+import { PosError, customerOk, num, piecesOf, rateText, totalOf } from '@/services/pos/logic';
 import { printInvoice } from '@/services/pos/print';
+import { freeFor, piecesByKey, shelfOf, shortLines, shortText, type StockRow } from '@/services/pos/stock';
 import { getPosStore } from '@/services/pos/store';
 import type { PosItem, PosItemChange, PosSettings, PosVariant, Sale } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
@@ -38,6 +39,10 @@ export function PosPage() {
   const [last, setLast] = useState<Sale | null>(null);
   const [billOpen, setBillOpen] = useState(false);
   const [today, setToday] = useState(() => new Date());
+  // The shelf as the server last said (supabase/pos-stock.sql), and the sales
+  // this till saved since then, which that answer did not count yet.
+  const [stockRows, setStockRows] = useState<StockRow[] | null>(() => store.lastStock());
+  const [fresh, setFresh] = useState<{ at: number; sale: Sale }[]>([]);
   const search = useRef<HTMLInputElement>(null);
   const t = TEXT[lang];
 
@@ -68,7 +73,21 @@ export function PosPage() {
     setSaving(next);
   };
 
-  // Prices, the dollar and settings for every till, and what is waiting to be sent.
+  const loadStock = useCallback(async () => {
+    const started = Date.now();
+    try {
+      setStockRows(await store.stock());
+      setFresh((list) => list.filter((f) => f.at > started));
+    } catch (err) {
+      // Not set up: the till sells as before. No internet: the shelf as last read.
+      if (err instanceof PosError && err.code === 'NOT_SET_UP') {
+        setStockRows(null);
+        setFresh([]);
+      }
+    }
+  }, [store]);
+
+  // Prices, the dollar and settings for every till, what is waiting to be sent, and the shelf.
   const refresh = useCallback(async () => {
     const setup = await store.setup();
     setSettings(setup.settings);
@@ -76,8 +95,9 @@ export function PosPage() {
     setReady(true);
     await store.sync();
     setStatus(store.status());
+    await loadStock();
     setToday(new Date());
-  }, [store]);
+  }, [store, loadStock]);
 
   useEffect(() => {
     document.title = 'Vio POS';
@@ -102,6 +122,20 @@ export function PosPage() {
   }, [ready, items, settings, setDesk]);
 
   const cart = activeCart(desk);
+
+  // Stock: what the shelf holds (sales still waiting on this device off it),
+  // and what every open invoice holds of it.
+  const shelf = useMemo(
+    () => shelfOf(stockRows, [...store.waitingSales(), ...fresh.map((f) => f.sale)]),
+    // The waiting sales change with the status.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stockRows, fresh, status, store],
+  );
+  const shelfRef = useRef(shelf);
+  shelfRef.current = shelf;
+  const taken = useMemo(() => piecesByKey(desk.carts.flatMap((c) => c.lines)), [desk.carts]);
+  const takenNow = () => piecesByKey(deskRef.current.carts.flatMap((c) => c.lines));
+
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const l of cart.lines) {
@@ -112,7 +146,14 @@ export function PosPage() {
   }, [cart.lines]);
 
   const add = useCallback(
-    (item: PosItem, variant?: PosVariant) => change((c) => ({ ...c, lines: addItem(c.lines, item, variant, settings) })),
+    (item: PosItem, variant?: PosVariant) => {
+      // Never more than the shelf holds, counting every open invoice.
+      const color = (variant ?? (item.variants?.length === 1 ? item.variants[0] : undefined))?.color ?? '';
+      if (freeFor(shelfRef.current, takenNow(), item, color) <= 0) return;
+      change((c) => ({ ...c, lines: addItem(c.lines, item, variant, settings) }));
+    },
+    // takenNow reads the newest desk through its ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [settings, change],
   );
   const take = useCallback((item: PosItem, variant?: PosVariant) => change((c) => ({ ...c, lines: takeItem(c.lines, item, variant) })), [change]);
@@ -150,6 +191,13 @@ export function PosPage() {
         requestAnimationFrame(() => document.getElementById(`pos-line-${noColor.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
         return;
       }
+      // Nothing that is not on the shelf; another till may have sold it meanwhile.
+      const short = shortLines(current.lines, items, shelfRef.current, takenNow());
+      if (short.length) {
+        setErrors((e) => ({ ...e, [current.id]: t.notEnough(shortText(short)) }));
+        setBillOpen(true);
+        return;
+      }
       if (!customerOk(current)) {
         setChecked((c) => new Set(c).add(current.id));
         setErrors((e) => ({ ...e, [current.id]: t.errors.CUSTOMER_REQUIRED }));
@@ -170,9 +218,13 @@ export function PosPage() {
       setBillOpen(false);
       try {
         const sale = await store.save(draft);
+        // Off the shelf at once; the server's next answer counts it itself.
+        const at = Date.now();
+        if (!sale.pending) setFresh((f) => [...f, { at, sale }]);
         markSaving(current.id, false);
         setDesk((d) => closeCart(d, current.id));
         setLast(sale);
+        void loadStock();
         if (print) await printInvoice(sale, settings, items);
       } catch (err) {
         markSaving(current.id, false);
@@ -184,7 +236,9 @@ export function PosPage() {
         }
       }
     },
-    [settings, store, items, setDesk, t],
+    // takenNow reads the newest desk through its ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings, store, items, setDesk, t, loadStock],
   );
 
   // "/" to search, F9 to save and print.
@@ -295,13 +349,15 @@ export function PosPage() {
 
       {view === 'sell' ? (
         <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-1 md:gap-3 md:pe-3 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-5 lg:p-5 min-[90rem]:grid-cols-[216px_minmax(0,1fr)_436px] min-[137rem]:grid-cols-[248px_minmax(0,1fr)_520px] md:max-lg:py-3">
-          <ItemGrid items={items} settings={settings} counts={counts} onAdd={add} onTake={take} lang={lang} t={t} searchRef={search} />
+          <ItemGrid items={items} settings={settings} counts={counts} shelf={shelf} taken={taken} onAdd={add} onTake={take} lang={lang} t={t} searchRef={search} />
           <Bill
             cart={cart}
             change={change}
             deskSize={desk.carts.length}
             rate={settings.rate}
             items={items}
+            shelf={shelf}
+            taken={taken}
             last={last}
             saving={saving.has(cart.id)}
             error={errors[cart.id] ?? ''}
@@ -342,7 +398,7 @@ export function PosPage() {
           </div>
         </main>
       ) : (
-        <SalesView store={store} items={items} settings={settings} lang={lang} t={t} />
+        <SalesView store={store} items={items} settings={settings} shelf={shelf} onStockChange={() => void loadStock()} lang={lang} t={t} />
       )}
     </div>
   );
