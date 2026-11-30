@@ -50,6 +50,14 @@
   "Silver": {
    "ku": "سلڤەر",
    "hex": "#C5C8CB"
+  },
+  "Green": {
+   "ku": "سەوز",
+   "hex": "#3E5F50"
+  },
+  "Red": {
+   "ku": "سوور",
+   "hex": "#8C4A42"
   }
  },
  "categories": [
@@ -532,7 +540,24 @@
    "category": "hand-blender",
    "spec": "9 speeds · 1000 W",
    "price": 35,
-   "image": "/pos-items/v-1001"
+   "image": "/pos-items/v-1001",
+   "variants": [
+    {
+     "code": "V-1001 B",
+     "color": "Black",
+     "image": "/pos-items/v-1001-b"
+    },
+    {
+     "code": "V-1001 G",
+     "color": "Green",
+     "image": "/pos-items/v-1001-g"
+    },
+    {
+     "code": "V-1001 R",
+     "color": "Red",
+     "image": "/pos-items/v-1001-r"
+    }
+   ]
   },
   {
    "id": "v-1002",
