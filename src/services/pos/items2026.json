@@ -212,6 +212,18 @@
    "image": "/pos-items/v-450"
   },
   {
+   "id": "v-225",
+   "model": "V-225",
+   "name": "Juicer And Blender",
+   "ku": "عەسارەی سێتی 5 کارە",
+   "category": "blender",
+   "spec": "2.5 L · 1200 W",
+   "price": 99,
+   "offer": 89,
+   "percent": 10,
+   "image": "/pos-items/v-225"
+  },
+  {
    "id": "v-226",
    "model": "V-226",
    "name": "Blender And Grinder",
@@ -244,6 +256,18 @@
    "offer": 61,
    "percent": 20,
    "image": "/pos-items/v-229"
+  },
+  {
+   "id": "v-230",
+   "model": "V-230",
+   "name": "Juice Extractor",
+   "ku": "عەسارەی 4 کارە",
+   "category": "blender",
+   "spec": "2 L · 1000 W",
+   "price": 114,
+   "offer": 97,
+   "percent": 15,
+   "image": "/pos-items/v-230"
   },
   {
    "id": "v-231",
@@ -300,6 +324,17 @@
     }
    ],
    "image": "/pos-items/v-233b"
+  },
+  {
+   "id": "vpbj-01",
+   "model": "VPBJ-01",
+   "name": "Electric Blender",
+   "ku": "عەسارەی کارەبایی",
+   "category": "blender",
+   "spec": "",
+   "price": 0,
+   "hidden": true,
+   "image": ""
   },
   {
    "id": "v-801",

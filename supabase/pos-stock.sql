@@ -264,4 +264,36 @@ insert into public.pos_stock (item_id, color, counted, counted_at, note)
 values ('dg-lungo', '', 40, now(), '')
 on conflict (item_id, color) do nothing;
 
+-- Stock transfer #96 (گواستنەوە #96) from the first warehouse to the winter
+-- market, 01/12/2026 09:13 AM: 35 pieces, added to what is on the shelf. An
+-- item with no count gets one from the transfer. An item with a count keeps it
+-- with the pieces added, so what it sold since still comes off. A count the
+-- owner made after the transfer already has these pieces and is left alone,
+-- and the transfer is added once however often this is run.
+with transfer (item_id, color, qty, note) as (
+  values
+    ('vpbj-01', '',       1, ''),
+    ('v-302',   'Black', 30, 'Transfers #95 and #96 say 6 and 30 of V.302 without a colour.'),
+    ('v-230',   '',       2, ''),
+    ('v-225',   '',       2, '')
+),
+shelf as (
+  select e ->> 'itemId' as item_id, e ->> 'color' as color, (e ->> 'left')::integer as left_now
+    from jsonb_array_elements(public.pos_stock_tally(null)) as e
+)
+insert into public.pos_stock as p (item_id, color, counted, counted_at, note, history, updated_at)
+select t.item_id, t.color, t.qty, timestamptz '2026-12-01 09:13:00+03', t.note,
+       jsonb_build_array(jsonb_build_object('at', now(), 'by', 'transfer #96',
+         'before', coalesce(s.left_now, 0), 'after', coalesce(s.left_now, 0) + t.qty)),
+       now()
+  from transfer as t
+  left join shelf as s on s.item_id = t.item_id and s.color = t.color
+on conflict (item_id, color) do update
+   set counted    = p.counted + excluded.counted,
+       note       = case when excluded.note = '' then p.note else excluded.note end,
+       history    = p.history || excluded.history,
+       updated_at = excluded.updated_at
+ where p.counted_at < timestamptz '2026-12-01 09:13:00+03'
+   and not p.history @> '[{"by": "transfer #96"}]'::jsonb;
+
 notify pgrst, 'reload schema';
