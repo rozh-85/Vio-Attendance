@@ -280,6 +280,8 @@ export function invoiceHtml(sale: Sale, settings: PosSettings, items: PosItem[])
     (discounts ? sumRow('داشکاندن', `<i class="ltr">${percent}</i>${dinars(sale.discount)}`, 'red') : '') +
     (sale.refunded ? sumRow('گەڕاوە', dinars(sale.refunded), 'red') : '') +
     totalHtml('گشتی', net, sale.rate) +
+    // How it was paid, as the shop's paper books write it.
+    sumRow('پارەدان', sale.paidIn === 'usd' ? `بە دۆلار <bdi class="ltr">${usd(sale.rate > 0 ? net / sale.rate : 0)}</bdi>` : 'بە دینار') +
     `</div>`;
 
   return documentHtml({

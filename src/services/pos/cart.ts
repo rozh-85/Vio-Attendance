@@ -1,6 +1,6 @@
 import { priceOf } from './items';
 import { lineGross, newId, refOf, toDinars } from './logic';
-import type { PosItem, PosSettings, PosVariant, SaleDraft, SaleLine } from './types';
+import type { PaidIn, PosItem, PosSettings, PosVariant, SaleDraft, SaleLine } from './types';
 
 /** One open invoice. It is kept on the device, so a refresh never loses it. */
 export interface Cart {
@@ -13,6 +13,7 @@ export interface Cart {
   customerPhone: string;
   customerAddress: string;
   note: string;
+  paidIn: PaidIn;
 }
 
 /** Every open invoice: while one customer decides, the next one is served. */
@@ -40,6 +41,7 @@ const emptyCart = (others: Pick<Cart, 'no'>[]): Cart => ({
   customerName: '',
   customerPhone: '',
   customerAddress: '',
+  paidIn: 'iqd',
   note: '',
 });
 
@@ -230,6 +232,7 @@ export function draftFrom(cart: Cart, rate: number): SaleDraft {
     note: cart.note,
     lines: cart.lines,
     rate,
+    paidIn: cart.paidIn,
     device: deviceName(),
   };
 }

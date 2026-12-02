@@ -302,6 +302,7 @@ const toSale = (raw: Sale): Sale => ({
   total: Number(raw.total),
   refunded: Number(raw.refunded),
   rate: Number(raw.rate),
+  paidIn: raw.paidIn === 'usd' ? 'usd' : 'iqd',
   returns: (raw.returns ?? []).map((r) => ({ ...r, refund: Number(r.refund) })),
   history: raw.history ?? [],
 });

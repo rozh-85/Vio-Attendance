@@ -6,10 +6,10 @@ import { MAX_OPEN, MIN_OPEN, changeLine, isEmpty, removeLine, type Cart, type De
 import type { PosLang, PosText } from '@/services/pos/i18n';
 import { discountOf, lineTotal, num, phoneOk, piecesOf, saleLabel, subtotalOf, totalOf, usd } from '@/services/pos/logic';
 import { lineStock, type Shelf } from '@/services/pos/stock';
-import type { PosItem, Sale } from '@/services/pos/types';
+import type { PaidIn, PosItem, Sale } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
 import { LineEditor } from './Lines';
-import { Labelled, Notice, PosDialog, field, ltrText } from './ui';
+import { Labelled, Notice, PosDialog, Segmented, field, ltrText } from './ui';
 
 /** Every open invoice, one quiet tab each: the customer, and the total once there is one. The open one has an × to remove it. */
 export function CustomerTabs({ desk, saving, errors, onChoose, onAdd, onRemove, t }: {
@@ -266,6 +266,21 @@ export function Bill({ cart, change, deskSize, rate, items, shelf, taken, last, 
 
       <footer className="shrink-0 border-t border-slate-200 bg-slate-50/70 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 md:rounded-b-2xl">
         <Totals subtotal={subtotal} discount={discount} total={total} rate={rate} pieces={piecesOf(cart.lines)} t={t} />
+        {!saving && (
+          <div className="mt-2.5 flex items-center justify-between gap-3">
+            <span className="text-[13px] font-semibold text-ink-500">{t.paidIn}</span>
+            <Segmented<PaidIn>
+              small
+              label={t.paidIn}
+              value={cart.paidIn}
+              options={[
+                { id: 'iqd', label: `${t.paidInIqd} · IQD` },
+                { id: 'usd', label: `${t.paidInUsd} · $` },
+              ]}
+              onChange={(paidIn) => change((c) => ({ ...c, paidIn }))}
+            />
+          </div>
+        )}
         {!saving && <RoundDown lines={cart.lines} total={total} onCut={(id, cut) => setLines((l) => changeLine(l, id, { discount: (l.find((x) => x.id === id)?.discount ?? 0) + cut }))} t={t} />}
         {error && (
           <Notice tone="danger" className="mt-3">
@@ -343,14 +358,15 @@ function RoundDown({ lines, total, onCut, t }: { lines: Cart['lines']; total: nu
   const biggest = [...lines].sort((a, b) => lineTotal(b) - lineTotal(a))[0];
   return (
     <div className="mt-2.5 flex flex-wrap items-center gap-2">
-      <span className="text-[13px] font-semibold text-ink-500">{t.roundDown}</span>
+      {/* With two choices on a phone the buttons say it all. */}
+      <span className={cn('text-[13px] font-semibold text-ink-500', cuts.length > 1 && 'max-sm:hidden')}>{t.roundDown}</span>
       {cuts.map((cut) => (
         <button
           key={cut}
           type="button"
           disabled={lineTotal(biggest) < cut}
           onClick={() => onCut(biggest.id, cut)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 text-[13px] font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-2.5 text-[13px] font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50 sm:px-3"
         >
           <span className={cn('tabular-nums', ltrText)}>−{num(cut)}</span>
           <span className="text-brand-400">→</span>

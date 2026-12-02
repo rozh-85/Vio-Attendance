@@ -4,15 +4,15 @@ import { Pencil, Printer, Trash, Undo } from '@/components/icons';
 import { formatPhone, latinDigits } from '@/services/repairs/logic';
 import { addItem, changeLine, removeLine } from '@/services/pos/cart';
 import { posErrorMessage, type PosLang, type PosText } from '@/services/pos/i18n';
-import { discountOf, guaranteeEnd, lineTotal, netTotal, newId, num, paidFor, phoneOk, piecesOf, rateText, returnedQty, saleLabel, saleStatus, showDay, showTime, subtotalOf, totalOf } from '@/services/pos/logic';
+import { discountOf, guaranteeEnd, lineTotal, netTotal, newId, num, paidFor, phoneOk, piecesOf, rateText, returnedQty, saleLabel, saleStatus, showDay, showTime, subtotalOf, totalOf, usd } from '@/services/pos/logic';
 import { printInvoice, printReturn } from '@/services/pos/print';
 import { freeFor, lineStock, piecesByKey, plus, shortLines, shortText, type Shelf } from '@/services/pos/stock';
 import type { PosStore } from '@/services/pos/store';
-import type { PosItem, PosSettings, PosVariant, Sale, SaleReturn } from '@/services/pos/types';
+import type { PaidIn, PosItem, PosSettings, PosVariant, Sale, SaleReturn } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
 import { Totals } from './Bill';
 import { ItemAdder, LineEditor, lineName } from './Lines';
-import { Drawer, IqdInput, Labelled, Notice, Photo, StatusBadge, Stepper, field, lineImage, ltrText } from './ui';
+import { Drawer, IqdInput, Labelled, Notice, Photo, Segmented, StatusBadge, Stepper, field, lineImage, ltrText } from './ui';
 
 export type SaleMode = 'view' | 'edit' | 'return' | 'delete';
 
@@ -163,6 +163,7 @@ function ViewPanel({ sale, store, items, settings, onClose, owner, lang, t, busy
           <Fact label={t.customer}>{sale.customerName}</Fact>
           <Fact label={t.phone} ltr>{formatPhone(sale.customerPhone)}</Fact>
           <Fact label={t.dollarThen} ltr>{rateText(sale.rate)}</Fact>
+          <Fact label={t.paidIn}>{sale.paidIn === 'usd' ? `${t.paidInUsd} · ${usd(sale.total - sale.refunded > 0 && sale.rate > 0 ? (sale.total - sale.refunded) / sale.rate : 0)}` : t.paidInIqd}</Fact>
           <Fact label={t.guarantee} ltr>{showDay(guaranteeEnd(sale.soldAt))}</Fact>
           {sale.customerAddress && <Fact label={t.address} wide>{sale.customerAddress}</Fact>}
           {sale.note && <Fact label={t.note} wide>{sale.note}</Fact>}
@@ -249,6 +250,7 @@ function EditPanel({ sale, store, items, settings, shelf = null, onClose, lang, 
     customerAddress: sale.customerAddress,
     seller: sale.seller,
     note: sale.note,
+    paidIn: sale.paidIn ?? ('iqd' as PaidIn),
     lines: sale.lines.map((l) => ({ ...l })),
   }));
   const [checked, setChecked] = useState(false);
@@ -304,6 +306,17 @@ function EditPanel({ sale, store, items, settings, shelf = null, onClose, lang, 
         </Labelled>
         <Labelled label={t.phone} error={phoneBad ? t.phoneNeeded : undefined}>
           <input className={cn(field, 'max-[22.5rem]:px-2.5!', phoneBad && 'border-rose-400')} dir="ltr" inputMode="tel" value={form.customerPhone} disabled={busy} onChange={(e) => set({ customerPhone: latinDigits(e.target.value) })} />
+        </Labelled>
+        <Labelled label={t.paidIn} className="col-span-2" group>
+          <Segmented<PaidIn>
+            label={t.paidIn}
+            value={form.paidIn}
+            options={[
+              { id: 'iqd', label: `${t.paidInIqd} · IQD` },
+              { id: 'usd', label: `${t.paidInUsd} · $` },
+            ]}
+            onChange={(paidIn) => set({ paidIn })}
+          />
         </Labelled>
         <Labelled label={t.address} className="col-span-2">
           <input className={field} dir="auto" value={form.customerAddress} disabled={busy} onChange={(e) => set({ customerAddress: e.target.value })} />

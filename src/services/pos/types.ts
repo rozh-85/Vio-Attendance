@@ -123,6 +123,9 @@ export interface SaleEvent {
 }
 
 /** What the till sends: a new sale, or the new version of one. */
+/** How the customer paid: in dinars, or in dollars at the sale's rate. */
+export type PaidIn = 'iqd' | 'usd';
+
 export interface SaleDraft {
   id: string;
   ref: string;
@@ -136,6 +139,8 @@ export interface SaleDraft {
   /** Dinars for one dollar at the time. */
   rate: number;
   device: string;
+  /** Dinars when left out, as every sale was before. */
+  paidIn?: PaidIn;
 }
 
 export interface Sale extends SaleDraft {

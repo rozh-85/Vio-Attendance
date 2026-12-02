@@ -57,6 +57,10 @@ create index if not exists pos_sales_sold_idx on public.pos_sales (sold_at desc)
 create index if not exists pos_sales_phone_idx on public.pos_sales (customer_phone);
 
 -- The owner's changes to the item list: a new price, a hidden item, a new item.
+-- How the customer paid (see pos-paid-in.sql).
+alter table public.pos_sales
+  add column if not exists paid_in text not null default 'iqd' check (paid_in in ('iqd', 'usd'));
+
 create table if not exists public.pos_items (
   id         text primary key,
   data       jsonb not null check (pg_column_size(data) < 600000),
@@ -127,7 +131,8 @@ as $$
     'createdAt', s.created_at,
     'updatedAt', s.updated_at,
     'deletedAt', s.deleted_at,
-    'deleteReason', s.delete_reason);
+    'deleteReason', s.delete_reason,
+    'paidIn', s.paid_in);
 $$;
 
 revoke all on function public.pos_sale_json(public.pos_sales) from public, anon, authenticated;
@@ -284,7 +289,7 @@ begin
 
   insert into public.pos_sales
     (id, ref, sold_at, seller, customer_name, customer_phone, customer_address, note,
-     lines, subtotal, discount, total, rate, device)
+     lines, subtotal, discount, total, rate, device, paid_in)
   values
     (v_id,
      left(btrim(coalesce(p_sale ->> 'ref', '')), 20),
@@ -295,7 +300,8 @@ begin
      left(btrim(coalesce(p_sale ->> 'customerAddress', '')), 200),
      left(btrim(coalesce(p_sale ->> 'note', '')), 500),
      v_lines, v_subtotal, v_discount, v_subtotal - v_discount, v_rate,
-     left(coalesce(p_sale ->> 'device', ''), 60))
+     left(coalesce(p_sale ->> 'device', ''), 60),
+     case when p_sale ->> 'paidIn' = 'usd' then 'usd' else 'iqd' end)
   on conflict (id) do nothing
   returning * into v_row;
 
@@ -347,6 +353,8 @@ begin
          subtotal         = v_subtotal,
          discount         = v_discount,
          total            = v_subtotal - v_discount,
+         -- Left as it was when the till does not say.
+         paid_in          = case when p_sale ->> 'paidIn' in ('iqd', 'usd') then p_sale ->> 'paidIn' else paid_in end,
          updated_at       = now(),
          history          = history || jsonb_build_array(jsonb_build_object(
            'at', now(), 'action', 'edit',
