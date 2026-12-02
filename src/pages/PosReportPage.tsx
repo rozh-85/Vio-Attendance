@@ -118,6 +118,8 @@ export function PosReportPage() {
   }, [sales, items]);
 
   const itemName = (id: string) => options.items.find((o) => o.value === id)?.label ?? id;
+  // Invoices the customer paid in dollars, for the Invoices card.
+  const inDollars = invoices.filter((s) => s.paidIn === 'usd' && !s.deletedAt).length;
   const words = describeFilters(filters, itemName, (id) => categoryName(id));
   const days = describeDays(report.days);
   const opened = open ? (sales.find((s) => s.id === open.id) ?? null) : null;
@@ -252,7 +254,12 @@ export function PosReportPage() {
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6 xl:gap-3.5">
               <SummaryCard label="Net sales" icon={Wallet} accent value={num(report.net)} unit="IQD" note={usd(report.netUsd)} />
               <SummaryCard label="Items sold" icon={Layers} value={num(report.sold)} note={report.returned ? `${num(report.returned)} came back` : 'none came back'} />
-              <SummaryCard label="Invoices" icon={FileText} value={num(report.invoices)} note={`${num(report.customers)} ${report.customers === 1 ? 'customer' : 'customers'}`} />
+              <SummaryCard
+                label="Invoices"
+                icon={FileText}
+                value={num(report.invoices)}
+                note={`${num(report.customers)} ${report.customers === 1 ? 'customer' : 'customers'}${inDollars ? ` · ${num(inDollars)} paid in $` : ''}`}
+              />
               <SummaryCard label="Discounts" icon={Tag} value={num(report.discount)} unit="IQD" note="taken off prices" />
               <SummaryCard label="Raised prices" icon={TrendingUp} value={num(report.raised)} unit="IQD" note="above the list" />
               <SummaryCard label="Given back" icon={Undo} value={num(report.refunded)} unit="IQD" note="for returns" />

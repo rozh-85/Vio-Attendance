@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Pencil, Printer, Trash, Undo } from '@/components/icons';
 import { formatPhone } from '@/services/repairs/logic';
 import type { PosText } from '@/services/pos/i18n';
-import { netTotal, num, saleLabel, saleStatus, showDay, showTime } from '@/services/pos/logic';
+import { netTotal, num, saleLabel, saleStatus, showDay, showTime, usd } from '@/services/pos/logic';
 import { isEdited, isRaised } from '@/services/pos/report';
 import type { PosItem, Sale } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
@@ -14,6 +14,17 @@ import { IconButton, Photo, StatusBadge, lineImage, ltrText } from './ui';
 const PAGE = 50;
 
 export const itemsText = (sale: Sale): string => sale.lines.map((l) => (l.qty > 1 ? `${l.code} ×${l.qty}` : l.code)).join(', ');
+
+/** A green mark on a sale paid in dollars, with what it came to in dollars. */
+function DollarMark({ sale, t, className }: { sale: Sale; t: PosText; className?: string }) {
+  if (sale.paidIn !== 'usd') return null;
+  return (
+    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200', className)}>
+      $ {t.paidInUsd}
+      <span className={cn('font-semibold tabular-nums', ltrText)}>{usd(sale.rate > 0 ? netTotal(sale) / sale.rate : 0)}</span>
+    </span>
+  );
+}
 
 /** The invoices as a table — cards on a phone — with everything that can be done to each on its own row. */
 export function SalesList({ sales, items, onOpen, onPrint, marks, t }: {
@@ -102,6 +113,7 @@ export function SalesList({ sales, items, onOpen, onPrint, marks, t }: {
                 <td className={cn(td, 'text-end')}>
                   <div className="whitespace-nowrap text-[15px] font-bold tabular-nums text-ink-900"><span className={ltrText}>{num(netTotal(s))}</span></div>
                   {s.refunded > 0 && <s className={cn('text-[13px] tabular-nums text-ink-400', ltrText)}>{num(s.total)}</s>}
+                  <DollarMark sale={s} t={t} className="mt-1" />
                 </td>
                 <td className={td}>{actions(s)}</td>
               </tr>
@@ -124,6 +136,7 @@ export function SalesList({ sales, items, onOpen, onPrint, marks, t }: {
                 <div className="shrink-0 text-end">
                   <div className="text-base font-bold tabular-nums text-ink-900"><span className={ltrText}>{num(netTotal(s))}</span></div>
                   <div className="text-[13px] tabular-nums text-ink-500"><span className={ltrText}>{saleLabel(s)} · {showTime(s.soldAt)}</span></div>
+                  <DollarMark sale={s} t={t} className="mt-1" />
                 </div>
               </div>
               <div className="mt-2 truncate text-start text-[13px] text-ink-600"><span className={ltrText}>{itemsText(s)}</span></div>

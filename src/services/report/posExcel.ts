@@ -62,7 +62,7 @@ const STATUS = { sold: 'Sold', part: 'Part returned', returned: 'Returned', dele
 
 function invoicesSheet(sales: Sale[]): string {
   const rows: Rows = [
-    head(['Invoice', 'Date', 'Time', 'Customer', 'Mobile', 'Address', 'Pieces', 'Before discount', 'Discount', 'Total', 'Returned', 'Net (IQD)', 'Dollar rate', 'Status', 'Note']),
+    head(['Invoice', 'Date', 'Time', 'Customer', 'Mobile', 'Address', 'Pieces', 'Before discount', 'Discount', 'Total', 'Returned', 'Net (IQD)', 'Dollar rate', 'Paid in', 'Paid in dollars', 'Status', 'Note']),
   ];
   for (const s of sales)
     rows.push({
@@ -80,11 +80,13 @@ function invoicesSheet(sales: Sale[]): string {
         num(s.refunded),
         num(netTotal(s)),
         num(s.rate),
+        text(s.paidIn === 'usd' ? 'Dollar' : 'Dinar'),
+        s.paidIn === 'usd' ? num(Math.round((s.rate > 0 ? netTotal(s) / s.rate : 0) * 100) / 100, S.money) : text(''),
         text(STATUS[saleStatus(s)]),
         text([s.note, s.deleteReason].filter(Boolean).join(' · ')),
       ],
     });
-  return sheetXml(rows, [10, 12, 8, 22, 15, 26, 8, 15, 12, 14, 12, 14, 12, 14, 30], { freezeHeader: true, autoFilterColumns: 15 });
+  return sheetXml(rows, [10, 12, 8, 22, 15, 26, 8, 15, 12, 14, 12, 14, 12, 10, 14, 14, 30], { freezeHeader: true, autoFilterColumns: 17 });
 }
 
 function linesSheet(sales: Sale[]): string {
