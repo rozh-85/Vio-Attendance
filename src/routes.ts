@@ -39,6 +39,8 @@ export const paths = {
   // Public: the till, with no sign-in. Its report is the owner's.
   pos: '/pos',
   posReport: '/rozhadmin/pos',
+  // The stock tab of that report.
+  posStock: '/rozhadmin/pos?tab=stock',
   gashbenReport: '/rozhadmin/gashben',
   gashbenPlaceReport: (id: string) => `/rozhadmin/gashben/${id}`,
   session: (id: string) => `/session/${id}`,

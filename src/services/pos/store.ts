@@ -13,6 +13,7 @@ import {
   matchesSale,
   newestFirst,
 } from './logic';
+import { tallyStock, toStockRows, type StockCount, type StockRow, type StoredCount } from './stock';
 import type { PosItemChange, PosSettings, Sale, SaleDraft, SaleReturn } from './types';
 
 /**
@@ -57,12 +58,20 @@ export interface PosStore {
   remove(id: string, reason: string, by: string): Promise<Sale>;
   /** The dollar, for every till. */
   setRate(rate: number): Promise<void>;
+  /** What is on the shelf (supabase/pos-stock.sql); `day` is the start of today, for what sold today. */
+  stock(day?: Date): Promise<StockRow[]>;
+  /** The shelf as last read, for a till with no internet; null when it was never read. */
+  lastStock(): StockRow[] | null;
+  /** Sales made on this device that the server has not counted yet. */
+  waitingSales(): Sale[];
   // The owner's side (a signed-in supervisor).
   report(): Promise<Sale[]>;
   restore(id: string): Promise<Sale>;
   saveSettings(settings: PosSettings): Promise<void>;
   saveItem(change: PosItemChange): Promise<void>;
   resetItem(id: string): Promise<void>;
+  /** New counts: each is what is on the shelf from now. */
+  setStock(counts: StockCount[], day?: Date): Promise<StockRow[]>;
 }
 
 // ── This device's storage ────────────────────────────────────────────────────
@@ -74,6 +83,10 @@ const KEYS = {
   setup: 'vio.pos.setup',
   /** A dollar rate set with no internet, still to be sent. */
   rate: 'vio.pos.rate',
+  /** The shelf as last read. */
+  stock: 'vio.pos.stock',
+  /** The counts, when there is no server at all. */
+  counts: 'vio.pos.stockCounts',
 } as const;
 
 /** How many of the server's sales are kept for looking up with no internet. */
@@ -226,6 +239,31 @@ class LocalPosStore implements PosStore {
     const { settings, changes } = await this.setup();
     write(KEYS.setup, { settings, changes: changes.filter((c) => c.id !== id) });
   }
+
+  async stock(day?: Date): Promise<StockRow[]> {
+    return tallyStock(read<StoredCount[]>(KEYS.counts, []), this.all(), day);
+  }
+
+  lastStock(): StockRow[] | null {
+    return tallyStock(read<StoredCount[]>(KEYS.counts, []), this.all());
+  }
+
+  waitingSales(): Sale[] {
+    return [];
+  }
+
+  async setStock(counts: StockCount[], day?: Date): Promise<StockRow[]> {
+    const at = new Date().toISOString();
+    const next = read<StoredCount[]>(KEYS.counts, []);
+    for (const c of counts) {
+      const i = next.findIndex((s) => s.itemId === c.itemId && s.color === c.color);
+      const row = { itemId: c.itemId, color: c.color, counted: c.qty, countedAt: at, note: i >= 0 ? next[i].note : '' };
+      if (i >= 0) next[i] = row;
+      else next.push(row);
+    }
+    write(KEYS.counts, next);
+    return this.stock(day);
+  }
 }
 
 // ── Supabase, with this device standing in when it cannot be reached ─────────
@@ -244,7 +282,7 @@ function translate(error: RpcError): PosError {
   if (/failed to fetch|networkerror|load failed|network request failed|fetch failed|aborted|timed? ?out/i.test(message))
     return new PosError('OFFLINE');
   if (/permission denied|NOT_ALLOWED|row-level security/i.test(message)) return new PosError('NOT_ALLOWED');
-  const known = /\b(SALE_[A-Z_]+|RETURN_[A-Z_]+|CUSTOMER_[A-Z_]+|RATE_[A-Z_]+)\b/.exec(message);
+  const known = /\b(SALE_[A-Z_]+|RETURN_[A-Z_]+|CUSTOMER_[A-Z_]+|RATE_[A-Z_]+|STOCK_[A-Z_]+)\b/.exec(message);
   return new PosError(known ? known[1] : message || 'UNKNOWN');
 }
 
@@ -311,6 +349,19 @@ class SupabasePosStore implements PosStore {
       throw error;
     }
     this.set('online');
+    return result.data as T;
+  }
+
+  /** The same, but stock has its own SQL file: one not run yet says nothing about the sales. */
+  private async quiet<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new PosError('OFFLINE');
+    let result: { data: unknown; error: RpcError | null };
+    try {
+      result = await this.client.rpc(fn, args).abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+    } catch (err) {
+      result = { data: null, error: { message: err instanceof Error ? err.message : 'Failed to fetch' } };
+    }
+    if (result.error) throw translate(result.error);
     return result.data as T;
   }
 
@@ -503,6 +554,31 @@ class SupabasePosStore implements PosStore {
 
   async resetItem(id: string): Promise<void> {
     await this.table(this.client.from('pos_items').delete().eq('id', id));
+  }
+
+  async stock(day?: Date): Promise<StockRow[]> {
+    try {
+      const rows = toStockRows(await this.quiet('pos_stock', { p_day: day?.toISOString() ?? null }));
+      tryWrite(KEYS.stock, rows);
+      return rows;
+    } catch (err) {
+      if (err instanceof PosError && err.code === 'NOT_SET_UP') tryWrite(KEYS.stock, null);
+      throw err;
+    }
+  }
+
+  lastStock(): StockRow[] | null {
+    return read<StockRow[] | null>(KEYS.stock, null);
+  }
+
+  waitingSales(): Sale[] {
+    return this.outbox();
+  }
+
+  async setStock(counts: StockCount[], day?: Date): Promise<StockRow[]> {
+    const rows = toStockRows(await this.quiet('pos_stock_set', { p_rows: counts, p_day: day?.toISOString() ?? null }));
+    tryWrite(KEYS.stock, rows);
+    return rows;
   }
 }
 

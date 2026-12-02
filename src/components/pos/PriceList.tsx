@@ -8,6 +8,7 @@ import { BASE_ITEMS, CATEGORIES, SHOP, categoryName, deletedItems, modelKey, sea
 import { num, toDinars } from '@/services/pos/logic';
 import type { PosSetup, PosStore } from '@/services/pos/store';
 import type { PosItem, PosItemChange, PosSettings } from '@/services/pos/types';
+import { latinDigits } from '@/services/repairs/logic';
 import { cn } from '@/utils/cn';
 import { IconButton, IqdInput, Labelled, Notice, Photo, PosDialog, SelectBox, field } from './ui';
 
@@ -75,8 +76,21 @@ export function PriceList({ store, setup, items, onChanged }: { store: PosStore;
     void run(() => (nothingElse ? store.resetItem(item.id) : store.saveItem(rest)), `${item.model} is back on the price list.`);
   }
 
-  const regular = (item: PosItem) => <DollarInput label={`${item.model} regular price`} value={item.price} onSave={(price) => price !== null && void saveItem(item, { price })} />;
-  const offer = (item: PosItem) => <DollarInput label={`${item.model} offer price`} value={item.offer ?? null} onSave={(o) => void saveItem(item, { offer: o })} empty />;
+  // An item with a fixed dinar price has no dollar price and no offer.
+  const fixed = (item: PosItem) => item.iqd !== undefined;
+  const regular = (item: PosItem) =>
+    fixed(item) ? (
+      <DinarInput label={`${item.model} fixed price in dinars`} value={item.iqd ?? 0} onSave={(iqd) => void saveItem(item, { iqd })} />
+    ) : (
+      <DollarInput label={`${item.model} regular price`} value={item.price} onSave={(price) => price !== null && void saveItem(item, { price })} />
+    );
+  const offer = (item: PosItem) =>
+    fixed(item) ? (
+      <span className="text-sm text-ink-400">Fixed in dinars</span>
+    ) : (
+      <DollarInput label={`${item.model} offer price`} value={item.offer ?? null} onSave={(o) => void saveItem(item, { offer: o })} empty />
+    );
+  const listDinars = (item: PosItem) => (fixed(item) ? num(item.iqd ?? 0) : dinars(item.price));
   const actions = (item: PosItem) => (
     <>
       {!item.custom && changes.some((c) => c.id === item.id) && <IconButton icon={Undo} label="Back to the price list" onClick={() => reset(item)} />}
@@ -160,7 +174,7 @@ export function PriceList({ store, setup, items, onChanged }: { store: PosStore;
                 <td className={cn(td, 'hidden text-sm text-ink-600 xl:table-cell')}>{categoryName(item.category)}</td>
                 <td className={td}>{regular(item)}</td>
                 <td className={td}>{offer(item)}</td>
-                <td className={cn(td, 'text-right text-sm tabular-nums text-ink-600')}>{dinars(item.price)}</td>
+                <td className={cn(td, 'text-right text-sm tabular-nums text-ink-600')}>{listDinars(item)}</td>
                 <td className={cn(td, 'text-right text-sm font-bold tabular-nums text-ink-900')}>{item.offer !== undefined ? dinars(item.offer) : '—'}</td>
                 <td className={cn(td, 'w-44')}>
                   <div className="flex items-center justify-end gap-2">{actions(item)}</div>
@@ -182,7 +196,7 @@ export function PriceList({ store, setup, items, onChanged }: { store: PosStore;
                 {actions(item)}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <Labelled label={`Regular · ${dinars(item.price)} IQD`}>{regular(item)}</Labelled>
+                <Labelled label={fixed(item) ? 'Fixed price · IQD' : `Regular · ${dinars(item.price)} IQD`}>{regular(item)}</Labelled>
                 <Labelled label={item.offer !== undefined ? `Offer · ${dinars(item.offer)} IQD` : 'Offer'}>{offer(item)}</Labelled>
               </div>
             </li>
@@ -243,6 +257,35 @@ function DeletedItems({ items, onRestore }: { items: PosItem[]; onRestore: (item
         </ul>
       )}
     </Card>
+  );
+}
+
+/** A fixed price in dinars, with its commas, saved on leaving the box or with Enter. */
+function DinarInput({ value, onSave, label }: { value: number; onSave: (n: number) => void; label: string }) {
+  const [text, setText] = useState<string | null>(null);
+  function leave() {
+    if (text === null) return;
+    const n = Number(text.replace(/\D/g, ''));
+    setText(null);
+    if (n > 0 && n !== value) onSave(n);
+  }
+  return (
+    <span className="relative block w-full lg:w-28">
+      <input
+        className={cn(field, 'h-10! pe-11 font-semibold tabular-nums')}
+        aria-label={label}
+        inputMode="numeric"
+        value={text ?? num(value)}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => {
+          const digits = latinDigits(e.target.value).replace(/\D/g, '').slice(0, 9);
+          setText(digits ? Number(digits).toLocaleString('en-US') : '');
+        }}
+        onBlur={leave}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink-400">IQD</span>
+    </span>
   );
 }
 

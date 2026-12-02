@@ -6,6 +6,7 @@ import { posErrorMessage, type PosLang, type PosText } from '@/services/pos/i18n
 import { netTotal, newestFirst, num, piecesOf, saleLabel, saleStatus, showDay } from '@/services/pos/logic';
 import { printInvoice } from '@/services/pos/print';
 import type { PosStore } from '@/services/pos/store';
+import type { Shelf } from '@/services/pos/stock';
 import type { PosItem, PosSettings, Sale, SaleStatus } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
 import { SaleDrawer, type SaleMode } from './SaleDrawer';
@@ -28,7 +29,17 @@ function rangeOf(period: Period, from: string, to: string, now = new Date()): { 
 }
 
 /** Past sales: found by day, number, customer, mobile or model; every action opens over this same page. */
-export function SalesView({ store, items, settings, lang, t }: { store: PosStore; items: PosItem[]; settings: PosSettings; lang: PosLang; t: PosText }) {
+export function SalesView({ store, items, settings, shelf, onStockChange, lang, t }: {
+  store: PosStore;
+  items: PosItem[];
+  settings: PosSettings;
+  /** Pieces on the shelf; null when stock is not kept. */
+  shelf: Shelf;
+  /** A sale was changed, returned or deleted: the shelf is read again. */
+  onStockChange: () => void;
+  lang: PosLang;
+  t: PosText;
+}) {
   const [period, setPeriod] = useState<Period>('today');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -106,6 +117,7 @@ export function SalesView({ store, items, settings, lang, t }: { store: PosStore
       setDone(`${t.invoice} ${saleLabel(sale)}: ${t.statusName.deleted}`);
     }
     void load();
+    onStockChange();
   }
 
   const todayKey = format(new Date(), 'yyyy-MM-dd');
@@ -204,6 +216,7 @@ export function SalesView({ store, items, settings, lang, t }: { store: PosStore
           store={store}
           items={items}
           settings={settings}
+          shelf={shelf}
           onChanged={changed}
           onClose={() => setOpen(null)}
           lang={lang}

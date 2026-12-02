@@ -6,7 +6,7 @@ import { describeDays, type Report } from './report';
 import type { PosItem, PosSettings } from './types';
 
 /** The report on A4, in the invoice's own look: the red band, the figures, then every item with its photo. */
-const CSS = `${INVOICE_CSS}
+export const REPORT_CSS = `${INVOICE_CSS}
 .pr-sub{flex:none;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;margin-top:6mm;padding:0 2mm}
 .pr-sub b{display:block;font-size:12.5pt;font-weight:700;line-height:1.4}
 .pr-sub span{display:block;margin-top:.4mm;font-size:9.4pt;color:var(--mid)}
@@ -83,5 +83,5 @@ export function printReport(report: Report, filters: string, items: PosItem[], s
         `<div class="pv-gap"></div><div class="pv-foot"><span class="ltr">Vio Company · www.vioappliance.com</span><span>ڕاپۆرتی فرۆشتن · ${period}</span><span>پەڕەی <bdi class="ltr">${i + 1} / ${pages.length}</bdi></span></div></section>`,
     )
     .join('')}</div>`;
-  return printPages(html, `Vio sales report ${describeDays(report.days).replace(/\//g, '-')}`, CSS);
+  return printPages(html, `Vio sales report ${describeDays(report.days).replace(/\//g, '-')}`, REPORT_CSS);
 }

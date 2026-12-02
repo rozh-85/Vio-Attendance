@@ -4,6 +4,7 @@ import { todayPrice } from '@/services/pos/cart';
 import type { PosLang, PosText } from '@/services/pos/i18n';
 import { COLORS, colorName, searchItems } from '@/services/pos/items';
 import { lineGross, lineTotal, num, usd } from '@/services/pos/logic';
+import type { LineStock } from '@/services/pos/stock';
 import type { PosItem, PosSettings, PosVariant, SaleLine } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
 import { IconButton, IqdInput, Photo, Stepper, field, lineImage, ltrText } from './ui';
@@ -16,7 +17,7 @@ export const lineName = (line: Pick<SaleLine, 'name' | 'ku' | 'color'>, lang: Po
  * remove button under its name. Price and discount wait behind one small
  * button, since most sales keep the list price; a changed one stays open.
  */
-export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, lang, t }: {
+export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, max = 999, short = null, colorLeft, lang, t }: {
   line: SaleLine;
   items: PosItem[];
   onChange: (change: Partial<SaleLine>) => void;
@@ -26,13 +27,14 @@ export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, l
   roomy?: boolean;
   lang: PosLang;
   t: PosText;
-}) {
+} & Partial<LineStock>) {
   const gross = lineGross(line);
   const raised = (line.price - line.list) * line.qty;
   const changed = line.discount > 0 || line.price !== line.list;
   const [editing, setEditing] = useState(changed);
   const ku = lang === 'ku';
-  const variants = items.find((i) => i.id === line.itemId)?.variants ?? [];
+  const item = items.find((i) => i.id === line.itemId);
+  const variants = item?.variants ?? [];
   const missing = variants.length > 0 && !line.color;
   // The colour has its own row of circles, so the name goes without it.
   const title = variants.length ? (ku ? line.ku || line.name : line.name) : lineName(line, lang);
@@ -47,7 +49,7 @@ export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, l
           </div>
           <div className="flex items-baseline justify-between gap-3 text-[13px]">
             <span className="min-w-0 truncate text-ink-500">
-              {title} · <span className={ltrText}>{usd(line.usd)}</span>
+              {title} · {item?.iqd !== undefined ? t.fixedPrice : <span className={ltrText}>{usd(line.usd)}</span>}
             </span>
             {line.discount > 0 ? (
               <s className={cn('shrink-0 tabular-nums text-ink-400', ltrText)}>{num(gross)}</s>
@@ -63,20 +65,24 @@ export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, l
           <div role="radiogroup" aria-label={t.color} className="flex flex-wrap gap-1">
             {variants.map((v) => {
               const on = v.code === line.code && v.color === line.color;
+              // A colour with none left cannot be chosen.
+              const left = colorLeft?.(v.color) ?? Infinity;
+              const none = !on && left <= 0;
+              const label = `${colorName(v.color, ku)}${Number.isFinite(left) ? ` · ${none ? t.outOfStock : t.stockLeft(Math.max(0, left))}` : ''}`;
               return (
                 <button
                   key={`${v.code}${v.color}`}
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  aria-label={colorName(v.color, ku)}
-                  title={colorName(v.color, ku)}
-                  disabled={disabled}
+                  aria-label={label}
+                  title={label}
+                  disabled={disabled || none}
                   onClick={() => onChange({ code: v.code, color: v.color, image: v.image })}
-                  className="grid size-9 place-items-center rounded-full transition hover:bg-slate-100 disabled:opacity-50"
+                  className="grid size-9 place-items-center rounded-full transition hover:bg-slate-100 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
                 >
                   <span
-                    className={cn('size-6 rounded-full border border-black/15', on && 'ring-2 ring-ink-800 ring-offset-2 ring-offset-card')}
+                    className={cn('size-6 rounded-full border border-black/15', on && 'ring-2 ring-ink-800 ring-offset-2 ring-offset-card', none && 'opacity-30')}
                     style={{ background: COLORS[v.color]?.hex }}
                   />
                 </button>
@@ -89,9 +95,11 @@ export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, l
         </div>
       )}
 
+      {short !== null && <p className="mt-2.5 text-[13px] font-semibold text-amber-700">{t.onlyLeft(short)}</p>}
+
       {/* The keys run the full width under the item, so nothing hangs under the photo. */}
       <div className="mt-3 flex items-center gap-2">
-        <Stepper wide value={line.qty} min={1} max={999} t={t} disabled={disabled} onChange={(qty) => onChange({ qty })} />
+        <Stepper wide value={line.qty} min={1} max={Math.max(1, Math.min(999, max))} t={t} disabled={disabled} onChange={(qty) => onChange({ qty })} />
         <button
           type="button"
           title={t.editPrice}
@@ -134,7 +142,15 @@ export function LineEditor({ line, items, onChange, onRemove, disabled, roomy, l
 }
 
 /** Finds an item by model or name and puts it on the invoice — inside the same panel. */
-export function ItemAdder({ items, settings, onAdd, lang, t }: { items: PosItem[]; settings: PosSettings; onAdd: (item: PosItem, variant?: PosVariant) => void; lang: PosLang; t: PosText }) {
+export function ItemAdder({ items, settings, onAdd, leftOf, lang, t }: {
+  items: PosItem[];
+  settings: PosSettings;
+  onAdd: (item: PosItem, variant?: PosVariant) => void;
+  /** Pieces that can still be added; none means out of stock. Left out when stock is not kept. */
+  leftOf?: (item: PosItem, variant?: PosVariant) => number;
+  lang: PosLang;
+  t: PosText;
+}) {
   const [query, setQuery] = useState('');
   const found = useMemo(() => {
     if (!query.trim()) return [];
@@ -151,26 +167,39 @@ export function ItemAdder({ items, settings, onAdd, lang, t }: { items: PosItem[
       </label>
       {found.length > 0 && (
         <ul className="mt-2 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
-          {found.map(({ item, variant }) => (
-            <li key={`${item.id}${variant?.code ?? ''}${variant?.color ?? ''}`}>
-              <button
-                type="button"
-                onClick={() => {
-                  onAdd(item, variant);
-                  setQuery('');
-                }}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-start transition hover:bg-slate-50"
-              >
-                <Photo image={variant?.image ?? item.image} className="size-10 rounded-lg" pad="p-1" />
-                <span className="min-w-0 flex-1">
-                  <span className={cn('block truncate text-sm font-semibold text-ink-900', ltrText, lang === 'ku' ? 'text-end' : 'text-start')}>{variant?.code ?? item.model}</span>
-                  <span className="block truncate text-[13px] text-ink-500">{lineName({ name: item.name, ku: item.ku, color: variant?.color ?? '' }, lang)}</span>
-                </span>
-                <span className={cn('text-sm font-semibold tabular-nums text-ink-900', ltrText)}>{num(todayPrice(item, settings).iqd)}</span>
-                <Plus width={17} height={17} className="text-ink-400" />
-              </button>
-            </li>
-          ))}
+          {found.map(({ item, variant }) => {
+            const left = leftOf?.(item, variant) ?? Infinity;
+            return (
+              <li key={`${item.id}${variant?.code ?? ''}${variant?.color ?? ''}`}>
+                <button
+                  type="button"
+                  disabled={left <= 0}
+                  onClick={() => {
+                    onAdd(item, variant);
+                    setQuery('');
+                  }}
+                  className="flex w-full items-center gap-3 px-3 py-2.5 text-start transition hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
+                >
+                  <Photo image={variant?.image ?? item.image} className={cn('size-10 rounded-lg', left <= 0 && 'opacity-40 grayscale')} pad="p-1" />
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block truncate text-sm font-semibold text-ink-900', ltrText, lang === 'ku' ? 'text-end' : 'text-start')}>{variant?.code ?? item.model}</span>
+                    <span className="block truncate text-[13px] text-ink-500">
+                      {lineName({ name: item.name, ku: item.ku, color: variant?.color ?? '' }, lang)}
+                      {Number.isFinite(left) && left > 0 && ` · ${t.stockLeft(left)}`}
+                    </span>
+                  </span>
+                  {left > 0 ? (
+                    <>
+                      <span className={cn('text-sm font-semibold tabular-nums text-ink-900', ltrText)}>{num(todayPrice(item, settings).iqd)}</span>
+                      <Plus width={17} height={17} className="text-ink-400" />
+                    </>
+                  ) : (
+                    <span className="text-[13px] font-semibold text-ink-400">{t.outOfStock}</span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

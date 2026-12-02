@@ -5,6 +5,7 @@ import { countKey, todayPrice } from '@/services/pos/cart';
 import { CATEGORIES, COLORS, colorName, modelKey, offerRuns, percentOff, searchItems } from '@/services/pos/items';
 import type { PosLang, PosText } from '@/services/pos/i18n';
 import { num, usd } from '@/services/pos/logic';
+import { freeFor, type Shelf } from '@/services/pos/stock';
 import type { PosItem, PosSettings, PosVariant } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
 import { Photo, field, ltrText } from './ui';
@@ -16,12 +17,20 @@ const OFFER = 'offer';
 const countsOf = (item: PosItem, counts: Map<string, number>): string =>
   [...(item.variants ?? []), { code: item.model, color: '' }].map((v) => counts.get(countKey(item.id, v.code, v.color)) ?? 0).join(',');
 
+/** In the same order, the pieces still free to sell: "3,0,3"; empty when stock is not kept. */
+const leftOf = (item: PosItem, shelf: Shelf, taken: Map<string, number>): string =>
+  shelf ? [...(item.variants ?? []).map((v) => v.color), ''].map((c) => freeFor(shelf, taken, item, c)).join(',') : '';
+
 /** Every item as a card: its photo, model, name, price in dinars and dollars — and its colours. */
-export function ItemGrid({ items, settings, counts, onAdd, onTake, lang, t, searchRef }: {
+export function ItemGrid({ items, settings, counts, shelf, taken, onAdd, onTake, lang, t, searchRef }: {
   items: PosItem[];
   settings: PosSettings;
   /** Pieces of each item and colour on the open invoice. */
   counts: Map<string, number>;
+  /** What the shelf holds; null when stock is not kept. */
+  shelf: Shelf;
+  /** What every open invoice holds. */
+  taken: Map<string, number>;
   onAdd: (item: PosItem, variant?: PosVariant) => void;
   onTake: (item: PosItem, variant?: PosVariant) => void;
   lang: PosLang;
@@ -158,7 +167,7 @@ export function ItemGrid({ items, settings, counts, onAdd, onTake, lang, t, sear
           {list.length ? (
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:gap-3.5">
               {list.map((item, i) => (
-                <ItemCard key={item.id} item={item} settings={settings} counts={countsOf(item, counts)} onAdd={onAdd} onTake={onTake} lang={lang} t={t} eager={i < 14} />
+                <ItemCard key={item.id} item={item} settings={settings} counts={countsOf(item, counts)} left={leftOf(item, shelf, taken)} onAdd={onAdd} onTake={onTake} lang={lang} t={t} eager={i < 14} />
               ))}
             </div>
           ) : (
@@ -170,11 +179,13 @@ export function ItemGrid({ items, settings, counts, onAdd, onTake, lang, t, sear
   );
 }
 
-const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake, lang, t, eager }: {
+const ItemCard = memo(function ItemCard({ item, settings, counts, left, onAdd, onTake, lang, t, eager }: {
   item: PosItem;
   settings: PosSettings;
   /** Pieces on the open invoice, one number for each colour: "0,2". */
   counts: string;
+  /** Pieces still free to sell, in the same order: "3,0,3"; empty when stock is not kept. */
+  left: string;
   onAdd: (item: PosItem, variant?: PosVariant) => void;
   onTake: (item: PosItem, variant?: PosVariant) => void;
   lang: PosLang;
@@ -193,6 +204,12 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
   const each = counts.split(',').map(Number);
   const count = each[index ?? each.length - 1] ?? 0;
   const chosen = each.some((n) => n > 0);
+  // Stock: of the chosen colour, else of the whole item.
+  const lefts = left ? left.split(',').map(Number) : null;
+  const free = lefts ? (lefts[index ?? lefts.length - 1] ?? 0) : Infinity;
+  const full = free <= 0;
+  const gone = full && count === 0;
+  const goneAt = (i: number) => !!lefts && (lefts[i] ?? 0) <= 0 && !(each[i] > 0);
   // Models, specs and prices read left to right, and stand on the side the language starts from.
   const side = cn(ltrText, ku ? 'text-end' : 'text-start');
 
@@ -205,11 +222,12 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
     >
       <button
         type="button"
+        disabled={full}
         onClick={() => onAdd(item, variant)}
-        aria-label={`${code} ${name} ${variant ? colorName(variant.color, ku) : ''} ${num(price.iqd)} IQD`}
-        className="flex flex-1 flex-col rounded-2xl text-start outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        aria-label={`${code} ${name} ${variant ? colorName(variant.color, ku) : ''} ${num(price.iqd)} IQD${lefts ? ` · ${gone ? t.outOfStock : t.stockLeft(Math.max(0, free))}` : ''}`}
+        className="flex flex-1 flex-col rounded-2xl text-start outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-default"
       >
-        <Photo image={variant?.image ?? item.image} sizes="(max-width: 640px) 45vw, 220px" eager={eager} pad="p-4" className={cn('w-full rounded-[14px]', PHOTO, item.variants && 'pb-11')} />
+        <Photo image={variant?.image ?? item.image} sizes="(max-width: 640px) 45vw, 220px" eager={eager} pad="p-4" className={cn('w-full rounded-[14px] transition', PHOTO, item.variants && 'pb-11', gone && 'opacity-40 grayscale')} />
         <span className="flex w-full flex-1 flex-col px-2 pt-3">
           <span className={cn('block text-[15px] font-bold leading-5 text-ink-900 [overflow-wrap:anywhere]', side)}>{code}</span>
           <span className="block truncate text-[13px] leading-5 text-ink-600">{name}{variant ? ` · ${colorName(variant.color, ku)}` : ''}</span>
@@ -218,7 +236,7 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
             {num(price.iqd)} <span className="text-[11px] font-semibold text-ink-400">IQD</span>
           </span>
           <span className={cn('block whitespace-nowrap text-xs font-medium leading-[18px] tabular-nums text-ink-500', side)}>
-            {usd(price.usd)}
+            {item.iqd !== undefined ? t.fixedPrice : usd(price.usd)}
             {off > 0 && <s className="ms-1.5 font-normal text-ink-400">{usd(item.price)}</s>}
           </span>
         </span>
@@ -229,8 +247,10 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
           <div role="group" aria-label={`${code} ${t.inInvoice(count)}`} className="flex h-9 items-center rounded-xl bg-slate-100 p-1 text-ink-900 [direction:ltr]">
             <StepButton label={`${t.less} ${code}`} icon={Minus} onClick={() => onTake(item, variant)} />
             <span className="min-w-0 flex-1 text-center text-sm font-bold tabular-nums">{count}</span>
-            <StepButton label={`${t.more} ${code}`} icon={Plus} onClick={() => onAdd(item, variant)} />
+            <StepButton label={`${t.more} ${code}`} icon={Plus} disabled={full} onClick={() => onAdd(item, variant)} />
           </div>
+        ) : gone ? (
+          <div className="flex h-9 w-full items-center justify-center rounded-xl bg-slate-50 text-[13px] font-semibold text-ink-400">{t.outOfStock}</div>
         ) : (
           <button
             type="button"
@@ -249,6 +269,11 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
           <span className={ltrText}>−{off}%</span>
         </span>
       )}
+      {lefts && !gone && (
+        <span className={cn('pointer-events-none absolute end-3 top-3 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold leading-4 tabular-nums shadow-sm ring-1 ring-black/5', free <= 2 ? 'text-[#b45309]' : 'text-[#334155]')}>
+          {t.stockLeft(Math.max(0, free))}
+        </span>
+      )}
       {item.variants && (
         // Over the foot of the photo, so every card keeps the same height.
         <div className={cn('pointer-events-none absolute inset-x-1.5 top-1.5 flex items-end justify-center pb-2', PHOTO)}>
@@ -258,12 +283,12 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
                 key={`${v.code}${v.color}`}
                 type="button"
                 title={colorName(v.color, ku)}
-                aria-label={`${item.model} ${colorName(v.color, ku)}${each[i] ? ` ${t.inInvoice(each[i])}` : ''}`}
+                aria-label={`${item.model} ${colorName(v.color, ku)}${each[i] ? ` ${t.inInvoice(each[i])}` : ''}${goneAt(i) ? ` · ${t.outOfStock}` : ''}`}
                 aria-pressed={i === index}
                 onClick={() => setIndex(i === index && item.variants!.length > 1 ? null : i)}
                 className="relative grid size-7 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <span className={cn('size-4 rounded-full border border-black/15', i === index && 'ring-2 ring-[#475569] ring-offset-2 ring-offset-[#fff]')} style={{ background: COLORS[v.color]?.hex }} />
+                <span className={cn('size-4 rounded-full border border-black/15', i === index && 'ring-2 ring-[#475569] ring-offset-2 ring-offset-[#fff]', goneAt(i) && 'opacity-30')} style={{ background: COLORS[v.color]?.hex }} />
                 {each[i] > 0 && i !== index && <span className="absolute end-1 top-1 size-2 rounded-full bg-[#475569] ring-2 ring-[#fff]" />}
               </button>
             ))}
@@ -277,9 +302,9 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, onAdd, onTake,
 /** The shape of a card's photo, and of what stands over it. */
 const PHOTO = 'aspect-[1/0.88]';
 
-function StepButton({ icon: Icon, label, onClick }: { icon: typeof Plus; label: string; onClick: () => void }) {
+function StepButton({ icon: Icon, label, onClick, disabled }: { icon: typeof Plus; label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="grid h-7 w-9 shrink-0 place-items-center rounded-lg bg-raised text-ink-700 shadow-sm ring-1 ring-slate-200/80 outline-none transition hover:text-ink-900 hover:ring-slate-300 focus-visible:ring-2 focus-visible:ring-brand-500">
+    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="grid h-7 w-9 shrink-0 place-items-center rounded-lg bg-raised text-ink-700 shadow-sm ring-1 ring-slate-200/80 outline-none transition hover:text-ink-900 hover:ring-slate-300 focus-visible:ring-2 focus-visible:ring-brand-500 disabled:text-ink-300 disabled:shadow-none disabled:hover:ring-slate-200/80">
       <Icon width={15} height={15} strokeWidth={2.6} />
     </button>
   );

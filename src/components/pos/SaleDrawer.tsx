@@ -6,8 +6,9 @@ import { addItem, changeLine, removeLine } from '@/services/pos/cart';
 import { posErrorMessage, type PosLang, type PosText } from '@/services/pos/i18n';
 import { discountOf, guaranteeEnd, lineTotal, netTotal, newId, num, paidFor, phoneOk, piecesOf, rateText, returnedQty, saleLabel, saleStatus, showDay, showTime, subtotalOf, totalOf } from '@/services/pos/logic';
 import { printInvoice, printReturn } from '@/services/pos/print';
+import { freeFor, lineStock, piecesByKey, plus, shortLines, shortText, type Shelf } from '@/services/pos/stock';
 import type { PosStore } from '@/services/pos/store';
-import type { PosItem, PosSettings, Sale, SaleReturn } from '@/services/pos/types';
+import type { PosItem, PosSettings, PosVariant, Sale, SaleReturn } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
 import { Totals } from './Bill';
 import { ItemAdder, LineEditor, lineName } from './Lines';
@@ -26,6 +27,8 @@ interface Props {
   onClose: () => void;
   /** The owner may put a deleted sale back. */
   owner?: boolean;
+  /** Pieces on the shelf, so a change never sells what is not there; null or left out when stock is not kept. */
+  shelf?: Shelf;
   lang: PosLang;
   t: PosText;
 }
@@ -239,7 +242,7 @@ function ViewPanel({ sale, store, items, settings, onClose, owner, lang, t, busy
 
 // ── Changing it ──────────────────────────────────────────────────────────────
 
-function EditPanel({ sale, store, items, settings, onClose, lang, t, busy, error, run, go, onDone }: PanelProps & { onDone: () => void }) {
+function EditPanel({ sale, store, items, settings, shelf = null, onClose, lang, t, busy, error, run, go, onDone }: PanelProps & { onDone: () => void }) {
   const [form, setForm] = useState(() => ({
     customerName: sale.customerName,
     customerPhone: formatPhone(sale.customerPhone),
@@ -255,10 +258,17 @@ function EditPanel({ sale, store, items, settings, onClose, lang, t, busy, error
   const phoneBad = checked && !phoneOk(form.customerPhone);
   // New items on an old sale are priced at that day's dollar.
   const then = useMemo(() => ({ ...settings, rate: sale.rate }), [settings, sale.rate]);
+  // The pieces this sale holds already are its own to keep.
+  const room = useMemo(() => plus(shelf, piecesByKey(sale.lines)), [shelf, sale.lines]);
+  const asked = piecesByKey(form.lines);
+  const short = shortLines(form.lines, items, room, asked);
+  const leftOf = room
+    ? (item: PosItem, variant?: PosVariant) => freeFor(room, asked, item, (variant ?? (item.variants?.length === 1 ? item.variants[0] : undefined))?.color ?? '')
+    : undefined;
 
   async function save(print: boolean) {
     setChecked(true);
-    if (!form.lines.length || !form.customerName.trim() || !phoneOk(form.customerPhone)) return;
+    if (!form.lines.length || !form.customerName.trim() || !phoneOk(form.customerPhone) || short.length) return;
     const next = await run(() =>
       store.update(sale.id, { id: sale.id, ref: sale.ref, soldAt: sale.soldAt, rate: sale.rate, device: sale.device, ...form }),
     );
@@ -277,7 +287,9 @@ function EditPanel({ sale, store, items, settings, onClose, lang, t, busy, error
       footer={
         <>
           <Totals subtotal={subtotalOf(form.lines)} discount={discountOf(form.lines)} total={totalOf(form.lines)} rate={sale.rate} pieces={piecesOf(form.lines)} t={t} />
-          {(error || (checked && !form.lines.length)) && <Notice tone="danger" className="mt-3">{error || t.errors.SALE_EMPTY}</Notice>}
+          {(error || (checked && (!form.lines.length || short.length > 0))) && (
+            <Notice tone="danger" className="mt-3">{error || (form.lines.length ? t.notEnough(shortText(short)) : t.errors.SALE_EMPTY)}</Notice>
+          )}
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-[1fr_1fr_1.5fr]">
             <Button variant="outline" className="px-2!" disabled={busy} onClick={() => go('view')}>{t.cancel}</Button>
             <Button variant="outline" className="px-2!" disabled={busy} onClick={() => void save(false)}>{t.saveChanges}</Button>
@@ -306,6 +318,7 @@ function EditPanel({ sale, store, items, settings, onClose, lang, t, busy, error
             key={line.id}
             line={line}
             items={items}
+            {...lineStock(line, items, room, asked)}
             disabled={busy}
             roomy
             lang={lang}
@@ -315,7 +328,7 @@ function EditPanel({ sale, store, items, settings, onClose, lang, t, busy, error
           />
         ))}
       </ul>
-      <ItemAdder items={items} settings={then} lang={lang} t={t} onAdd={(item, variant) => setLines((l) => addItem(l, item, variant, then))} />
+      <ItemAdder items={items} settings={then} leftOf={leftOf} lang={lang} t={t} onAdd={(item, variant) => (leftOf?.(item, variant) ?? 1) > 0 && setLines((l) => addItem(l, item, variant, then))} />
     </Drawer>
   );
 }

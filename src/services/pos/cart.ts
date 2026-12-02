@@ -133,6 +133,8 @@ export function deviceName(): string {
 
 /** What an item costs today, in dollars and in dinars. */
 export function todayPrice(item: PosItem, settings: PosSettings): { usd: number; iqd: number; regular: number } {
+  // A fixed dinar price stays as it is; its dollars only follow the rate, for the records.
+  if (item.iqd !== undefined) return { usd: Math.round((item.iqd / settings.rate) * 100) / 100, iqd: item.iqd, regular: item.iqd };
   const usd = priceOf(item, settings.offer);
   const dinars = (n: number) => toDinars(n, settings.rate, settings.rounding);
   return { usd, iqd: dinars(usd), regular: dinars(Math.max(item.price, usd)) };

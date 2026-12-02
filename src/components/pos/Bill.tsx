@@ -5,6 +5,7 @@ import { latinDigits, normalizePhone } from '@/services/repairs/logic';
 import { MAX_OPEN, MIN_OPEN, changeLine, isEmpty, removeLine, type Cart, type Desk } from '@/services/pos/cart';
 import type { PosLang, PosText } from '@/services/pos/i18n';
 import { discountOf, lineTotal, num, phoneOk, piecesOf, saleLabel, subtotalOf, totalOf, usd } from '@/services/pos/logic';
+import { lineStock, type Shelf } from '@/services/pos/stock';
 import type { PosItem, Sale } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
 import { LineEditor } from './Lines';
@@ -120,12 +121,16 @@ export function CustomerTabs({ desk, saving, errors, onChoose, onAdd, onRemove, 
 }
 
 /** The invoice beside the items: the customer, the lines, the total, and saving it. */
-export function Bill({ cart, change, deskSize, rate, items, last, saving, error, checked, onSave, onPrint, onClose, onBack, findCustomer, open, tabs, lang, t }: {
+export function Bill({ cart, change, deskSize, rate, items, shelf, taken, last, saving, error, checked, onSave, onPrint, onClose, onBack, findCustomer, open, tabs, lang, t }: {
   cart: Cart;
   change: (fn: (cart: Cart) => Cart) => void;
   deskSize: number;
   rate: number;
   items: PosItem[];
+  /** What the shelf holds; null when stock is not kept. */
+  shelf: Shelf;
+  /** What every open invoice holds, this one too. */
+  taken: Map<string, number>;
   /** The sale just saved, for printing it again. */
   last: Sale | null;
   saving: boolean;
@@ -228,6 +233,7 @@ export function Bill({ cart, change, deskSize, rate, items, last, saving, error,
                 key={line.id}
                 line={line}
                 items={items}
+                {...lineStock(line, items, shelf, taken)}
                 disabled={saving}
                 lang={lang}
                 t={t}

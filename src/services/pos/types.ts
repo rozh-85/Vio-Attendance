@@ -20,6 +20,11 @@ export interface PosItem {
   price: number;
   /** The price while the offer runs, in dollars. */
   offer?: number;
+  /**
+   * A fixed price in dinars, for what is not priced in dollars: the dollar
+   * rate never moves it, and it has no offer. `price` is then 0.
+   */
+  iqd?: number;
   /** What the price list prints beside it; worked out when the price was changed. */
   percent?: number;
   image: string;
@@ -61,6 +66,8 @@ export interface PosSettings {
 export interface PosItemChange {
   id: string;
   price?: number;
+  /** A new fixed price in dinars, for an item that has one. */
+  iqd?: number;
   /** null takes the offer off. */
   offer?: number | null;
   hidden?: boolean;

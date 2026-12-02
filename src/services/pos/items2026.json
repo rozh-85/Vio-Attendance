@@ -87,6 +87,11 @@
    "ku": "ئامێری قاوە"
   },
   {
+   "id": "capsules",
+   "name": "Coffee Capsules",
+   "ku": "کەپسوولی قاوە"
+  },
+  {
    "id": "cooker",
    "name": "Cookers",
    "ku": "مەنجەڵی کارەبایی"
@@ -507,6 +512,17 @@
    "spec": "2.6 L · 1350 W · 20 BAR",
    "price": 340,
    "image": "/pos-items/v-866"
+  },
+  {
+   "id": "dg-lungo",
+   "model": "DG Lungo",
+   "name": "Nescafé Dolce Gusto Lungo",
+   "ku": "کەپسوولی قاوەی لۆنگۆ",
+   "category": "capsules",
+   "spec": "16 capsules · intensity 6",
+   "price": 0,
+   "iqd": 10000,
+   "image": "/pos-items/dg-lungo"
   },
   {
    "id": "v-200",
