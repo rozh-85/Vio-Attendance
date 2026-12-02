@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle, ChevronDown, Phone, Plus, Printer, User, X } fr
 import { latinDigits, normalizePhone } from '@/services/repairs/logic';
 import { MAX_OPEN, MIN_OPEN, changeLine, isEmpty, removeLine, type Cart, type Desk } from '@/services/pos/cart';
 import type { PosLang, PosText } from '@/services/pos/i18n';
-import { discountOf, num, phoneOk, piecesOf, saleLabel, subtotalOf, totalOf, usd } from '@/services/pos/logic';
+import { discountOf, lineTotal, num, phoneOk, piecesOf, saleLabel, subtotalOf, totalOf, usd } from '@/services/pos/logic';
 import type { PosItem, Sale } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
 import { LineEditor } from './Lines';
@@ -260,6 +260,7 @@ export function Bill({ cart, change, deskSize, rate, items, last, saving, error,
 
       <footer className="shrink-0 border-t border-slate-200 bg-slate-50/70 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 md:rounded-b-2xl">
         <Totals subtotal={subtotal} discount={discount} total={total} rate={rate} pieces={piecesOf(cart.lines)} t={t} />
+        {!saving && <RoundDown lines={cart.lines} total={total} onCut={(id, cut) => setLines((l) => changeLine(l, id, { discount: (l.find((x) => x.id === id)?.discount ?? 0) + cut }))} t={t} />}
         {error && (
           <Notice tone="danger" className="mt-3">
             {error}
@@ -320,6 +321,36 @@ function IconField({ icon: I, ltr, error, children }: { icon: typeof User; ltr?:
         {children}
       </div>
       {error && <span className="mt-1.5 block text-[13px] font-medium text-rose-600">{error}</span>}
+    </div>
+  );
+}
+
+/**
+ * The small change off the total when the customer has no coins for it:
+ * 111,350 becomes 111,000. Over 500 it can also stop at the half: 111,750
+ * becomes 111,500 or 111,000. It goes on as a discount on the biggest line.
+ */
+function RoundDown({ lines, total, onCut, t }: { lines: Cart['lines']; total: number; onCut: (lineId: string, cut: number) => void; t: PosText }) {
+  const change = total % 1000;
+  if (!lines.length || total <= 0 || change <= 0) return null;
+  const cuts = change > 500 ? [change - 500, change] : [change];
+  const biggest = [...lines].sort((a, b) => lineTotal(b) - lineTotal(a))[0];
+  return (
+    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+      <span className="text-[13px] font-semibold text-ink-500">{t.roundDown}</span>
+      {cuts.map((cut) => (
+        <button
+          key={cut}
+          type="button"
+          disabled={lineTotal(biggest) < cut}
+          onClick={() => onCut(biggest.id, cut)}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 text-[13px] font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
+        >
+          <span className={cn('tabular-nums', ltrText)}>−{num(cut)}</span>
+          <span className="text-brand-400">→</span>
+          <span className={cn('tabular-nums', ltrText)}>{num(total - cut)}</span>
+        </button>
+      ))}
     </div>
   );
 }
