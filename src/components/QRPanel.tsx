@@ -1,21 +1,24 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from './ui/Button';
 
 /**
  * Displays a QR code for a URL, with the link shown below and copy / open
- * shortcuts. Employees point their phone camera at this to open the flow.
+ * shortcuts, so the link can be pasted into WhatsApp as well as scanned.
  */
 export function QRPanel({ url, caption }: { url: string; caption?: string }) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const linkRef = useRef<HTMLInputElement>(null);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      setCopyState('copied');
+      setTimeout(() => setCopyState('idle'), 1500);
     } catch {
-      /* clipboard unavailable — ignore */
+      // The browser refused the clipboard: select the link to copy by hand.
+      linkRef.current?.select();
+      setCopyState('failed');
     }
   };
 
@@ -25,12 +28,23 @@ export function QRPanel({ url, caption }: { url: string; caption?: string }) {
         <QRCodeSVG value={url} size={232} level="M" marginSize={2} />
       </div>
       {caption && <p className="mt-4 max-w-xs text-sm text-ink-500">{caption}</p>}
-      <code className="mt-3 block max-w-full truncate rounded-lg bg-slate-100 px-3 py-2 text-xs text-ink-500">
-        {url}
-      </code>
-      <div className="mt-4 flex w-full gap-2">
-        <Button variant="outline" size="sm" fullWidth onClick={copy}>
-          {copied ? 'Copied!' : 'Copy link'}
+      <input
+        ref={linkRef}
+        readOnly
+        value={url}
+        aria-label="Link"
+        dir="ltr"
+        onFocus={(e) => e.target.select()}
+        className="mt-3 block w-full truncate rounded-lg bg-slate-100 px-3 py-2 font-mono text-xs text-ink-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
+      />
+      {copyState === 'failed' && (
+        <p role="alert" className="mt-2 text-sm text-amber-700">
+          Could not copy automatically. The link is selected — copy it by hand.
+        </p>
+      )}
+      <div className="mt-3 flex w-full gap-2">
+        <Button size="sm" fullWidth onClick={copy}>
+          {copyState === 'copied' ? 'Copied!' : 'Copy link'}
         </Button>
         <Button
           variant="secondary"

@@ -18,7 +18,8 @@ workbook, and any one employee's history exports to a Vio-branded PDF.
 - **Check-In QR / Check-Out QR** → the employee scans, types their code, and is
   marked in / out. Each gate can be opened or paused independently. The QR
   rotates every 5 seconds so a forwarded screenshot won't work; a **Constant QR**
-  toggle switches to one code that lasts the whole session.
+  toggle switches to one code that lasts the whole session and shows its link
+  with a **Copy link** button, ready to paste into WhatsApp.
 - **Close session** → ends it. Nobody is checked out automatically: anyone still
   checked in becomes **Not checked out** (amber) on the session screen, in the
   employee report, in the Excel sheet and on the PDF, next to **Present**
