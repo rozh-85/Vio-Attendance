@@ -1,666 +1,761 @@
 {
- "source": "Vio Wholesale Price List 2026.pdf",
- "note": "Wholesale price of one piece in US dollars, by model. The app converts it to IQD at the owner's rate.",
+ "source": "Vio_Catalog_-_Jumla_v4.pdf",
+ "note": "Wholesale price of one piece in US dollars, by model. The app converts it to IQD at the owner's rate. `card` is the model a card shows for all its colours. `earlier` holds the models only older lists had.",
  "products": [
   {
-   "model": "V-400",
-   "name": "AIR FRYER",
+   "model": "V-501",
+   "name": "Tea Maker",
    "page": 3,
-   "usd": 83
-  },
-  {
-   "model": "V-401",
-   "name": "AIR FRYER",
-   "page": 3,
-   "usd": 59
-  },
-  {
-   "model": "V-402",
-   "name": "AIR FRYER",
-   "page": 3,
-   "usd": 66
-  },
-  {
-   "model": "V-403",
-   "name": "DUALFRY GRILL",
-   "page": 3,
-   "usd": 91
-  },
-  {
-   "model": "VAF6502A2",
-   "name": "AIR FRYER",
-   "page": 4,
    "usd": 44
-  },
-  {
-   "model": "VAF810D",
-   "name": "AIR FRYER",
-   "page": 4,
-   "usd": 44
-  },
-  {
-   "model": "VAF820D",
-   "name": "AIR FRYER",
-   "page": 4,
-   "usd": 53
-  },
-  {
-   "model": "V-450",
-   "name": "STEAK MACHINE",
-   "page": 5,
-   "usd": 106
-  },
-  {
-   "model": "V-226",
-   "name": "BLENDER AND GRINDER",
-   "page": 6,
-   "usd": 49
-  },
-  {
-   "model": "V-228",
-   "name": "JUICE EXTRACTOR",
-   "page": 6,
-   "usd": 51
-  },
-  {
-   "model": "V-225",
-   "name": "JUICER AND BLENDER",
-   "page": 6,
-   "usd": 64
-  },
-  {
-   "model": "V-229",
-   "name": "FOOD PROCESSOR",
-   "page": 7,
-   "usd": 57
-  },
-  {
-   "model": "V-230",
-   "name": "JUICE EXTRACTOR",
-   "page": 7,
-   "usd": 95
-  },
-  {
-   "model": "V-231",
-   "name": "TABLE BLENDER",
-   "page": 7,
-   "usd": 65
-  },
-  {
-   "model": "V-232",
-   "name": "SLOW JUICER & ICE CREAM",
-   "page": 7,
-   "usd": 61
-  },
-  {
-   "model": "V-806",
-   "name": "BLENDER, CHOPPER & GR",
-   "page": 8,
-   "usd": 42
-  },
-  {
-   "model": "V-233BLUE",
-   "name": "GYM BLENDER · Blue",
-   "page": 8,
-   "usd": 23
-  },
-  {
-   "model": "V-233B",
-   "name": "GYM BLENDER · Black",
-   "page": 8,
-   "usd": 23
-  },
-  {
-   "model": "V-233W",
-   "name": "GYM BLENDER · White",
-   "page": 8,
-   "usd": 23
-  },
-  {
-   "model": "V-233P",
-   "name": "GYM BLENDER · Pink",
-   "page": 8,
-   "usd": 23
-  },
-  {
-   "model": "V-801B",
-   "name": "FOOD CHOPPER · Black",
-   "page": 9,
-   "usd": 23
-  },
-  {
-   "model": "V-801K",
-   "name": "FOOD CHOPPER · Beige",
-   "page": 9,
-   "usd": 23
-  },
-  {
-   "model": "V-801W",
-   "name": "FOOD CHOPPER · White",
-   "page": 9,
-   "usd": 23
-  },
-  {
-   "model": "V-802B",
-   "name": "FOOD CHOPPER · Black",
-   "page": 9,
-   "usd": 22
-  },
-  {
-   "model": "V-802K",
-   "name": "FOOD CHOPPER · Beige",
-   "page": 9,
-   "usd": 22
-  },
-  {
-   "model": "V-803B",
-   "name": "FOOD CHOPPER · Black",
-   "page": 9,
-   "usd": 30
-  },
-  {
-   "model": "V-803K",
-   "name": "FOOD CHOPPER · Beige",
-   "page": 9,
-   "usd": 30
-  },
-  {
-   "model": "V-804B",
-   "name": "FOOD CHOPPER · Black",
-   "page": 10,
-   "usd": 19
-  },
-  {
-   "model": "V-804K",
-   "name": "FOOD CHOPPER · Beige",
-   "page": 10,
-   "usd": 19
-  },
-  {
-   "model": "V-805",
-   "name": "FOOD CHOPPER",
-   "page": 10,
-   "usd": 25
-  },
-  {
-   "model": "VMB01",
-   "name": "FOOD CHOPPER",
-   "page": 10,
-   "usd": 16
-  },
-  {
-   "model": "VMB02W",
-   "name": "FOOD CHOPPER",
-   "page": 10,
-   "usd": 16
-  },
-  {
-   "model": "VMB04 K",
-   "name": "FOOD CHOPPER",
-   "page": 10,
-   "usd": 15
-  },
-  {
-   "model": "VMC03",
-   "name": "FOOD CHOPPER",
-   "page": 11,
-   "usd": 25
-  },
-  {
-   "model": "VMC04",
-   "name": "FOOD CHOPPER",
-   "page": 11,
-   "usd": 27
-  },
-  {
-   "model": "VMH01",
-   "name": "FOOD CHOPPER",
-   "page": 11,
-   "usd": 16
-  },
-  {
-   "model": "VMH02",
-   "name": "FOOD CHOPPER",
-   "page": 11,
-   "usd": 14
-  },
-  {
-   "model": "VMH04",
-   "name": "FOOD CHOPPER",
-   "page": 11,
-   "usd": 14
-  },
-  {
-   "model": "V-863W",
-   "name": "FULLY AUTOMATIC ESPRE",
-   "page": 12,
-   "usd": 418
-  },
-  {
-   "model": "V-861",
-   "name": "ESPRESSO COFFEE MAKER",
-   "page": 12,
-   "usd": 182
-  },
-  {
-   "model": "V-864",
-   "name": "VIO CAPSULE PRO",
-   "page": 12,
-   "usd": 91
-  },
-  {
-   "model": "V-863B",
-   "name": "FULLY AUTOMATIC ESPRE",
-   "page": 12,
-   "usd": 418
-  },
-  {
-   "model": "V-200",
-   "name": "ELECTRIC PRESSURE COO",
-   "page": 13,
-   "usd": 34
-  },
-  {
-   "model": "V-1001",
-   "name": "VIO LUXMIX",
-   "page": 14,
-   "usd": 27
-  },
-  {
-   "model": "V-1002",
-   "name": "VIO BLEND",
-   "page": 14,
-   "usd": 21
-  },
-  {
-   "model": "V-807-A",
-   "name": "HAND BLENDER SET",
-   "page": 14,
-   "usd": 65
-  },
-  {
-   "model": "V-652",
-   "name": "ELECTRIC HEATER",
-   "page": 15,
-   "usd": 37
-  },
-  {
-   "model": "V-653",
-   "name": "CRYSTAL CARBON HEATER",
-   "page": 15,
-   "usd": 32
-  },
-  {
-   "model": "V-654B",
-   "name": "ELECTRIC QUARTZ HEATE",
-   "page": 15,
-   "usd": 42
-  },
-  {
-   "model": "V-654W",
-   "name": "ELECTRIC QUARTZ HEATE",
-   "page": 15,
-   "usd": 42
-  },
-  {
-   "model": "V-655",
-   "name": "CERAMIC ELECTRIC HEAT",
-   "page": 15,
-   "usd": 24
-  },
-  {
-   "model": "V-656",
-   "name": "CERAMIC ELECTRIC HEAT",
-   "page": 16,
-   "usd": 28
-  },
-  {
-   "model": "V-657",
-   "name": "CERAMIC ELECTRIC HEAT",
-   "page": 16,
-   "usd": 32
-  },
-  {
-   "model": "V-658",
-   "name": "CERAMIC ELECTRIC HEAT",
-   "page": 16,
-   "usd": 40
-  },
-  {
-   "model": "V-1101B",
-   "name": "CERAMIC ELECTRIC HEAT",
-   "page": 16,
-   "usd": 26
-  },
-  {
-   "model": "V-1101W",
-   "name": "CERAMIC ELECTRIC HEAT",
-   "page": 16,
-   "usd": 26
-  },
-  {
-   "model": "V-305P",
-   "name": "UPRIGHT GARMENT STEA",
-   "page": 17,
-   "usd": 148
-  },
-  {
-   "model": "V-308",
-   "name": "GARMENT STEAMER",
-   "page": 17,
-   "usd": 22
-  },
-  {
-   "model": "V-306G",
-   "name": "STEAM STATION",
-   "page": 17,
-   "usd": 65
-  },
-  {
-   "model": "V-306P",
-   "name": "STEAM STATION",
-   "page": 17,
-   "usd": 65
-  },
-  {
-   "model": "V-307P",
-   "name": "STEAM STATION · Purple",
-   "page": 17,
-   "usd": 43
-  },
-  {
-   "model": "V-307G",
-   "name": "STEAM STATION · Cream",
-   "page": 17,
-   "usd": 43
-  },
-  {
-   "model": "V-309",
-   "name": "STEAMEPRO X90",
-   "page": 18,
-   "usd": 28
-  },
-  {
-   "model": "V-603",
-   "name": "MEAT GRINDER",
-   "page": 19,
-   "usd": 144
-  },
-  {
-   "model": "VTOV-56H B",
-   "name": "ELECTRIC OVEN · Black",
-   "page": 20,
-   "usd": 87
-  },
-  {
-   "model": "VTOV-56H G",
-   "name": "ELECTRIC OVEN · Grey",
-   "page": 20,
-   "usd": 87
-  },
-  {
-   "model": "V-106G",
-   "name": "STAND MIXER",
-   "page": 21,
-   "usd": 148
-  },
-  {
-   "model": "V-106W",
-   "name": "STAND MIXER",
-   "page": 21,
-   "usd": 148
-  },
-  {
-   "model": "V-100 10L LG PRO",
-   "name": "STAND MIXER · Light Grey",
-   "page": 21,
-   "usd": 129
-  },
-  {
-   "model": "V-100 10L W PRO",
-   "name": "STAND MIXER · White",
-   "page": 21,
-   "usd": 129
-  },
-  {
-   "model": "V-100 B PRO",
-   "name": "STAND MIXER · Black",
-   "page": 21,
-   "usd": 129
-  },
-  {
-   "model": "V-100 DG PRO",
-   "name": "STAND MIXER · Dark Grey",
-   "page": 21,
-   "usd": 129
-  },
-  {
-   "model": "V-104 W",
-   "name": "STAND MIXER WITH BOWL",
-   "page": 21,
-   "usd": 34
   },
   {
    "model": "V-502",
-   "name": "TEA MAKER",
-   "page": 22,
+   "name": "Tea Maker",
+   "page": 3,
    "usd": 44
   },
   {
    "model": "V-507",
-   "name": "TEA MAKER",
-   "page": 22,
+   "name": "Tea Maker",
+   "page": 3,
    "usd": 29
   },
   {
    "model": "V-508",
-   "name": "TEA MAKER",
-   "page": 22,
+   "name": "Tea Maker",
+   "page": 4,
    "usd": 28
   },
   {
    "model": "V-510",
-   "name": "COOL TOUCH KETTLE",
-   "page": 23,
+   "name": "Cool Touch Kettle",
+   "page": 4,
    "usd": 19
   },
   {
    "model": "V-511",
-   "name": "COOL TOUCH KETTLE",
-   "page": 23,
+   "name": "Cool Touch Kettle",
+   "page": 4,
    "usd": 19
   },
   {
    "model": "V-512",
-   "name": "COOL TOUCH KETTLE",
-   "page": 23,
+   "name": "Cool Touch Kettle",
+   "page": 4,
    "usd": 19
   },
   {
    "model": "V-513",
-   "name": "COOL TOUCH KETTLE",
-   "page": 23,
+   "name": "Cool Touch Kettle",
+   "page": 4,
    "usd": 19
   },
   {
    "model": "V-514",
-   "name": "COOL TOUCH KETTLE",
-   "page": 23,
+   "name": "Cool Touch Kettle",
+   "page": 5,
    "usd": 21
   },
   {
    "model": "V-515",
-   "name": "COOL TOUCH KETTLE",
-   "page": 23,
+   "name": "Cool Touch Kettle",
+   "page": 5,
    "usd": 21
   },
   {
    "model": "V-516",
-   "name": "TEA MAKER",
-   "page": 24,
+   "name": "Tea Maker",
+   "page": 5,
    "usd": 57
   },
   {
    "model": "V-517A",
-   "name": "ELECTRIC KETTLE",
-   "page": 24,
-   "usd": 26
-  },
-  {
-   "model": "V-518A",
-   "name": "ELECTRIC KETTLE",
-   "page": 24,
-   "usd": 26
-  },
-  {
-   "model": "V-519A",
-   "name": "ELECTRIC KETTLE",
-   "page": 24,
+   "name": "Electric Kettle",
+   "page": 5,
    "usd": 26
   },
   {
    "model": "V-517B",
-   "name": "2-SLICE TOASTER",
-   "page": 25,
+   "name": "2-Slice Toaster",
+   "page": 5,
    "usd": 29
+  },
+  {
+   "model": "V-518A",
+   "name": "Electric Kettle",
+   "page": 6,
+   "usd": 26
   },
   {
    "model": "V-518B",
-   "name": "2-SLICE TOASTER",
-   "page": 25,
+   "name": "2-Slice Toaster",
+   "page": 6,
    "usd": 29
+  },
+  {
+   "model": "V-519A",
+   "name": "Electric Kettle",
+   "page": 6,
+   "usd": 26
   },
   {
    "model": "V-519B",
-   "name": "2-SLICE TOASTER",
-   "page": 25,
+   "name": "2-Slice Toaster",
+   "page": 6,
    "usd": 29
   },
   {
-   "model": "V-625",
-   "name": "VACUUM CLEANER",
+   "model": "V-520",
+   "name": "Vio Levitate Tea Maker",
+   "page": 7,
+   "usd": 86
+  },
+  {
+   "model": "V-521",
+   "name": "Vio Solis Tea Maker",
+   "page": 7,
+   "usd": 85
+  },
+  {
+   "model": "V-521B",
+   "name": "Vio Solis Tea Maker",
+   "page": 7,
+   "usd": 85,
+   "card": "V-521"
+  },
+  {
+   "model": "V-522",
+   "name": "Vio Umbra Tea Maker",
+   "page": 7,
+   "usd": 69
+  },
+  {
+   "model": "V-523",
+   "name": "Vio Zenith Tea Maker",
+   "page": 8,
+   "usd": 68
+  },
+  {
+   "model": "V-524",
+   "name": "Vio Chrono Tea Maker",
+   "page": 8,
+   "usd": 78
+  },
+  {
+   "model": "V-525",
+   "name": "Vio Novo Tea Maker",
+   "page": 8,
+   "usd": 60
+  },
+  {
+   "model": "V-525B",
+   "name": "Vio Novo Tea Maker",
+   "page": 8,
+   "usd": 60,
+   "card": "V-525"
+  },
+  {
+   "model": "V-525W",
+   "name": "Vio Novo Tea Maker",
+   "page": 8,
+   "usd": 60,
+   "card": "V-525"
+  },
+  {
+   "model": "V-400",
+   "name": "Air Fryer",
+   "page": 9,
+   "usd": 83
+  },
+  {
+   "model": "V-401",
+   "name": "Air Fryer",
+   "page": 9,
+   "usd": 59
+  },
+  {
+   "model": "V-402",
+   "name": "Air Fryer",
+   "page": 9,
+   "usd": 66
+  },
+  {
+   "model": "V-450",
+   "name": "Steak Machine",
+   "page": 10,
+   "usd": 106
+  },
+  {
+   "model": "V-226",
+   "name": "Blender and Grinder",
+   "page": 11,
+   "usd": 49
+  },
+  {
+   "model": "V-228",
+   "name": "Juice Extractor",
+   "page": 11,
+   "usd": 51
+  },
+  {
+   "model": "V-225",
+   "name": "Juicer and Blender",
+   "page": 11,
+   "usd": 64
+  },
+  {
+   "model": "V-229",
+   "name": "Food Processor",
+   "page": 12,
+   "usd": 57
+  },
+  {
+   "model": "V-230",
+   "name": "Juice Extractor",
+   "page": 12,
+   "usd": 95
+  },
+  {
+   "model": "V-231",
+   "name": "Table Blender",
+   "page": 12,
+   "usd": 65
+  },
+  {
+   "model": "V-232",
+   "name": "Slow Juicer & Ice Cream",
+   "page": 12,
+   "usd": 61
+  },
+  {
+   "model": "V-233P",
+   "name": "Gym Blender",
+   "page": 13,
+   "usd": 23,
+   "card": "V-233"
+  },
+  {
+   "model": "V-806",
+   "name": "Blender, Chopper & Grinder",
+   "page": 13,
+   "usd": 42
+  },
+  {
+   "model": "V-233BLUE",
+   "name": "Gym Blender",
+   "page": 13,
+   "usd": 23,
+   "card": "V-233"
+  },
+  {
+   "model": "V-233B",
+   "name": "Gym Blender",
+   "page": 13,
+   "usd": 23,
+   "card": "V-233"
+  },
+  {
+   "model": "V-233W",
+   "name": "Gym Blender",
+   "page": 13,
+   "usd": 23,
+   "card": "V-233"
+  },
+  {
+   "model": "V-801B",
+   "name": "Food Chopper",
+   "page": 14,
+   "usd": 23,
+   "card": "V-801"
+  },
+  {
+   "model": "V-801K",
+   "name": "Food Chopper",
+   "page": 14,
+   "usd": 23,
+   "card": "V-801"
+  },
+  {
+   "model": "V-801W",
+   "name": "Food Chopper",
+   "page": 14,
+   "usd": 23,
+   "card": "V-801"
+  },
+  {
+   "model": "V-802B",
+   "name": "Food Chopper",
+   "page": 14,
+   "usd": 22,
+   "card": "V-802"
+  },
+  {
+   "model": "V-802K",
+   "name": "Food Chopper",
+   "page": 14,
+   "usd": 22,
+   "card": "V-802"
+  },
+  {
+   "model": "V-803B",
+   "name": "Food Chopper",
+   "page": 14,
+   "usd": 30,
+   "card": "V-803"
+  },
+  {
+   "model": "V-803K",
+   "name": "Food Chopper",
+   "page": 14,
+   "usd": 30,
+   "card": "V-803"
+  },
+  {
+   "model": "V-804B",
+   "name": "Food Chopper",
+   "page": 15,
+   "usd": 19,
+   "card": "V-804"
+  },
+  {
+   "model": "V-804K",
+   "name": "Food Chopper",
+   "page": 15,
+   "usd": 19,
+   "card": "V-804"
+  },
+  {
+   "model": "V-805",
+   "name": "Food Chopper",
+   "page": 15,
+   "usd": 25
+  },
+  {
+   "model": "VMB01",
+   "name": "Food Chopper",
+   "page": 15,
+   "usd": 16
+  },
+  {
+   "model": "VMB04 K",
+   "name": "Food Chopper",
+   "page": 15,
+   "usd": 15
+  },
+  {
+   "model": "VMC03",
+   "name": "Food Chopper",
+   "page": 15,
+   "usd": 25
+  },
+  {
+   "model": "VMC04",
+   "name": "Food Chopper",
+   "page": 16,
+   "usd": 27
+  },
+  {
+   "model": "VMH01",
+   "name": "Food Chopper",
+   "page": 16,
+   "usd": 16
+  },
+  {
+   "model": "VMH02",
+   "name": "Food Chopper",
+   "page": 16,
+   "usd": 14
+  },
+  {
+   "model": "VMH04",
+   "name": "Food Chopper",
+   "page": 16,
+   "usd": 14
+  },
+  {
+   "model": "V-863B",
+   "name": "Fully Automatic Espresso",
+   "page": 17,
+   "usd": 418,
+   "card": "V-863"
+  },
+  {
+   "model": "V-863W",
+   "name": "Fully Automatic Espresso",
+   "page": 17,
+   "usd": 418,
+   "card": "V-863"
+  },
+  {
+   "model": "V-865",
+   "name": "Vio Series 800 Coffee Machine",
+   "page": 17,
+   "usd": 230
+  },
+  {
+   "model": "V-866",
+   "name": "Vio Series 1000 Coffee Machine",
+   "page": 17,
+   "usd": 290
+  },
+  {
+   "model": "V-200",
+   "name": "Electric Pressure Cooker",
+   "page": 18,
+   "usd": 34
+  },
+  {
+   "model": "V-1001",
+   "name": "Vio Luxmix",
+   "page": 19,
+   "usd": 27
+  },
+  {
+   "model": "V-1002",
+   "name": "Vio Blend",
+   "page": 19,
+   "usd": 21
+  },
+  {
+   "model": "V-807-A",
+   "name": "Hand Blender Set",
+   "page": 19,
+   "usd": 65
+  },
+  {
+   "model": "V-655",
+   "name": "Ceramic Electric Heater",
+   "page": 20,
+   "usd": 24
+  },
+  {
+   "model": "V-656",
+   "name": "Ceramic Electric Heater",
+   "page": 20,
+   "usd": 28
+  },
+  {
+   "model": "V-1101B",
+   "name": "Ceramic Electric Heater",
+   "page": 20,
+   "usd": 26,
+   "card": "V-1101"
+  },
+  {
+   "model": "V-1101W",
+   "name": "Ceramic Electric Heater",
+   "page": 20,
+   "usd": 26,
+   "card": "V-1101"
+  },
+  {
+   "model": "V-657",
+   "name": "Ceramic Electric Heater",
+   "page": 21,
+   "usd": 32
+  },
+  {
+   "model": "V-658",
+   "name": "Ceramic Electric Heater",
+   "page": 21,
+   "usd": 40
+  },
+  {
+   "model": "V-302",
+   "name": "Vio Steamforce Pro Steam Iron",
+   "page": 22,
+   "usd": 30
+  },
+  {
+   "model": "V-306G",
+   "name": "Steam Station",
+   "page": 22,
+   "usd": 65
+  },
+  {
+   "model": "V-306P",
+   "name": "Steam Station",
+   "page": 22,
+   "usd": 65
+  },
+  {
+   "model": "V-307P",
+   "name": "Steam Station",
+   "page": 22,
+   "usd": 43,
+   "card": "V-307"
+  },
+  {
+   "model": "V-307G",
+   "name": "Steam Station",
+   "page": 22,
+   "usd": 43,
+   "card": "V-307"
+  },
+  {
+   "model": "V-308",
+   "name": "Garment Steamer",
+   "page": 22,
+   "usd": 22
+  },
+  {
+   "model": "V-309",
+   "name": "Steamepro X90",
+   "page": 23,
+   "usd": 28
+  },
+  {
+   "model": "V-603",
+   "name": "Meat Grinder",
+   "page": 24,
+   "usd": 144
+  },
+  {
+   "model": "VTOV-56H B",
+   "name": "Electric Oven",
+   "page": 25,
+   "usd": 87,
+   "card": "VTOV-56H"
+  },
+  {
+   "model": "VTOV-56H G",
+   "name": "Electric Oven",
+   "page": 25,
+   "usd": 87,
+   "card": "VTOV-56H"
+  },
+  {
+   "model": "V-106G",
+   "name": "Stand Mixer",
    "page": 26,
+   "usd": 148
+  },
+  {
+   "model": "V-106W",
+   "name": "Stand Mixer",
+   "page": 26,
+   "usd": 148
+  },
+  {
+   "model": "V-100 10L LG PRO",
+   "name": "Stand Mixer",
+   "page": 26,
+   "usd": 129,
+   "card": "V-100 PRO"
+  },
+  {
+   "model": "V-100 10L W PRO",
+   "name": "Stand Mixer",
+   "page": 26,
+   "usd": 129,
+   "card": "V-100 PRO"
+  },
+  {
+   "model": "V-100 B PRO",
+   "name": "Stand Mixer",
+   "page": 26,
+   "usd": 129,
+   "card": "V-100 PRO"
+  },
+  {
+   "model": "V-100 DG PRO",
+   "name": "Stand Mixer",
+   "page": 26,
+   "usd": 129,
+   "card": "V-100 PRO"
+  },
+  {
+   "model": "V-625",
+   "name": "Vacuum Cleaner",
+   "page": 27,
    "usd": 87
   },
   {
    "model": "V-627",
-   "name": "VACUUM CLEANER",
-   "page": 26,
+   "name": "Vacuum Cleaner",
+   "page": 27,
    "usd": 87
   },
   {
    "model": "V-628",
-   "name": "VACUUM CLEANER",
+   "name": "Vacuum Cleaner",
    "page": 27,
    "usd": 144
   },
   {
-   "model": "V-629",
-   "name": "VACUUM CLEANER",
-   "page": 27,
-   "usd": 122
-  },
-  {
    "model": "V-630",
-   "name": "SWEEP VACUUM CLEANER",
-   "page": 27,
+   "name": "Sweep Vacuum Cleaner",
+   "page": 28,
    "usd": 189
   },
   {
    "model": "V-631",
-   "name": "VACUUM CLEANER",
+   "name": "Vacuum Cleaner",
    "page": 28,
    "usd": 42
   },
   {
    "model": "V-632",
-   "name": "VACUUM CLEANER",
+   "name": "Vacuum Cleaner",
    "page": 28,
    "usd": 53
   },
   {
-   "model": "VK806 S",
-   "name": "VACUUM CLEANER",
-   "page": 28,
-   "usd": 59
-  },
-  {
    "model": "V-1202",
-   "name": "VIO AIR CONDITIONER",
+   "name": "Vio Air Conditioner",
    "page": 29,
    "usd": 234
   },
   {
    "model": "V-1201",
-   "name": "VIO AIR CONDITIONER",
+   "name": "Vio Air Conditioner",
    "page": 29,
    "usd": 234
   },
   {
    "model": "V-1203G",
-   "name": "VIO AIR COOLER · Grey",
+   "name": "Vio Air Cooler",
    "page": 29,
-   "usd": 79
+   "usd": 79,
+   "card": "V-1203"
   },
   {
    "model": "V-1203W",
-   "name": "VIO AIR COOLER · White",
+   "name": "Vio Air Cooler",
    "page": 29,
-   "usd": 79
+   "usd": 79,
+   "card": "V-1203"
   },
   {
    "model": "V-1204",
-   "name": "VIO AIR COOLER",
+   "name": "Vio Air Cooler",
    "page": 29,
    "usd": 222
   },
   {
    "model": "V-1205",
-   "name": "VIO AIR COOLER",
+   "name": "Vio Air Cooler",
    "page": 29,
    "usd": 142
   },
   {
    "model": "V-750",
-   "name": "VIO AIRCLEANER MINI",
+   "name": "Vio Aircleaner Mini",
    "page": 30,
    "usd": 76
   },
   {
    "model": "V-751",
-   "name": "VIO AIRCLEANER MAX",
+   "name": "Vio Aircleaner Max",
    "page": 30,
    "usd": 120
   },
   {
    "model": "V-753",
-   "name": "VIO AIRCLEANER PRO",
+   "name": "Vio Aircleaner Pro",
    "page": 30,
    "usd": 190
   },
   {
    "model": "V-752",
-   "name": "VIO AIRCLEANER ULTRA",
+   "name": "Vio Aircleaner Ultra",
    "page": 30,
    "usd": 253
   },
   {
    "model": "V-900B",
-   "name": "ICECRAFT PRO",
+   "name": "Icecraft Pro",
    "page": 31,
    "usd": 63
   },
   {
    "model": "V-903W",
-   "name": "VIO SLUSHIE",
+   "name": "Vio Slushie",
    "page": 31,
    "usd": 158
   },
   {
    "model": "V-903B",
-   "name": "VIO SLUSHIE",
+   "name": "Vio Slushie",
    "page": 31,
    "usd": 158
+  }
+ ],
+ "earlier": [
+  {
+   "model": "V-403",
+   "name": "DUALFRY GRILL",
+   "usd": 91
+  },
+  {
+   "model": "VAF6502A2",
+   "name": "AIR FRYER",
+   "usd": 44
+  },
+  {
+   "model": "VAF810D",
+   "name": "AIR FRYER",
+   "usd": 44
+  },
+  {
+   "model": "VAF820D",
+   "name": "AIR FRYER",
+   "usd": 53
+  },
+  {
+   "model": "VMB02W",
+   "name": "FOOD CHOPPER",
+   "usd": 16
+  },
+  {
+   "model": "V-861",
+   "name": "ESPRESSO COFFEE MAKER",
+   "usd": 182
+  },
+  {
+   "model": "V-864",
+   "name": "VIO CAPSULE PRO",
+   "usd": 91
+  },
+  {
+   "model": "V-652",
+   "name": "ELECTRIC HEATER",
+   "usd": 37
+  },
+  {
+   "model": "V-653",
+   "name": "CRYSTAL CARBON HEATER",
+   "usd": 32
+  },
+  {
+   "model": "V-654B",
+   "name": "ELECTRIC QUARTZ HEATE",
+   "usd": 42
+  },
+  {
+   "model": "V-654W",
+   "name": "ELECTRIC QUARTZ HEATE",
+   "usd": 42
+  },
+  {
+   "model": "V-305P",
+   "name": "UPRIGHT GARMENT STEA",
+   "usd": 148
+  },
+  {
+   "model": "V-104 W",
+   "name": "STAND MIXER WITH BOWL",
+   "usd": 34
+  },
+  {
+   "model": "V-629",
+   "name": "VACUUM CLEANER",
+   "usd": 122
+  },
+  {
+   "model": "VK806 S",
+   "name": "VACUUM CLEANER",
+   "usd": 59
   }
  ]
 }

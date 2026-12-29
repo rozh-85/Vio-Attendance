@@ -13,17 +13,17 @@ import {
   type ProfitSummary,
   type Sponsor,
 } from '@/services/orders/profit';
-import { catalogItem } from '@/services/orders/products';
+import { catalogImage, catalogItem } from '@/services/orders/products';
 import { paths } from '@/routes';
 import { cn } from '@/utils/cn';
 import { MINUS, SectionHead, iqd, linkButton, percent, signTone, signedIqd } from './parts';
 
 const SHOWN = 6;
 
-/** The catalogue photo of a model on white, or its first letters. */
-function ModelPhoto({ model }: { model: string }) {
+/** A model's picture on white — the owner's, else the catalogue's — or its first letters. */
+function ModelPhoto({ model, image }: { model: string; image: string }) {
   const [failed, setFailed] = useState(false);
-  const src = catalogItem(model)?.image ?? '';
+  const src = image || catalogImage(model);
   return (
     <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white">
       {src && !failed ? (
@@ -85,7 +85,7 @@ export function TopModels({ s }: { s: ProfitSummary }) {
                   <tr key={r.key}>
                     <td className="py-2.5 pl-5 pr-3">
                       <div className="flex items-center gap-3">
-                        <ModelPhoto model={r.key} />
+                        <ModelPhoto model={r.key} image={r.image} />
                         <div className="min-w-0">
                           <div className="truncate font-mono text-sm font-bold text-ink-900">{r.label}</div>
                           {name && <bdi className="block truncate text-xs text-ink-500">{name}</bdi>}

@@ -32,6 +32,16 @@ export interface CatalogProduct {
   sourceNotes?: string;
 }
 
+/** A product of the Vio reference catalogue, as reference.json ships it. */
+export interface ReferenceProduct extends CatalogProduct {
+  /** What the newest catalogue corrected, as it was before: still there in a Master Catalog nobody edited. */
+  was?: Partial<Record<ReferenceField, string>>;
+}
+
+/** The written details of a product that the reference can fill in or correct. */
+export const REFERENCE_FIELDS = ['name', 'mainImage', 'capacity', 'power', 'warranty', 'weight', 'cbm', 'ctnQuantity'] as const;
+export type ReferenceField = (typeof REFERENCE_FIELDS)[number];
+
 export interface CatalogDraftProduct extends CatalogProduct {
   sourceProductId: string;
   hiddenSpecifications: string[];

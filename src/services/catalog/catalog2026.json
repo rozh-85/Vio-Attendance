@@ -771,6 +771,97 @@
    "section": "Cooling & Ice",
    "type": "ساردکەرەوە و سەهۆڵ",
    "page": 31
+  },
+  {
+   "model": "V-501",
+   "name": "Tea Maker",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 3
+  },
+  {
+   "model": "V-520",
+   "name": "Vio Levitate Tea Maker",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 7
+  },
+  {
+   "model": "V-521",
+   "name": "Vio Solis Tea Maker · Grey",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 7
+  },
+  {
+   "model": "V-521B",
+   "name": "Vio Solis Tea Maker · Black",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 7
+  },
+  {
+   "model": "V-522",
+   "name": "Vio Umbra Tea Maker",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 7
+  },
+  {
+   "model": "V-523",
+   "name": "Vio Zenith Tea Maker",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 8
+  },
+  {
+   "model": "V-524",
+   "name": "Vio Chrono Tea Maker",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 8
+  },
+  {
+   "model": "V-525",
+   "name": "Vio Novo Tea Maker · Grey",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 8
+  },
+  {
+   "model": "V-525B",
+   "name": "Vio Novo Tea Maker · Black",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 8
+  },
+  {
+   "model": "V-525W",
+   "name": "Vio Novo Tea Maker · White",
+   "section": "Tea Makers & Kettles",
+   "type": "کرتی و چایساز",
+   "page": 8
+  },
+  {
+   "model": "V-865",
+   "name": "Vio Series 800 Coffee Machine",
+   "section": "Coffee Makers",
+   "type": "جیهازی قاوە",
+   "page": 17
+  },
+  {
+   "model": "V-866",
+   "name": "Vio Series 1000 Coffee Machine",
+   "section": "Coffee Makers",
+   "type": "جیهازی قاوە",
+   "page": 17
+  },
+  {
+   "model": "V-302",
+   "name": "Vio Steamforce Pro Steam Iron",
+   "section": "Irons & Steamers",
+   "type": "ئوتو و ئامێری هەڵم",
+   "page": 22
   }
  ]
 }

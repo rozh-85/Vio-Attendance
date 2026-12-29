@@ -252,8 +252,11 @@ insert statement for pointing the feature at the account UUID directly.
 
 - **Products** (`/rozhadmin/profit/models`) — a short list of the products
   you sell, empty until you add them. Add one from the catalogue (with its
-  photo) or write it yourself, with what one piece costs you. Edit or delete
-  any of them. Spellings are merged (`V.502`, `v502`, `V-502` and Kurdish
+  photo) or write it yourself, with what one piece costs you: a model on the
+  wholesale price list brings its cost, name and type by itself. *Upload
+  picture* gives a product your own picture, when you add it or later with
+  *Edit* (or a tap on its picture); *Remove* goes back to the catalogue's.
+  Edit or delete any of them. Spellings are merged (`V.502`, `v502`, `V-502` and Kurdish
   digits are one model).
 - **Add from pictures** (`/rozhadmin/profit/models/add`, the *Add from
   pictures* button on Products) — upload a whole folder of product pictures
@@ -275,8 +278,8 @@ insert statement for pointing the feature at the account UUID directly.
 - **Change a model number** — editing a product, the model can change too
   (not to one already on the list). Orders already sold under the old model
   keep their cost.
-- **Wholesale list 2026** (in the *Dollar rate* box on Products) — the 110 models of the
-  2026 wholesale (jumla) price list with their dollar price, read by
+- **Wholesale list 2026** (in the *Dollar rate* box on Products) — the 108
+  models of *Vio Catalog – Jumla v4* with their dollar price, read by
   [`scripts/import-wholesale-2026.py`](scripts/import-wholesale-2026.py) into
   `src/services/catalog/wholesale2026.json`. Type today's rate
   (100 $ = 169,000 IQD to start with): products not on the list are added with
@@ -285,8 +288,12 @@ insert statement for pointing the feature at the account UUID directly.
   picture. Run it again with a new rate when the dollar moves. Opening Products
   fills in, by itself, every product of the list that is on yours without a
   cost (or with 0) — costs you wrote are never changed, and a product you
-  deleted is not brought back. A product of the list not on yours is added
-  from the box at the top with one press. The product list has a search box.
+  deleted is not brought back. The colour may be written or left out: V-801
+  gets the price of V-801B, V-657W that of V-657. The 15 models only the older
+  list had keep their last price for products already on your list, and are not
+  offered as new. A product of the list not on yours is added, with its picture
+  and cost, from the box at the top with one press. The product list has a
+  search box.
 - **Sellers write the model and their own price** — on the order form
   (`/orders`), nothing fills in by itself. Your products are suggested as the
   seller writes the model, and a model on your list is ticked green.
@@ -412,8 +419,12 @@ in the Master Catalog. Products photographed in `Appliance images` but missing
 from the PDF were added by
 [`scripts/add-appliance-images.py`](scripts/add-appliance-images.py), also
 without prices, except the air fryers whose retail price is in the folder's
-price sheet. **Import reference** only adds what the Master Catalog lacks and
-fills blank prices and photos; prices and edits already there are kept.
+price sheet. The newest wholesale catalogue (*Jumla v4*) added its new models
+and corrected names, specifications and photos, by the same
+`scripts/import-wholesale-2026.py`. **Import reference** adds what the Master
+Catalog lacks, fills blank prices, photos and details — wholesale prices at the
+dollar rate of the Products page — and corrects outdated reference details
+nobody edited; prices and edits you made are kept.
 
 For shared catalog persistence, run [`supabase/catalog.sql`](supabase/catalog.sql)
 after [`supabase/schema.sql`](supabase/schema.sql). Without those optional

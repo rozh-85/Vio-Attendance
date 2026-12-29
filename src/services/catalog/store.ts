@@ -1,5 +1,6 @@
 import reference from './reference.json';
 import { getSupabaseClient } from '@/lib/supabase';
+import { REFERENCE_FIELDS } from './types';
 import type {
   CatalogCategory,
   CatalogDraft,
@@ -8,6 +9,7 @@ import type {
   CatalogRepository,
   CatalogState,
   CatalogSummary,
+  ReferenceProduct,
 } from './types';
 
 const STORAGE_KEY = 'vio.catalog.library.v2';
@@ -16,7 +18,7 @@ const CLONE = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 const referenceData = reference as unknown as {
   categories: CatalogCategory[];
-  products: CatalogProduct[];
+  products: ReferenceProduct[];
   cover: string;
 };
 
@@ -24,8 +26,40 @@ export function emptyMaster(): CatalogState {
   return { categories: [], products: [], catalogs: [], masterRevision: 0 };
 }
 
-export function referenceMaster(): CatalogState {
-  return { categories: CLONE(referenceData.categories), products: CLONE(referenceData.products), catalogs: [], masterRevision: 0 };
+/**
+ * What importing the Vio reference would change in a Master Catalog: the
+ * products it lacks, and those with a blank filled in or an old reference
+ * detail corrected. Whatever a manager wrote is kept.
+ */
+export function mergeReference(
+  products: CatalogProduct[],
+  /** The wholesale price of a model in IQD; null when it is not on the price list. */
+  wholesalePrice: (sku: string) => number | null,
+): { adding: CatalogProduct[]; products: CatalogProduct[]; updated: number } {
+  const source = new Map(referenceData.products.map((product) => [product.id, product]));
+  let updated = 0;
+  const merged = products.map((product) => {
+    const original = source.get(product.id);
+    if (!original) return product;
+    const next = { ...product };
+    for (const field of REFERENCE_FIELDS)
+      if (original[field] && (!product[field] || product[field] === original.was?.[field])) next[field] = original[field];
+    next.retailPrice ??= original.retailPrice;
+    next.wholesalePrice ??= wholesalePrice(product.sku);
+    if (!product.additionalImages.length) next.additionalImages = CLONE(original.additionalImages);
+    if (JSON.stringify(next) === JSON.stringify(product)) return product;
+    updated += 1;
+    return { ...next, updatedAt: new Date().toISOString() };
+  });
+  const have = new Set(products.map((product) => product.id));
+  const adding = referenceData.products
+    .filter((product) => !have.has(product.id))
+    .map(({ was: _was, ...product }) => ({ ...CLONE(product), wholesalePrice: product.wholesalePrice ?? wholesalePrice(product.sku) }));
+  return { adding, products: merged, updated };
+}
+
+export function referenceCategories(): CatalogCategory[] {
+  return CLONE(referenceData.categories);
 }
 
 export function summaryOf(draft: CatalogDraft): CatalogSummary {

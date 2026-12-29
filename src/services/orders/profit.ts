@@ -238,6 +238,8 @@ export interface ModelRow {
   spellings: string[];
   /** The item type it is most often saved under. */
   category: string;
+  /** The owner's own picture of it; '' to use the catalogue's. */
+  image: string;
   /** Cost of one piece; null until set. */
   cost: number | null;
   /** Sales of it on record, every period. */
@@ -402,6 +404,7 @@ function modelRows(all: SalesOrder[], data: ProfitData, from: string, to: string
         label,
         spellings: [...acc.spellings.keys()].filter((s) => s && s !== label),
         category: mostCommon(acc.categories),
+        image: data.models[key]?.image ?? '',
         cost: key ? (data.models[key]?.cost ?? null) : null,
         allOrders: acc.allOrders,
         avgPrice: acc.allPieces ? acc.allSales / acc.allPieces : 0,

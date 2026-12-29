@@ -68,7 +68,7 @@ export function catalogItem(keyOrModel: string): CatalogItem | undefined {
   return index().get(modelKey(keyOrModel));
 }
 
-/** One product of "Vio Catalog 2026 – Showroom Prices": model, name and type, no price. */
+/** One product of the 2026 catalogues: model, name and type, no price. */
 export interface Catalog2026Item {
   key: string;
   model: string;
@@ -76,7 +76,7 @@ export interface Catalog2026Item {
   type: string;
 }
 
-/** Every model of the 2026 showroom catalogue (scripts/import-catalog-2026.py), in its page order. */
+/** Every model of the 2026 catalogues (scripts/import-catalog-2026.py and import-wholesale-2026.py). */
 export function catalog2026(): Catalog2026Item[] {
   return (catalog2026Data as { products: { model: string; name: string; type: string }[] }).products.map((p) => ({
     key: modelKey(p.model),
@@ -86,29 +86,77 @@ export function catalog2026(): Catalog2026Item[] {
   }));
 }
 
-/** One product of "Vio Wholesale (Jumla) Price List 2026", with its price in dollars. */
+/** One product of the wholesale (jumla) price list, with its price in dollars. */
 export interface Wholesale2026Item extends Catalog2026Item {
   /** The wholesale price of one piece, in US dollars. */
   usd: number;
+  /**
+   * False for a model only an older list had. Its last price still gives a
+   * product already on the owner's list its cost, but it is not offered as new.
+   */
+  listed: boolean;
 }
 
+interface WholesaleRow {
+  model: string;
+  name: string;
+  usd: number;
+  /** The model the catalogue's card shows for all its colours: V-801 for V-801B. */
+  card?: string;
+}
+
+const wholesaleData = wholesale2026Data as { products: WholesaleRow[]; earlier: WholesaleRow[] };
+
+let wholesaleItems: Wholesale2026Item[] | null = null;
+
 /**
- * Every model of the 2026 wholesale price list (scripts/import-wholesale-2026.py),
- * named and typed as in the 2026 catalogue, in its page order.
+ * Every model of the newest wholesale price list (scripts/import-wholesale-2026.py),
+ * named and typed as in the 2026 catalogue, in its page order; then the models
+ * only older lists had.
  */
 export function wholesale2026(): Wholesale2026Item[] {
+  if (wholesaleItems) return wholesaleItems;
   const named = new Map(catalog2026().map((c) => [c.key, c]));
-  return (wholesale2026Data as { products: { model: string; name: string; usd: number }[] }).products.map((p) => {
+  const item = (p: WholesaleRow, listed: boolean): Wholesale2026Item => {
     const key = modelKey(p.model);
     const known = named.get(key);
-    return {
-      key,
-      model: known?.model ?? p.model,
-      name: known?.name ?? p.name,
-      type: known?.type ?? '',
-      usd: p.usd,
-    };
-  });
+    return { key, model: known?.model ?? p.model, name: known?.name ?? p.name, type: known?.type ?? '', usd: p.usd, listed };
+  };
+  wholesaleItems = [...wholesaleData.products.map((p) => item(p, true)), ...wholesaleData.earlier.map((p) => item(p, false))];
+  return wholesaleItems;
+}
+
+/** A colour written after a model number: V-657W, V-655 BLACK. */
+const COLOUR_ADDED = /^(.*\d)(?:[BWGKP]|BLACK|WHITE|GREY|GRAY|BLUE|PINK|PURPLE|GREEN|RED|BEIGE)$/;
+
+let modelOfCard: Map<string, string> | null = null;
+
+/**
+ * The catalogue model that stands for one written without its colour (V-801,
+ * as the catalogue's card has it, is V-801B) or with one the catalogue does
+ * not write (V-657W is V-657). A model the catalogue has itself is only ever
+ * itself: V-501S is not V-501.
+ */
+function sameProduct(key: string): string | undefined {
+  modelOfCard ??= new Map(
+    // The first colour of each card: a later one never replaces it.
+    [...wholesaleData.products].reverse().flatMap((p) => (p.card ? [[modelKey(p.card), modelKey(p.model)] as const] : [])),
+  );
+  if (index().has(key)) return undefined;
+  return modelOfCard.get(key) ?? COLOUR_ADDED.exec(key)?.[1];
+}
+
+/** A model's place on the wholesale price list, however its colour is written. */
+export function wholesaleFor(keyOrModel: string): Wholesale2026Item | undefined {
+  const key = modelKey(keyOrModel);
+  const find = (k: string | undefined) => wholesale2026().find((w) => w.key === k);
+  return find(key) ?? find(sameProduct(key));
+}
+
+/** The catalogue's picture of a model, however its colour is written; '' for none. */
+export function catalogImage(keyOrModel: string): string {
+  const key = modelKey(keyOrModel);
+  return (index().get(key) ?? index().get(sameProduct(key) ?? ''))?.image ?? '';
 }
 
 /** A product's price in dollars and the IQD for one dollar its cost is at. */
@@ -140,10 +188,9 @@ function mostCommon(values: number[]): number | undefined {
  * almost never lands exactly on that.
  */
 export function dollarPrices(models: Record<string, ModelCost>): { prices: Map<string, DollarPrice>; rate: number } {
-  const list = new Map(wholesale2026().map((w) => [w.key, w.usd]));
   const listRate = mostCommon(
     Object.values(models).flatMap((m) => {
-      const usd = list.get(m.key);
+      const usd = wholesaleFor(m.key)?.usd;
       if (m.usd !== null || !usd || !m.cost) return [];
       const rate = m.cost / usd;
       return Number.isInteger(rate) ? [rate] : [];
@@ -153,7 +200,7 @@ export function dollarPrices(models: Record<string, ModelCost>): { prices: Map<s
   for (const m of Object.values(models)) {
     if (m.usd !== null && m.rate) prices.set(m.key, { usd: m.usd, rate: m.rate });
     else {
-      const usd = list.get(m.key);
+      const usd = wholesaleFor(m.key)?.usd;
       if (usd && listRate && m.cost === Math.round(usd * listRate)) prices.set(m.key, { usd, rate: listRate });
     }
   }

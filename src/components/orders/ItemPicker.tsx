@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { CATEGORIES } from '@/services/orders/options';
 import { modelKey, westernDigits } from '@/services/orders/profit';
-import { catalogItem } from '@/services/orders/products';
+import { catalogImage, catalogItem } from '@/services/orders/products';
 import type { PriceListItem } from '@/services/orders/profitStore';
 import { Check, Plus } from '@/components/icons';
 import { cn } from '@/utils/cn';
@@ -26,7 +26,7 @@ const priceNumber = (price: string) => Number(westernDigits(price).replace(/\D/g
 
 /** The product's picture on white — the owner's, else the catalogue's — or the model's letters. */
 function Photo({ itemKey, model, image }: { itemKey: string; model: string; image: string }) {
-  const src = image || catalogItem(itemKey)?.image || '';
+  const src = image || catalogImage(itemKey);
   return (
     <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-white">
       {src ? (

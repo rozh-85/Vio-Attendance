@@ -10,13 +10,17 @@ import {
   GripVertical, ImageIcon, Layers,
   Pencil, Plus, Printer, Search, Sliders, Trash, X,
 } from '@/components/icons';
-import { referenceMaster, catalogRepository, makeCatalogDraft } from '@/services/catalog/store';
+import { catalogRepository, makeCatalogDraft, mergeReference, referenceCategories } from '@/services/catalog/store';
 import { openCatalogPreviewWindow, openCatalogPrintWindow } from '@/services/catalog/print';
 import type {
   CatalogCategory, CatalogCustomPage, CatalogDraft, CatalogDraftProduct,
   CatalogLayout, CatalogPriceMode, CatalogProduct, CatalogState, CatalogSummary,
 } from '@/services/catalog/types';
 import reference from '@/services/catalog/reference.json';
+import { dollarPrices, wholesaleFor } from '@/services/orders/products';
+import { shrinkImage } from '@/services/orders/productImages';
+import { DEFAULT_USD_RATE } from '@/services/orders/profit';
+import { getProfitStore } from '@/services/orders/profitStore';
 import { cn } from '@/utils/cn';
 
 type View = 'overview' | 'master' | 'history' | 'builder';
@@ -29,15 +33,23 @@ const money = (value: number | null) => value === null ? 'Not set' : value.toLoc
 const dateText = (value: string) => new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value));
 
 function ImageField({ label, value, onChange, hint, preview = true }: { label: string; value: string; onChange: (value: string) => void; hint?: string; preview?: boolean }) {
-  function handleFile(event: ChangeEvent<HTMLInputElement>) {
+  const [problem, setProblem] = useState('');
+  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => onChange(String(reader.result ?? ''));
-    reader.readAsDataURL(file);
     event.target.value = '';
+    if (!file) return;
+    setProblem('');
+    try {
+      // The picture is saved inside the catalog, so a phone photo is made small first.
+      const small = await shrinkImage(file, 1200);
+      const reader = new FileReader();
+      reader.onload = () => onChange(String(reader.result ?? ''));
+      reader.readAsDataURL(small);
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : 'This picture could not be opened.');
+    }
   }
-  return <div><span className="mb-1.5 block text-sm font-semibold text-ink-900">{label}</span><div className="flex min-w-0 gap-2"><input className={inputClass + ' min-w-0 flex-1'} value={value} onChange={(event) => onChange(event.target.value)} placeholder="Paste an image URL or upload" /><label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-slate-200 bg-slate-50 text-ink-500 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600" title="Upload image"><ImageIcon width={18} height={18} /><input type="file" accept="image/*" className="sr-only" onChange={handleFile} /></label></div>{hint && <span className="mt-1.5 block text-xs text-ink-500">{hint}</span>}{preview && value && <div className="mt-2 flex items-center gap-2"><div className="size-12 overflow-hidden rounded-lg bg-slate-100"><img src={value} alt="Preview" className="size-full object-cover" /></div><span className="min-w-0 flex-1 truncate text-xs text-ink-500">Image ready</span><button type="button" className="text-xs font-semibold text-brand-600 hover:text-brand-700" onClick={() => onChange('')}>Clear</button></div>}</div>;
+  return <div><span className="mb-1.5 block text-sm font-semibold text-ink-900">{label}</span><div className="flex min-w-0 gap-2"><input className={inputClass + ' min-w-0 flex-1'} value={value} onChange={(event) => onChange(event.target.value)} placeholder="Paste an image URL or upload" /><label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-slate-200 bg-slate-50 text-ink-500 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600" title="Upload image"><ImageIcon width={18} height={18} /><input type="file" accept="image/*" className="sr-only" onChange={handleFile} /></label></div>{problem ? <span className="mt-1.5 block text-xs font-semibold text-rose-600">{problem}</span> : hint && <span className="mt-1.5 block text-xs text-ink-500">{hint}</span>}{preview && value && <div className="mt-2 flex items-center gap-2"><div className="size-12 overflow-hidden rounded-lg bg-slate-100"><img src={value} alt="Preview" className="size-full object-cover" /></div><span className="min-w-0 flex-1 truncate text-xs text-ink-500">Image ready</span><button type="button" className="text-xs font-semibold text-brand-600 hover:text-brand-700" onClick={() => onChange('')}>Clear</button></div>}</div>;
 }
 
 const presets: Array<{ type: Preset; title: string; description: string; mode: CatalogPriceMode; tone: string }> = [
@@ -122,32 +134,25 @@ export function CatalogManagementPage() {
     }
   }
 
-  // Adds the reference products the Master Catalog lacks; products already there keep their edits.
+  // Adds the reference products the Master Catalog lacks, fills its blanks and
+  // corrects outdated reference details; whatever was typed here is kept.
   async function importReference() {
     if (!master) return;
-    const source = referenceMaster();
-    const fromSource = new Map(source.products.map((product) => [product.id, product]));
-    const have = new Set(master.products.map((product) => product.id));
-    const adding = source.products.filter((product) => !have.has(product.id));
-    // Blank prices and photo lists are filled from the reference; nothing typed is replaced.
-    let filled = 0;
-    const products = master.products.map((product) => {
-      const original = fromSource.get(product.id);
-      const retailPrice = product.retailPrice ?? original?.retailPrice ?? null;
-      const additionalImages = !product.additionalImages.length && original?.additionalImages.length ? original.additionalImages : product.additionalImages;
-      if (retailPrice === product.retailPrice && additionalImages === product.additionalImages) return product;
-      filled += 1;
-      return { ...product, retailPrice, additionalImages };
+    // Wholesale prices are in dollars: at the rate on the owner's Products page.
+    const rate = await getProfitStore().load().then((data) => dollarPrices(data.models).rate).catch(() => DEFAULT_USD_RATE);
+    const { adding, products, updated } = mergeReference(master.products, (sku) => {
+      const usd = wholesaleFor(sku)?.usd;
+      return usd === undefined ? null : Math.round(usd * rate);
     });
-    if (!adding.length && !filled) {
+    if (!adding.length && !updated) {
       showNotice('Every Vio reference product is already in the Master Catalog.');
       return;
     }
-    if (master.products.length > 0 && !window.confirm(`Add ${adding.length} new Vio reference products and fill ${filled} blank prices or photos? Prices and edits already in the Master Catalog are kept.`)) return;
+    if (master.products.length > 0 && !window.confirm(`Add ${adding.length} new Vio products and update ${updated} with the newest catalog's prices, photos and details? Wholesale prices are at 100 $ = ${(rate * 100).toLocaleString('en-US')} IQD. Prices and edits you made yourself are kept.`)) return;
     const haveCategory = new Set(master.categories.map((category) => category.id));
     const categories = [
       ...master.categories,
-      ...source.categories
+      ...referenceCategories()
         .filter((category) => !haveCategory.has(category.id))
         .map((category, index) => ({ ...category, sortOrder: master.categories.length + index })),
     ];

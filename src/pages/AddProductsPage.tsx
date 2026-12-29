@@ -304,8 +304,8 @@ export function AddProductsPage() {
                   </li>
                 </ul>
                 <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-ink-500">
-                  A picture for a model that is already there replaces its picture. The 124 products of the Vio catalogue
-                  are already in, with their pictures.
+                  A picture for a model that is already there replaces its picture. The products of the Vio catalogue are
+                  already in, with their pictures.
                 </p>
               </Card>
             </div>

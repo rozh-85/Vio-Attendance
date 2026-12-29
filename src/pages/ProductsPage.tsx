@@ -4,7 +4,7 @@ import { format, parseISO } from 'date-fns';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { AlertTriangle, CalendarDays, Check, CheckCircle, ChevronDown, ChevronUp, DollarSign, ImageIcon, Pencil, Plus, Search, Trash, X } from '@/components/icons';
+import { AlertTriangle, CalendarDays, Check, CheckCircle, ChevronDown, ChevronUp, DollarSign, ImageIcon, Pencil, Plus, Search, Trash, Upload, X } from '@/components/icons';
 import { BackLink, LoadProblem, iqd, signTone, signedIqd } from '@/components/orders/profit/parts';
 import { useProfitData } from '@/hooks/useProfitData';
 import { CATEGORIES } from '@/services/orders/options';
@@ -19,7 +19,18 @@ import {
   type ModelRow,
   type ModelValues,
 } from '@/services/orders/profit';
-import { catalogItem, catalogItems, dollarPrices, wholesale2026, type CatalogItem, type DollarPrice } from '@/services/orders/products';
+import {
+  catalogImage,
+  catalogItem,
+  catalogItems,
+  dollarPrices,
+  wholesale2026,
+  wholesaleFor,
+  type CatalogItem,
+  type DollarPrice,
+  type Wholesale2026Item,
+} from '@/services/orders/products';
+import { shrinkImage } from '@/services/orders/productImages';
 import { clearProfitNotice, readProfitNotice } from '@/services/orders/profitMemory';
 import { getProfitStore, profitErrorMessage } from '@/services/orders/profitStore';
 import type { SalesOrder } from '@/services/orders/types';
@@ -35,11 +46,13 @@ const moneyText = (value: string) => {
   return n === null ? '' : iqd(n);
 };
 const FIX_SHOWN = 8;
+/** New models named one by one before "and 3 more". */
+const NAMED = 13;
 
 /** The product's picture on white — uploaded, else the catalogue's — or the model's first letters. */
 function Photo({ model, image = '', className }: { model: string; image?: string; className?: string }) {
   const [failed, setFailed] = useState(false);
-  const src = image || catalogItem(model)?.image || '';
+  const src = image || catalogImage(model);
   return (
     <span className={cn('grid shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white', className)}>
       {src && !failed ? (
@@ -140,11 +153,134 @@ function DollarBox({
   );
 }
 
+/** A product's own picture while its form is open: the one it has, or the one just chosen. */
+interface PictureDraft {
+  /** The uploaded picture it already has; '' for the catalogue's. */
+  image: string;
+  /** Chosen now and made small, uploaded when the product is saved. */
+  chosen: Blob | null;
+  /** The address `chosen` is shown at until then. */
+  preview: string;
+  preparing: boolean;
+  problem: string;
+  choose: (file: File | undefined) => Promise<void>;
+  /** Back to the picture before the one chosen now, then to the catalogue's. */
+  remove: () => void;
+  reset: () => void;
+}
+
+function usePictureDraft(saved: string): PictureDraft {
+  const [image, setImage] = useState(saved);
+  const [chosen, setChosen] = useState<Blob | null>(null);
+  const [preview, setPreview] = useState('');
+  const [preparing, setPreparing] = useState(false);
+  const [problem, setProblem] = useState('');
+  useEffect(() => {
+    if (!chosen) return;
+    const url = URL.createObjectURL(chosen);
+    setPreview(url);
+    return () => {
+      URL.revokeObjectURL(url);
+      setPreview('');
+    };
+  }, [chosen]);
+  return {
+    image,
+    chosen,
+    preview,
+    preparing,
+    problem,
+    choose: async (file) => {
+      if (!file) return;
+      setPreparing(true);
+      setProblem('');
+      try {
+        // Made small now, so a file that is no picture is told at once.
+        setChosen(await shrinkImage(file));
+      } catch (err) {
+        setProblem(profitErrorMessage(err));
+      } finally {
+        setPreparing(false);
+      }
+    },
+    remove: () => {
+      setProblem('');
+      if (chosen) setChosen(null);
+      else setImage('');
+    },
+    reset: () => {
+      setProblem('');
+      setChosen(null);
+      setImage(saved);
+    },
+  };
+}
+
+/** The product's picture, with buttons to upload one from the phone or computer. */
+function PictureField({ model, picture }: { model: string; picture: PictureDraft }) {
+  const input = useRef<HTMLInputElement>(null);
+  const own = picture.preview || picture.image;
+  const catalogue = catalogImage(model);
+  return (
+    <div className="flex items-center gap-4">
+      <Photo key={own || catalogue} model={model} image={own} className="size-24 rounded-xl" />
+      <div className="min-w-0">
+        <FieldLabel>Picture</FieldLabel>
+        <p className="text-sm text-ink-600">
+          {picture.chosen
+            ? 'Your new picture. It is uploaded when you save.'
+            : own
+              ? 'Your own picture.'
+              : catalogue
+                ? 'From the Vio catalogue. You can use your own instead.'
+                : 'No picture yet. Upload one from your phone or computer.'}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            loading={picture.preparing}
+            leftIcon={<Upload width={15} height={15} />}
+            onClick={() => input.current?.click()}
+          >
+            {own ? 'Change picture' : 'Upload picture'}
+          </Button>
+          {own && (
+            <Button type="button" size="sm" variant="ghost" onClick={picture.remove}>
+              Remove
+            </Button>
+          )}
+        </div>
+        {picture.problem && <p className="mt-2 text-sm font-semibold text-rose-600">{picture.problem}</p>}
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        aria-label="Product picture"
+        className="hidden"
+        onChange={(e) => {
+          void picture.choose(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+    </div>
+  );
+}
+
 function FieldLabel({ children }: { children: string }) {
   return <span className="mb-1 block text-xs font-medium text-ink-500">{children}</span>;
 }
 
-/** A new product: picked from the catalogue, or written by hand, with its cost. */
+/** The wholesale price of a model as the cost boxes write it, or empty boxes when it is not on the list. */
+function listCost(model: string, per100: string): { usd: string; cost: string; fromList: boolean } {
+  const usd = String(wholesaleFor(model)?.usd ?? '');
+  const cost = dollarsToIqd(usd, per100);
+  return cost ? { usd, cost, fromList: true } : { usd: '', cost: '', fromList: false };
+}
+
+/** A new product: picked from the catalogue, or written by hand, with its picture and cost. */
 function AddProduct({
   taken,
   prefill,
@@ -158,20 +294,21 @@ function AddProduct({
   /** IQD for one dollar that a dollar price starts at. */
   rateNow: number;
   busy: boolean;
-  onSave: (product: ModelValues) => void;
+  onSave: (product: ModelValues, picture: Blob | null) => void;
   onCancel: () => void;
 }) {
   const [query, setQuery] = useState('');
+  const picture = usePictureDraft('');
   // A model written on an order is filled in as the catalogue writes it, when it is there.
   const [form, setForm] = useState(() => {
     const item = prefill ? catalogItem(prefill) : undefined;
+    const per100 = iqd(rateNow * 100);
     return {
       label: item?.model ?? prefill,
       name: item?.name ?? '',
       category: item ? item.typeKu || item.group : '',
-      cost: '',
-      usd: '',
-      per100: iqd(rateNow * 100),
+      ...listCost(prefill, per100),
+      per100,
     };
   });
   const [problem, setProblem] = useState<string | null>(null);
@@ -189,8 +326,15 @@ function AddProduct({
       .slice(0, 8);
   }, [query, taken]);
 
+  // A model on the wholesale price list brings its cost, until one is written by hand.
+  const costOf = (label: string) => (form.fromList || !form.cost ? listCost(label, form.per100) : {});
+
+  // A catalogue model written by hand keeps the catalogue's name and type where the boxes are left empty.
+  const known = catalogItem(form.label);
+  const knownType = known ? known.typeKu || known.group : '';
+
   const pick = (item: CatalogItem) => {
-    set({ label: item.model, name: item.name, category: item.typeKu || item.group });
+    set({ label: item.model, name: item.name, category: item.typeKu || item.group, ...costOf(item.model) });
     setQuery('');
   };
 
@@ -199,15 +343,18 @@ function AddProduct({
     const key = modelKey(form.label);
     if (!key) return setProblem('Write the model, e.g. V-400.');
     if (taken.has(key)) return setProblem(`${form.label.trim()} is already on your list.`);
-    onSave({
-      key,
-      label: form.label.trim(),
-      name: form.name.trim(),
-      image: '',
-      category: form.category.trim(),
-      cost: parseIqd(form.cost),
-      ...dollarsToSave(form),
-    });
+    onSave(
+      {
+        key,
+        label: form.label.trim(),
+        name: form.name.trim() || known?.name || '',
+        image: '',
+        category: form.category.trim() || knownType,
+        cost: parseIqd(form.cost),
+        ...dollarsToSave(form),
+      },
+      picture.chosen,
+    );
   }
 
   return (
@@ -256,32 +403,40 @@ function AddProduct({
       )}
 
       <form onSubmit={submit} className="mt-4 border-t border-slate-100 pt-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+        <PictureField model={form.label} picture={picture} />
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
         <label className="block">
           <FieldLabel>Model *</FieldLabel>
-          <input className={cn(field, 'font-mono font-semibold')} placeholder="V-400" value={form.label} onChange={(e) => set({ label: e.target.value })} />
+          <input className={cn(field, 'font-mono font-semibold')} placeholder="V-400" value={form.label} onChange={(e) => set({ label: e.target.value, ...costOf(e.target.value) })} />
         </label>
         <label className="block">
           <FieldLabel>Name</FieldLabel>
-          <input className={field} placeholder="Air Fryer" value={form.name} onChange={(e) => set({ name: e.target.value })} />
+          <input className={field} placeholder={known?.name || 'Air Fryer'} value={form.name} onChange={(e) => set({ name: e.target.value })} />
         </label>
         <label className="block">
           <FieldLabel>Type</FieldLabel>
-          <input className={field} dir="auto" list="product-types" placeholder="ئایەرفرای" value={form.category} onChange={(e) => set({ category: e.target.value })} />
+          <input className={field} dir="auto" list="product-types" placeholder={knownType || 'ئایەرفرای'} value={form.category} onChange={(e) => set({ category: e.target.value })} />
         </label>
         <label className="block">
           <FieldLabel>Your cost (one piece)</FieldLabel>
           {/* Writing the IQD cost by hand drops the dollars it came from. */}
-          <CostBox value={form.cost} onChange={(cost) => set({ cost, usd: '' })} />
+          <CostBox value={form.cost} onChange={(cost) => set({ cost, usd: '', fromList: false })} />
         </label>
         </div>
+        {form.fromList && (
+          <p className="mt-2 text-xs text-ink-500">
+            The cost is filled in from the wholesale price list: ${form.usd}. Write another one if yours is different.
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <DollarBox
             usd={form.usd}
             per100={form.per100}
-            onChange={({ usd, per100 }) => set({ usd, per100, cost: dollarsToIqd(usd, per100) || form.cost })}
+            onChange={({ usd, per100 }) =>
+              set({ usd, per100, cost: dollarsToIqd(usd, per100) || form.cost, fromList: form.fromList && usd === form.usd })
+            }
           />
-          <Button type="submit" loading={busy} leftIcon={<Check width={16} height={16} />} className="h-10">
+          <Button type="submit" loading={busy} disabled={picture.preparing} leftIcon={<Check width={16} height={16} />} className="h-10">
             Save product
           </Button>
         </div>
@@ -313,7 +468,7 @@ function ProductRow({
   onEdit: () => void;
   onDelete: () => void;
   onCancel: () => void;
-  onSave: (product: ModelValues, oldKey: string) => void;
+  onSave: (product: ModelValues, oldKey: string, picture: Blob | null) => void;
   onConfirmDelete: () => void;
   /** Its dollar price, saved or read from the wholesale list. */
   dollars?: DollarPrice;
@@ -329,6 +484,7 @@ function ProductRow({
     usd: dollars ? String(dollars.usd) : '',
     per100: iqd((dollars?.rate ?? rateNow) * 100),
   });
+  const picture = usePictureDraft(product.image);
   const costChanged = parseIqd(form.cost) !== product.cost;
   const newKey = modelKey(form.label);
   const modelProblem = !newKey
@@ -341,11 +497,11 @@ function ProductRow({
     return (
       <tr className="bg-brand-50/30">
         <td colSpan={6} className="px-5 py-4">
-          <div className="flex items-center gap-3">
-            <Photo model={product.key} image={product.image} className="size-10" />
-            <span className="font-mono text-sm font-bold text-ink-900">{product.label}</span>
+          <span className="font-mono text-sm font-bold text-ink-900">{product.label}</span>
+          <div className="mt-3">
+            <PictureField model={form.label} picture={picture} />
           </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
             <label className="block">
               <FieldLabel>Model</FieldLabel>
               <input
@@ -376,13 +532,20 @@ function ProductRow({
               }
             />
             <div className="flex gap-2">
-              <Button variant="ghost" className="h-10" onClick={onCancel}>
+              <Button
+                variant="ghost"
+                className="h-10"
+                onClick={() => {
+                  picture.reset();
+                  onCancel();
+                }}
+              >
                 Cancel
               </Button>
               <Button
                 className="h-10"
                 loading={busy}
-                disabled={!!modelProblem}
+                disabled={!!modelProblem || picture.preparing}
                 leftIcon={<Check width={16} height={16} />}
                 onClick={() =>
                   onSave(
@@ -390,12 +553,13 @@ function ProductRow({
                       key: newKey,
                       label: form.label.trim(),
                       name: form.name.trim(),
-                      image: product.image,
+                      image: picture.image,
                       category: form.category.trim(),
                       cost: parseIqd(form.cost),
                       ...dollarsToSave(form),
                     },
                     product.key,
+                    picture.chosen,
                   )
                 }
               >
@@ -447,7 +611,9 @@ function ProductRow({
     <tr>
       <td className="py-3 pl-5 pr-3">
         <div className="flex items-center gap-3">
-          <Photo model={product.key} image={product.image} className="size-11" />
+          <button type="button" title="Change the picture" aria-label={`Change the picture of ${product.label}`} onClick={onEdit}>
+            <Photo model={product.key} image={product.image} className="size-11 transition hover:border-brand-300" />
+          </button>
           <div className="min-w-0">
             <div className="truncate font-mono text-sm font-bold text-ink-900">{product.label}</div>
             {name && <div className="truncate text-xs text-ink-500">{name}</div>}
@@ -909,6 +1075,24 @@ function DollarRateForAll({
   );
 }
 
+/**
+ * What the wholesale price list can still give the owner's list: products to
+ * add, and products already there without a cost (or with 0), however their
+ * colour is written.
+ */
+function wholesaleMissing(models: Record<string, ModelCost>): {
+  adding: Wholesale2026Item[];
+  filling: { mine: ModelCost; item: Wholesale2026Item }[];
+} {
+  return {
+    adding: wholesale2026().filter((w) => w.listed && !models[w.key]),
+    filling: Object.values(models).flatMap((mine) => {
+      const item = mine.cost ? undefined : wholesaleFor(mine.key);
+      return item ? [{ mine, item }] : [];
+    }),
+  };
+}
+
 /** Where a wholesale price stands against the owner's own list. */
 type WholesaleState = 'new' | 'no-cost' | 'same' | 'different';
 
@@ -941,16 +1125,21 @@ function WholesalePrices({
   const [replace, setReplace] = useState(false);
   const [showList, setShowList] = useState(false);
   const rate = (parseIqd(per100) ?? 0) / 100;
-  const rows = useMemo(
-    () =>
-      wholesale2026().map((w) => {
-        const mine = models[w.key];
-        const cost = Math.round(w.usd * rate);
-        const state: WholesaleState = !mine ? 'new' : !mine.cost ? 'no-cost' : mine.cost === cost ? 'same' : 'different';
-        return { ...w, cost, mine, state, image: mine?.image || catalogItem(w.key)?.image || '' };
-      }),
-    [models, rate],
-  );
+  const rows = useMemo(() => {
+    const row = (w: Wholesale2026Item, mine: ModelCost | undefined) => {
+      const cost = Math.round(w.usd * rate);
+      const state: WholesaleState = !mine ? 'new' : !mine.cost ? 'no-cost' : mine.cost === cost ? 'same' : 'different';
+      return { ...w, key: mine?.key ?? w.key, model: mine?.label ?? w.model, cost, mine, state, image: mine?.image || catalogImage(w.key) };
+    };
+    // The list itself, then the owner's products it prices under another spelling or from an older list.
+    const listed = wholesale2026().filter((w) => w.listed);
+    const inList = new Set(listed.map((w) => w.key));
+    const others = Object.values(models).flatMap((mine) => {
+      const w = inList.has(mine.key) ? undefined : wholesaleFor(mine.key);
+      return w ? [row(w, mine)] : [];
+    });
+    return [...listed.map((w) => row(w, models[w.key])), ...others];
+  }, [models, rate]);
   const count = (state: WholesaleState) => rows.filter((r) => r.state === state).length;
   const added = count('new');
   const filled = count('no-cost');
@@ -1132,12 +1321,9 @@ export function ProductsPage() {
   );
   const toFix = useMemo(() => (orders && profit ? ordersToFix(orders, profit) : []), [orders, profit]);
   const noCost = products.filter((p) => p.cost === null).length;
-  // Products of the wholesale list that still need a cost: not on the list
-  // yet, or on it without a cost (or with 0).
-  const wholesaleNeeded = useMemo(
-    () => wholesale2026().filter((w) => !profit?.models[w.key]?.cost).length,
-    [profit],
-  );
+  const noPicture = products.filter((p) => !p.image && !catalogImage(p.key)).length;
+  const missing = useMemo(() => wholesaleMissing(profit?.models ?? {}), [profit]);
+  const wholesaleNeeded = missing.adding.length + missing.filling.length;
 
   async function run(action: () => Promise<string>) {
     setBusy(true);
@@ -1151,10 +1337,11 @@ export function ProductsPage() {
     }
   }
 
-  const addProduct = (product: ModelValues) =>
+  const addProduct = (values: ModelValues, picture: Blob | null) =>
     run(async () => {
       if (!profit) return '';
       const store = getProfitStore();
+      const product = picture ? { ...values, image: await store.uploadProductImage(picture, values.label) } : values;
       await store.saveModels([product]);
       // The first product starts the count: orders from today on.
       const startDate = profit.startDate ?? today();
@@ -1174,25 +1361,23 @@ export function ProductsPage() {
       if (!profit || !orders || rate <= 0) return '';
       const list: ModelValues[] = [];
       const keep: Record<string, number> = {};
-      let added = 0;
-      let filled = 0;
       let changed = 0;
-      for (const w of wholesale2026()) {
-        const cost = Math.round(w.usd * rate);
-        const mine = profit.models[w.key];
-        if (!mine) {
-          list.push({ key: w.key, label: w.model, name: w.name, image: '', cost, category: w.type, usd: w.usd, rate });
-          added += 1;
-        } else if (!mine.cost || (replace && mine.cost !== cost)) {
-          // A cost of 0 is a cost nobody wrote yet, so it is filled in too.
-          if (!mine.cost) filled += 1;
-          else {
-            Object.assign(keep, costsToKeep(orders, profit, w.key));
-            changed += 1;
-          }
-          list.push({ key: mine.key, label: mine.label, name: mine.name, image: mine.image, cost, category: mine.category, usd: w.usd, rate });
+      const { adding, filling } = wholesaleMissing(profit.models);
+      const added = adding.length;
+      const filled = filling.length;
+      for (const w of adding)
+        list.push({ key: w.key, label: w.model, name: w.name, image: '', cost: Math.round(w.usd * rate), category: w.type, usd: w.usd, rate });
+      const priced = filling.map(({ mine, item }) => ({ mine, usd: item.usd }));
+      if (replace)
+        for (const mine of Object.values(profit.models)) {
+          const usd = mine.cost ? wholesaleFor(mine.key)?.usd : undefined;
+          if (usd === undefined || mine.cost === Math.round(usd * rate)) continue;
+          Object.assign(keep, costsToKeep(orders, profit, mine.key));
+          changed += 1;
+          priced.push({ mine, usd });
         }
-      }
+      for (const { mine, usd } of priced)
+        list.push({ key: mine.key, label: mine.label, name: mine.name, image: mine.image, cost: Math.round(usd * rate), category: mine.category, usd, rate });
       if (!list.length) return 'Every product already has its wholesale cost';
       const store = getProfitStore();
       if (Object.keys(keep).length) await store.setOrderCosts(keep);
@@ -1217,16 +1402,17 @@ export function ProductsPage() {
 
   // The model number may change too: the product then moves to its new
   // model, and orders already sold under the old one keep their cost.
-  const saveProduct = (product: ModelValues, oldKey: string) =>
+  const saveProduct = (values: ModelValues, oldKey: string, picture: Blob | null) =>
     run(async () => {
       if (!profit || !orders) return '';
       const before = profit.models[oldKey];
-      const moving = product.key !== oldKey;
-      if (moving && profit.models[product.key]) throw new Error(`${product.label} is already on your list.`);
+      const moving = values.key !== oldKey;
+      if (moving && profit.models[values.key]) throw new Error(`${values.label} is already on your list.`);
+      const store = getProfitStore();
+      const product = picture ? { ...values, image: await store.uploadProductImage(picture, values.label) } : values;
       // A new cost is for new orders: those already sold keep the old one.
       const keep =
         before && before.cost !== null && (moving || product.cost !== before.cost) ? costsToKeep(orders, profit, oldKey) : {};
-      const store = getProfitStore();
       if (Object.keys(keep).length) await store.setOrderCosts(keep);
       await store.saveModels([product]);
       if (moving) await store.deleteModels([oldKey]);
@@ -1304,12 +1490,18 @@ export function ProductsPage() {
     autoDone.current = true;
     void run(async () => {
       const store = getProfitStore();
-      const filled: ModelValues[] = [];
-      for (const w of wholesale2026()) {
-        const mine = profit.models[w.key];
-        if (mine && !mine.cost)
-          filled.push({ key: mine.key, label: mine.label, name: mine.name, image: mine.image, cost: Math.round(w.usd * rateNow), category: mine.category, usd: w.usd, rate: rateNow });
-      }
+      const filled = wholesaleMissing(profit.models).filling.map(
+        ({ mine, item }): ModelValues => ({
+          key: mine.key,
+          label: mine.label,
+          name: mine.name,
+          image: mine.image,
+          cost: Math.round(item.usd * rateNow),
+          category: mine.category,
+          usd: item.usd,
+          rate: rateNow,
+        }),
+      );
       if (filled.length) await store.saveModels(filled);
       // Products filled in before dollar prices were kept: keep their dollar
       // price now, so a later rate reaches them even without the list. Their
@@ -1477,15 +1669,26 @@ export function ProductsPage() {
               <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 sm:flex sm:items-center sm:gap-4 sm:px-5">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-amber-900">
-                    {wholesaleNeeded} {wholesaleNeeded === 1 ? 'product needs a cost' : 'products need a cost'}
+                    {missing.adding.length === 0
+                      ? `${wholesaleNeeded} ${wholesaleNeeded === 1 ? 'product needs a cost' : 'products need a cost'}`
+                      : `${missing.adding.length} ${missing.adding.length === 1 ? 'product' : 'products'} of the wholesale price list ${missing.adding.length === 1 ? 'is' : 'are'} not on your list yet`}
                   </p>
                   <p className="mt-0.5 text-sm text-amber-800">
-                    From the 2026 wholesale prices at 100 $ = {iqd(rateNow * 100)} IQD — e.g. V-400 is $83 = {iqd(83 * rateNow)} IQD.
+                    {missing.adding.length > 0 && (
+                      <>
+                        {missing.adding.slice(0, NAMED).map((w) => w.model).join(', ')}
+                        {missing.adding.length > NAMED && ` and ${missing.adding.length - NAMED} more`} — added with{' '}
+                        {missing.adding.length === 1 ? 'its picture and cost' : 'their pictures and costs'}.{' '}
+                      </>
+                    )}
+                    Costs are the wholesale prices at 100 $ = {iqd(rateNow * 100)} IQD.
                   </p>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2 sm:mt-0 sm:shrink-0">
                   <Button disabled={busy} loading={busy} leftIcon={<Check width={17} height={17} />} onClick={() => void applyWholesale(rateNow, false)}>
-                    Add {wholesaleNeeded} {wholesaleNeeded === 1 ? 'cost' : 'costs'}
+                    {missing.adding.length
+                      ? `Add ${missing.adding.length} ${missing.adding.length === 1 ? 'product' : 'products'}`
+                      : `Add ${wholesaleNeeded} ${wholesaleNeeded === 1 ? 'cost' : 'costs'}`}
                   </Button>
                   <Button variant="ghost" onClick={() => setWholesaleOpen(true)}>
                     Change the rate
@@ -1505,7 +1708,7 @@ export function ProductsPage() {
                 prefill={adding.prefill}
                 rateNow={rateNow}
                 busy={busy}
-                onSave={(p) => void addProduct(p)}
+                onSave={(p, picture) => void addProduct(p, picture)}
                 onCancel={() => setAdding(null)}
               />
             )}
@@ -1550,9 +1753,14 @@ export function ProductsPage() {
                   <h2 className="text-base font-semibold text-ink-900">
                     {products.length} {products.length === 1 ? 'product' : 'products'}
                   </h2>
-                  {noCost > 0 && (
+                  {(noCost > 0 || noPicture > 0) && (
                     <span className="text-sm text-amber-700">
-                      {noCost} without a cost — {noCost === 1 ? 'its' : 'their'} orders are left out of the profit
+                      {[
+                        noCost ? `${noCost} without a cost — ${noCost === 1 ? 'its' : 'their'} orders are left out of the profit` : '',
+                        noPicture ? `${noPicture} without a picture` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </span>
                   )}
                 </div>
@@ -1613,7 +1821,7 @@ export function ProductsPage() {
                             setEditing(null);
                             setDeleting(null);
                           }}
-                          onSave={(next, oldKey) => void saveProduct(next, oldKey)}
+                          onSave={(next, oldKey, picture) => void saveProduct(next, oldKey, picture)}
                           onConfirmDelete={() => void deleteProduct(p.key)}
                         />
                       ))}

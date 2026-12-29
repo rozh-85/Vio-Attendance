@@ -386,7 +386,7 @@
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-226-86291da1fe90.jpg",
       "additionalImages": [],
-      "capacity": "1.5 L Blend-",
+      "capacity": "1.5 L",
       "power": "1200W",
       "warranty": "2 YEARS",
       "cbm": "0.02923",
@@ -397,9 +397,12 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 12,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 6,
-      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing."
+      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing.",
+      "was": {
+        "capacity": "1.5 L Blend-"
+      }
     },
     {
       "id": "ref-v-228",
@@ -408,7 +411,7 @@
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-228-0de96e888a81.jpg",
       "additionalImages": [],
-      "capacity": "2 L Pulp con-",
+      "capacity": "2 L",
       "power": "1000w",
       "warranty": "2 YEARS",
       "cbm": "0.04618",
@@ -419,9 +422,12 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 13,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 6,
-      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing."
+      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing.",
+      "was": {
+        "capacity": "2 L Pulp con-"
+      }
     },
     {
       "id": "ref-v-225",
@@ -430,7 +436,7 @@
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-225-2661250b2b99.jpg",
       "additionalImages": [],
-      "capacity": "2.5 L Pulp",
+      "capacity": "2.5 L",
       "power": "1200W",
       "warranty": "2 YEARS",
       "cbm": "0.0522",
@@ -441,9 +447,12 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 14,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 6,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "2.5 L Pulp"
+      }
     },
     {
       "id": "ref-v-229",
@@ -472,9 +481,9 @@
       "name": "Juice Extractor",
       "sku": "V-230",
       "categoryId": "ref-blender",
-      "mainImage": "/catalog-assets/v-230-99af4305eb74.jpg",
+      "mainImage": "/catalog-assets/v-230-5e673312e587.jpg",
       "additionalImages": [],
-      "capacity": "2 L Pulp con-",
+      "capacity": "2 L",
       "power": "1000W",
       "warranty": "2 YEARS",
       "cbm": "0.03411",
@@ -485,9 +494,13 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 16,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 7,
-      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing."
+      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing.",
+      "was": {
+        "capacity": "2 L Pulp con-",
+        "mainImage": "/catalog-assets/v-230-99af4305eb74.jpg"
+      }
     },
     {
       "id": "ref-v-231",
@@ -496,7 +509,7 @@
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-231-a5ce10446bac.jpg",
       "additionalImages": [],
-      "capacity": "1.7 L blender jar,",
+      "capacity": "1.7 L",
       "power": "1400W",
       "warranty": "2 YEARS",
       "cbm": "0.031",
@@ -507,13 +520,16 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 17,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 7,
-      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing."
+      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing.",
+      "was": {
+        "capacity": "1.7 L blender jar,"
+      }
     },
     {
       "id": "ref-v-232",
-      "name": "Slow Juicer & Ice Ceream",
+      "name": "Slow Juicer & Ice Cream",
       "sku": "V-232",
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-232-24b6c22e9a36.jpg",
@@ -531,18 +547,21 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 18,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 8,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Slow Juicer & Ice Ceream"
+      }
     },
     {
       "id": "ref-v-806",
-      "name": "Blender&Chopper&Grinder",
+      "name": "Blender, Chopper & Grinder",
       "sku": "V-806",
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-806-fda45487af5f.jpg",
       "additionalImages": [],
-      "capacity": "Chopper:1.75 L",
+      "capacity": "1.75 L",
       "power": "800W",
       "warranty": "2 YEARS",
       "cbm": "0.0474",
@@ -553,9 +572,13 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 19,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 8,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Blender&Chopper&Grinder",
+        "capacity": "Chopper:1.75 L"
+      }
     },
     {
       "id": "ref-v631",
@@ -581,7 +604,7 @@
     },
     {
       "id": "ref-v-233b",
-      "name": "Jym Blender",
+      "name": "Gym Blender",
       "sku": "V-233B",
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-233b-90c73885287b.jpg",
@@ -597,13 +620,16 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 21,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 9,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Jym Blender"
+      }
     },
     {
       "id": "ref-v-233w",
-      "name": "Jym Blender",
+      "name": "Gym Blender",
       "sku": "V-233W",
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-233w-ac097fd7abbe.jpg",
@@ -619,13 +645,16 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 22,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 9,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Jym Blender"
+      }
     },
     {
       "id": "ref-v-233p",
-      "name": "Jym Blender",
+      "name": "Gym Blender",
       "sku": "V-233P",
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-233p-a286226e33fe.jpg",
@@ -641,13 +670,16 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 23,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 9,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Jym Blender"
+      }
     },
     {
       "id": "ref-v-233blue",
-      "name": "Jym Blender",
+      "name": "Gym Blender",
       "sku": "V-233BLUE",
       "categoryId": "ref-blender",
       "mainImage": "/catalog-assets/v-233blue-b36ba9f33c38.jpg",
@@ -663,9 +695,12 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 24,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 10,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Jym Blender"
+      }
     },
     {
       "id": "ref-v-227",
@@ -1173,7 +1208,7 @@
     },
     {
       "id": "ref-v-863b",
-      "name": "Vio Series Fully Automatick Ess-",
+      "name": "Fully Automatic Espresso",
       "sku": "V-863B",
       "categoryId": "ref-coffee-maker",
       "mainImage": "/catalog-assets/v-863b-5e43de850df3.jpg",
@@ -1189,13 +1224,16 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 48,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 18,
-      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing."
+      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing.",
+      "was": {
+        "name": "Vio Series Fully Automatick Ess-"
+      }
     },
     {
       "id": "ref-v-863w",
-      "name": "Vio Series Fully Automatic Ess-",
+      "name": "Fully Automatic Espresso",
       "sku": "V-863W",
       "categoryId": "ref-coffee-maker",
       "mainImage": "/catalog-assets/v-863w-f325170a03b4.jpg",
@@ -1211,9 +1249,12 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 49,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 18,
-      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing."
+      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing.",
+      "was": {
+        "name": "Vio Series Fully Automatic Ess-"
+      }
     },
     {
       "id": "ref-v-864",
@@ -1240,6 +1281,48 @@
       "sourceNotes": ""
     },
     {
+      "id": "ref-v-865",
+      "name": "Vio Series 800 Coffee Machine",
+      "sku": "V-865",
+      "categoryId": "ref-coffee-maker",
+      "mainImage": "/catalog-assets/v-865-af7b5b46ea8c.jpg",
+      "additionalImages": [],
+      "capacity": "1.8 L",
+      "power": "1350 W",
+      "warranty": "2 Years",
+      "cbm": "0.03669",
+      "weight": "7.45 kg",
+      "ctnQuantity": "2 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 51,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-866",
+      "name": "Vio Series 1000 Coffee Machine",
+      "sku": "V-866",
+      "categoryId": "ref-coffee-maker",
+      "mainImage": "/catalog-assets/v-866-4b101274fe24.jpg",
+      "additionalImages": [],
+      "capacity": "2.6 L",
+      "power": "1350 W",
+      "warranty": "2 Years",
+      "cbm": "0.04866",
+      "weight": "8.9 kg",
+      "ctnQuantity": "2 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 52,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
       "id": "ref-v-200",
       "name": "Electric Pressure Cooker",
       "sku": "V-200",
@@ -1256,7 +1339,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 51,
+      "sortOrder": 53,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 19,
       "sourceNotes": ""
@@ -1278,7 +1361,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 52,
+      "sortOrder": 54,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -1289,7 +1372,7 @@
       "categoryId": "ref-hand-blender",
       "mainImage": "/catalog-assets/v-1001-d96070327a6f.jpg",
       "additionalImages": [],
-      "capacity": "9 speed level",
+      "capacity": "9 speeds",
       "power": "1000W",
       "warranty": "2 YEARS",
       "cbm": "0.11815",
@@ -1299,10 +1382,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 53,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 55,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 20,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "9 speed level"
+      }
     },
     {
       "id": "ref-v-1002",
@@ -1311,7 +1397,7 @@
       "categoryId": "ref-hand-blender",
       "mainImage": "/catalog-assets/v-1002-c54fc5671b88.jpg",
       "additionalImages": [],
-      "capacity": "6 speed level",
+      "capacity": "6 speeds",
       "power": "1200w",
       "warranty": "2 YEARS",
       "cbm": "0.06654",
@@ -1321,10 +1407,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 54,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 56,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 20,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "6 speed level"
+      }
     },
     {
       "id": "ref-v-807-a",
@@ -1333,7 +1422,7 @@
       "categoryId": "ref-hand-blender",
       "mainImage": "/catalog-assets/v-807-a-b91ea13acc27.jpg",
       "additionalImages": [],
-      "capacity": "2 L Cubic bowl,",
+      "capacity": "2 L",
       "power": "1000W",
       "warranty": "2 YEARS",
       "cbm": "0.0238",
@@ -1343,10 +1432,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 55,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 57,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 20,
-      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing."
+      "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing.",
+      "was": {
+        "capacity": "2 L Cubic bowl,"
+      }
     },
     {
       "id": "ref-v-105g",
@@ -1365,7 +1457,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 56,
+      "sortOrder": 58,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -1386,7 +1478,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 57,
+      "sortOrder": 59,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 21,
       "sourceNotes": ""
@@ -1408,7 +1500,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 58,
+      "sortOrder": 60,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 21,
       "sourceNotes": ""
@@ -1430,7 +1522,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 59,
+      "sortOrder": 61,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 21,
       "sourceNotes": ""
@@ -1452,7 +1544,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 60,
+      "sortOrder": 62,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 22,
       "sourceNotes": ""
@@ -1464,20 +1556,25 @@
       "categoryId": "ref-heater",
       "mainImage": "/catalog-assets/v-655-490ab702dbd8.jpg",
       "additionalImages": [],
-      "capacity": "16 8nch",
+      "capacity": "16 inch",
       "power": "1000W",
       "warranty": "2 YEARS",
-      "cbm": "0.065",
-      "weight": "2.74 KGS",
+      "cbm": "0.0625",
+      "weight": "1.95 kg",
       "ctnQuantity": "1 Pcs",
       "retailPrice": null,
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 61,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 63,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 22,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "16 8nch",
+        "weight": "2.74 KGS",
+        "cbm": "0.065"
+      }
     },
     {
       "id": "ref-v-650",
@@ -1496,7 +1593,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 62,
+      "sortOrder": 64,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -1517,7 +1614,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 63,
+      "sortOrder": 65,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -1538,13 +1635,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 64,
+      "sortOrder": 66,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
     {
       "id": "ref-v-656",
-      "name": "Electric Heater",
+      "name": "Ceramic Electric Heater",
       "sku": "V-656",
       "categoryId": "ref-heater",
       "mainImage": "/catalog-assets/v-656-4d7c8abbbd32.jpg",
@@ -1552,23 +1649,26 @@
         "/catalog-assets/v-656-eeb6a521562c.jpg",
         "/catalog-assets/v-656-131dbcbe4b2d.jpg"
       ],
-      "capacity": "",
-      "power": "",
-      "warranty": "",
-      "cbm": "",
-      "weight": "",
-      "ctnQuantity": "",
+      "capacity": "18 inch",
+      "power": "1100 W",
+      "warranty": "2 Years",
+      "cbm": "0.07791",
+      "weight": "2.45 kg",
+      "ctnQuantity": "1 pc",
       "retailPrice": null,
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 65,
-      "updatedAt": "2026-11-03T16:00:00.000Z",
-      "sourceNotes": "Added from the Appliance images folder; review the specifications."
+      "sortOrder": 67,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from the Appliance images folder; review the specifications.",
+      "was": {
+        "name": "Electric Heater"
+      }
     },
     {
       "id": "ref-v-657",
-      "name": "Electric Heater",
+      "name": "Ceramic Electric Heater",
       "sku": "V-657",
       "categoryId": "ref-heater",
       "mainImage": "/catalog-assets/v-657-baa94438d6c5.jpg",
@@ -1576,40 +1676,46 @@
         "/catalog-assets/v-657-d4142e8bffbd.jpg",
         "/catalog-assets/v-657-c992bb486e80.jpg"
       ],
-      "capacity": "",
-      "power": "",
-      "warranty": "",
-      "cbm": "",
-      "weight": "",
-      "ctnQuantity": "",
+      "capacity": "18 inch",
+      "power": "1100 W",
+      "warranty": "2 Years",
+      "cbm": "0.06825",
+      "weight": "4.6 kg",
+      "ctnQuantity": "1 pc",
       "retailPrice": null,
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 66,
-      "updatedAt": "2026-11-03T16:00:00.000Z",
-      "sourceNotes": "Added from the Appliance images folder; review the specifications."
+      "sortOrder": 68,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from the Appliance images folder; review the specifications.",
+      "was": {
+        "name": "Electric Heater"
+      }
     },
     {
       "id": "ref-v-658",
-      "name": "Electric Heater",
+      "name": "Ceramic Electric Heater",
       "sku": "V-658",
       "categoryId": "ref-heater",
       "mainImage": "/catalog-assets/v-658-8dd994bf6caa.jpg",
       "additionalImages": [],
-      "capacity": "",
-      "power": "",
-      "warranty": "",
-      "cbm": "",
-      "weight": "",
-      "ctnQuantity": "",
+      "capacity": "20 inch",
+      "power": "1100 W",
+      "warranty": "2 Years",
+      "cbm": "0.0891",
+      "weight": "5.5 kg",
+      "ctnQuantity": "1 pc",
       "retailPrice": null,
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 67,
-      "updatedAt": "2026-11-03T16:00:00.000Z",
-      "sourceNotes": "Added from the Appliance images folder; review the specifications."
+      "sortOrder": 69,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from the Appliance images folder; review the specifications.",
+      "was": {
+        "name": "Electric Heater"
+      }
     },
     {
       "id": "ref-v-1100",
@@ -1628,51 +1734,57 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 68,
+      "sortOrder": 70,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
     {
       "id": "ref-v-1101b",
-      "name": "Electric Quartz Heater",
+      "name": "Ceramic Electric Heater",
       "sku": "V-1101B",
       "categoryId": "ref-heater",
       "mainImage": "/catalog-assets/v-1101b-dd1bc23a7c37.jpg",
       "additionalImages": [],
-      "capacity": "",
-      "power": "",
-      "warranty": "",
-      "cbm": "",
-      "weight": "",
-      "ctnQuantity": "",
+      "capacity": "21×9×14 inch",
+      "power": "2000 W",
+      "warranty": "2 Years",
+      "cbm": "0.05075",
+      "weight": "3.4 kg",
+      "ctnQuantity": "1 pc",
       "retailPrice": null,
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 69,
-      "updatedAt": "2026-11-03T16:00:00.000Z",
-      "sourceNotes": "Added from the Appliance images folder; review the specifications."
+      "sortOrder": 71,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from the Appliance images folder; review the specifications.",
+      "was": {
+        "name": "Electric Quartz Heater"
+      }
     },
     {
       "id": "ref-v-1101w",
-      "name": "Electric Quartz Heater",
+      "name": "Ceramic Electric Heater",
       "sku": "V-1101W",
       "categoryId": "ref-heater",
       "mainImage": "/catalog-assets/v-1101w-636eea81ecfb.jpg",
       "additionalImages": [],
-      "capacity": "",
-      "power": "",
-      "warranty": "",
-      "cbm": "",
-      "weight": "",
-      "ctnQuantity": "",
+      "capacity": "21×9×14 inch",
+      "power": "2000 W",
+      "warranty": "2 Years",
+      "cbm": "0.05075",
+      "weight": "3.4 kg",
+      "ctnQuantity": "1 pc",
       "retailPrice": null,
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 70,
-      "updatedAt": "2026-11-03T16:00:00.000Z",
-      "sourceNotes": "Added from the Appliance images folder; review the specifications."
+      "sortOrder": 72,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from the Appliance images folder; review the specifications.",
+      "was": {
+        "name": "Electric Quartz Heater"
+      }
     },
     {
       "id": "ref-v-303",
@@ -1691,7 +1803,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 71,
+      "sortOrder": 73,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 23,
       "sourceNotes": ""
@@ -1713,7 +1825,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 72,
+      "sortOrder": 74,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 23,
       "sourceNotes": ""
@@ -1735,7 +1847,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 73,
+      "sortOrder": 75,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 23,
       "sourceNotes": ""
@@ -1757,7 +1869,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 74,
+      "sortOrder": 76,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 24,
       "sourceNotes": ""
@@ -1767,7 +1879,7 @@
       "name": "Steam Station",
       "sku": "V-306G",
       "categoryId": "ref-iron",
-      "mainImage": "/catalog-assets/v-306g-9f76b0561132.jpg",
+      "mainImage": "/catalog-assets/v-306p-84f54d9c76a0.jpg",
       "additionalImages": [],
       "capacity": "1.2 L",
       "power": "2400W",
@@ -1779,17 +1891,20 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 75,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 77,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 24,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "mainImage": "/catalog-assets/v-306g-9f76b0561132.jpg"
+      }
     },
     {
       "id": "ref-v-306p",
       "name": "Steam Station",
       "sku": "V-306P",
       "categoryId": "ref-iron",
-      "mainImage": "/catalog-assets/v-306p-84f54d9c76a0.jpg",
+      "mainImage": "/catalog-assets/v-306g-9f76b0561132.jpg",
       "additionalImages": [],
       "capacity": "1.2 L",
       "power": "2400W",
@@ -1801,10 +1916,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 76,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 78,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 24,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "mainImage": "/catalog-assets/v-306p-84f54d9c76a0.jpg"
+      }
     },
     {
       "id": "ref-v-307p",
@@ -1823,7 +1941,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 77,
+      "sortOrder": 79,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 25,
       "sourceNotes": ""
@@ -1845,7 +1963,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 78,
+      "sortOrder": 80,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 25,
       "sourceNotes": ""
@@ -1867,7 +1985,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 79,
+      "sortOrder": 81,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 25,
       "sourceNotes": ""
@@ -1889,7 +2007,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 80,
+      "sortOrder": 82,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 26,
       "sourceNotes": ""
@@ -1911,7 +2029,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 81,
+      "sortOrder": 83,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -1932,20 +2050,20 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 82,
+      "sortOrder": 84,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
     {
       "id": "ref-v-302",
-      "name": "Electric Steam Iron",
+      "name": "Vio Steamforce Pro Steam Iron",
       "sku": "V-302",
       "categoryId": "ref-iron",
-      "mainImage": "/catalog-assets/v-302-1cecf5535919.jpg",
+      "mainImage": "/catalog-assets/v-302-fcd2f92f29bd.jpg",
       "additionalImages": [],
-      "capacity": "",
-      "power": "",
-      "warranty": "",
+      "capacity": "390 mL",
+      "power": "2600 W",
+      "warranty": "2 Years",
       "cbm": "",
       "weight": "",
       "ctnQuantity": "",
@@ -1953,9 +2071,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 83,
-      "updatedAt": "2026-11-03T16:00:00.000Z",
-      "sourceNotes": "Added from the Appliance images folder; review the specifications."
+      "sortOrder": 85,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from the Appliance images folder; review the specifications.",
+      "was": {
+        "name": "Electric Steam Iron",
+        "mainImage": "/catalog-assets/v-302-1cecf5535919.jpg"
+      }
     },
     {
       "id": "ref-v-303b",
@@ -1974,7 +2096,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 84,
+      "sortOrder": 86,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -1995,7 +2117,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 85,
+      "sortOrder": 87,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 27,
       "sourceNotes": ""
@@ -2007,7 +2129,7 @@
       "categoryId": "ref-meat-grinder",
       "mainImage": "/catalog-assets/v-603-0430b314e3cd.jpg",
       "additionalImages": [],
-      "capacity": "5 speed level",
+      "capacity": "5 speeds",
       "power": "2500W",
       "warranty": "2 YEARS",
       "cbm": "0.04158",
@@ -2017,10 +2139,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 86,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 88,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 27,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "5 speed level"
+      }
     },
     {
       "id": "ref-v-600",
@@ -2039,7 +2164,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 87,
+      "sortOrder": 89,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2060,7 +2185,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 88,
+      "sortOrder": 90,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2081,7 +2206,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 89,
+      "sortOrder": 91,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 28,
       "sourceNotes": ""
@@ -2103,7 +2228,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 90,
+      "sortOrder": 92,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 28,
       "sourceNotes": ""
@@ -2125,7 +2250,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 91,
+      "sortOrder": 93,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2146,7 +2271,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 92,
+      "sortOrder": 94,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2157,7 +2282,7 @@
       "categoryId": "ref-stand-mixer",
       "mainImage": "/catalog-assets/v-106g-36a37022e45a.jpg",
       "additionalImages": [],
-      "capacity": "5 L Bowl",
+      "capacity": "5 L",
       "power": "1500W",
       "warranty": "2 YEARS",
       "cbm": "0.04158",
@@ -2167,10 +2292,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 93,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 95,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 29,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "5 L Bowl"
+      }
     },
     {
       "id": "ref-v-106w",
@@ -2179,7 +2307,7 @@
       "categoryId": "ref-stand-mixer",
       "mainImage": "/catalog-assets/v-106w-a717b227995b.jpg",
       "additionalImages": [],
-      "capacity": "5 L Bowl",
+      "capacity": "5 L",
       "power": "1500W",
       "warranty": "2 YEARS",
       "cbm": "0.04158",
@@ -2189,10 +2317,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 94,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 96,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 29,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "5 L Bowl"
+      }
     },
     {
       "id": "ref-v-100-10l-lg-pro",
@@ -2201,51 +2332,7 @@
       "categoryId": "ref-stand-mixer",
       "mainImage": "/catalog-assets/v-100-10l-lg-pro-dd6c5cfde4fc.jpg",
       "additionalImages": [],
-      "capacity": "10 L Bowl",
-      "power": "2200W",
-      "warranty": "2 YEARS",
-      "cbm": "0.08408",
-      "weight": "9.36 KGS",
-      "ctnQuantity": "1 Pcs",
-      "retailPrice": null,
-      "wholesalePrice": null,
-      "specifications": {},
-      "status": "active",
-      "sortOrder": 95,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
-      "sourcePage": 29,
-      "sourceNotes": ""
-    },
-    {
-      "id": "ref-v-100-10l-w-pro",
-      "name": "Stand Mixer",
-      "sku": "V-100_10L_W_PRO",
-      "categoryId": "ref-stand-mixer",
-      "mainImage": "/catalog-assets/v-100-10l-w-pro-455ea2176618.jpg",
-      "additionalImages": [],
-      "capacity": "10 L Bowl",
-      "power": "2200W",
-      "warranty": "2 YEARS",
-      "cbm": "0.08408",
-      "weight": "9.36 KGS",
-      "ctnQuantity": "1 Pcs",
-      "retailPrice": null,
-      "wholesalePrice": null,
-      "specifications": {},
-      "status": "active",
-      "sortOrder": 96,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
-      "sourcePage": 30,
-      "sourceNotes": ""
-    },
-    {
-      "id": "ref-v-100-b-pro",
-      "name": "Stand Mixer",
-      "sku": "V-100_B_PRO",
-      "categoryId": "ref-stand-mixer",
-      "mainImage": "/catalog-assets/v-100-b-pro-a4c490fe87b0.jpg",
-      "additionalImages": [],
-      "capacity": "10 L Bowl",
+      "capacity": "10 L",
       "power": "2200W",
       "warranty": "2 YEARS",
       "cbm": "0.08408",
@@ -2256,18 +2343,21 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 97,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
-      "sourcePage": 30,
-      "sourceNotes": ""
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourcePage": 29,
+      "sourceNotes": "",
+      "was": {
+        "capacity": "10 L Bowl"
+      }
     },
     {
-      "id": "ref-v-100-dg-pro",
+      "id": "ref-v-100-10l-w-pro",
       "name": "Stand Mixer",
-      "sku": "V-100_DG_PRO",
+      "sku": "V-100_10L_W_PRO",
       "categoryId": "ref-stand-mixer",
-      "mainImage": "/catalog-assets/v-100-dg-pro-d3dfa7bdb2ed.jpg",
+      "mainImage": "/catalog-assets/v-100-10l-w-pro-455ea2176618.jpg",
       "additionalImages": [],
-      "capacity": "10 L Bowl",
+      "capacity": "10 L",
       "power": "2200W",
       "warranty": "2 YEARS",
       "cbm": "0.08408",
@@ -2278,9 +2368,62 @@
       "specifications": {},
       "status": "active",
       "sortOrder": 98,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 30,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "10 L Bowl"
+      }
+    },
+    {
+      "id": "ref-v-100-b-pro",
+      "name": "Stand Mixer",
+      "sku": "V-100_B_PRO",
+      "categoryId": "ref-stand-mixer",
+      "mainImage": "/catalog-assets/v-100-b-pro-a4c490fe87b0.jpg",
+      "additionalImages": [],
+      "capacity": "10 L",
+      "power": "2200W",
+      "warranty": "2 YEARS",
+      "cbm": "0.08408",
+      "weight": "9.36 KGS",
+      "ctnQuantity": "1 Pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 99,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourcePage": 30,
+      "sourceNotes": "",
+      "was": {
+        "capacity": "10 L Bowl"
+      }
+    },
+    {
+      "id": "ref-v-100-dg-pro",
+      "name": "Stand Mixer",
+      "sku": "V-100_DG_PRO",
+      "categoryId": "ref-stand-mixer",
+      "mainImage": "/catalog-assets/v-100-dg-pro-d3dfa7bdb2ed.jpg",
+      "additionalImages": [],
+      "capacity": "10 L",
+      "power": "2200W",
+      "warranty": "2 YEARS",
+      "cbm": "0.08408",
+      "weight": "9.36 KGS",
+      "ctnQuantity": "1 Pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 100,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourcePage": 30,
+      "sourceNotes": "",
+      "was": {
+        "capacity": "10 L Bowl"
+      }
     },
     {
       "id": "ref-v-104-b",
@@ -2299,7 +2442,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 99,
+      "sortOrder": 101,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 31,
       "sourceNotes": ""
@@ -2321,7 +2464,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 100,
+      "sortOrder": 102,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 31,
       "sourceNotes": ""
@@ -2343,7 +2486,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 101,
+      "sortOrder": 103,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 31,
       "sourceNotes": ""
@@ -2365,7 +2508,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 102,
+      "sortOrder": 104,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2386,7 +2529,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 103,
+      "sortOrder": 105,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2407,7 +2550,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 104,
+      "sortOrder": 106,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2428,7 +2571,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 105,
+      "sortOrder": 107,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2449,7 +2592,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 106,
+      "sortOrder": 108,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2470,7 +2613,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 107,
+      "sortOrder": 109,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2491,7 +2634,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 108,
+      "sortOrder": 110,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2512,7 +2655,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 109,
+      "sortOrder": 111,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2533,7 +2676,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 110,
+      "sortOrder": 112,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2554,7 +2697,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 111,
+      "sortOrder": 113,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2575,7 +2718,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 112,
+      "sortOrder": 114,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2586,8 +2729,8 @@
       "categoryId": "ref-tea-maker",
       "mainImage": "/catalog-assets/v-502-ea0055aa6ef5.jpg",
       "additionalImages": [],
-      "capacity": "3.5 L samover",
-      "power": "",
+      "capacity": "3.5 L",
+      "power": "1800–2200 W",
       "warranty": "2 YEARS",
       "cbm": "0.02126",
       "weight": "2.26 KGS",
@@ -2596,10 +2739,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 113,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 115,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 32,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "3.5 L samover"
+      }
     },
     {
       "id": "ref-v-503",
@@ -2618,7 +2764,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 114,
+      "sortOrder": 116,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 32,
       "sourceNotes": ""
@@ -2640,7 +2786,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 115,
+      "sortOrder": 117,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 32,
       "sourceNotes": ""
@@ -2662,7 +2808,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 116,
+      "sortOrder": 118,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 33,
       "sourceNotes": ""
@@ -2674,7 +2820,7 @@
       "categoryId": "ref-tea-maker",
       "mainImage": "/catalog-assets/v-507-121d31cedf27.jpg",
       "additionalImages": [],
-      "capacity": "1.5 L water",
+      "capacity": "1.5 L",
       "power": "1500W",
       "warranty": "2 YEARS",
       "cbm": "0.02167",
@@ -2684,10 +2830,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 117,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 119,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 33,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "1.5 L water"
+      }
     },
     {
       "id": "ref-v-508",
@@ -2696,7 +2845,7 @@
       "categoryId": "ref-tea-maker",
       "mainImage": "/catalog-assets/v-508-c22ebfa6a9b6.jpg",
       "additionalImages": [],
-      "capacity": "1.5 L water",
+      "capacity": "1.5 L",
       "power": "1500W",
       "warranty": "2 YEARS",
       "cbm": "0.02167",
@@ -2706,10 +2855,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 118,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 120,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 33,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "1.5 L water"
+      }
     },
     {
       "id": "ref-v-510",
@@ -2728,7 +2880,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 119,
+      "sortOrder": 121,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 34,
       "sourceNotes": ""
@@ -2750,7 +2902,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 120,
+      "sortOrder": 122,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 34,
       "sourceNotes": ""
@@ -2772,7 +2924,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 121,
+      "sortOrder": 123,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 34,
       "sourceNotes": ""
@@ -2794,7 +2946,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 122,
+      "sortOrder": 124,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 35,
       "sourceNotes": ""
@@ -2816,7 +2968,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 123,
+      "sortOrder": 125,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 35,
       "sourceNotes": ""
@@ -2838,7 +2990,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 124,
+      "sortOrder": 126,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 35,
       "sourceNotes": ""
@@ -2860,7 +3012,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 125,
+      "sortOrder": 127,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 36,
       "sourceNotes": ""
@@ -2882,7 +3034,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 126,
+      "sortOrder": 128,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 37,
       "sourceNotes": ""
@@ -2904,7 +3056,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 127,
+      "sortOrder": 129,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 37,
       "sourceNotes": ""
@@ -2926,7 +3078,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 128,
+      "sortOrder": 130,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 37,
       "sourceNotes": ""
@@ -2948,7 +3100,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 129,
+      "sortOrder": 131,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2969,7 +3121,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 130,
+      "sortOrder": 132,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -2990,9 +3142,219 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 131,
+      "sortOrder": 133,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
+    },
+    {
+      "id": "ref-v-501",
+      "name": "Tea Maker",
+      "sku": "V-501",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-501-4e202ed499aa.jpg",
+      "additionalImages": [],
+      "capacity": "3.5 L",
+      "power": "1800–2200 W",
+      "warranty": "2 Years",
+      "cbm": "0.02126",
+      "weight": "2.26 kg",
+      "ctnQuantity": "6 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 134,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-520",
+      "name": "Vio Levitate Tea Maker",
+      "sku": "V-520",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-520-839a499225e0.jpg",
+      "additionalImages": [],
+      "capacity": "3.0 + 1.0 L",
+      "power": "2280 W",
+      "warranty": "2 Years",
+      "cbm": "0.03187",
+      "weight": "3.9 kg",
+      "ctnQuantity": "4 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 135,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-521",
+      "name": "Vio Solis Tea Maker · Grey",
+      "sku": "V-521",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-521-4c7eecefafe5.jpg",
+      "additionalImages": [],
+      "capacity": "3.0 + 1.0 L",
+      "power": "2280 W",
+      "warranty": "2 Years",
+      "cbm": "0.03176",
+      "weight": "3.81 kg",
+      "ctnQuantity": "4 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 136,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-521b",
+      "name": "Vio Solis Tea Maker · Black",
+      "sku": "V-521B",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-521b-c3273d59d736.jpg",
+      "additionalImages": [],
+      "capacity": "3.0 + 1.0 L",
+      "power": "2280 W",
+      "warranty": "2 Years",
+      "cbm": "0.03176",
+      "weight": "3.81 kg",
+      "ctnQuantity": "4 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 137,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-522",
+      "name": "Vio Umbra Tea Maker",
+      "sku": "V-522",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-522-824519a0479d.jpg",
+      "additionalImages": [],
+      "capacity": "1.7 + 1.0 L",
+      "power": "1500 W",
+      "warranty": "2 Years",
+      "cbm": "0.04186",
+      "weight": "4.13 kg",
+      "ctnQuantity": "4 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 138,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-523",
+      "name": "Vio Zenith Tea Maker",
+      "sku": "V-523",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-523-581ae7bdaeb7.jpg",
+      "additionalImages": [],
+      "capacity": "1.7 + 1.0 L",
+      "power": "1500 W",
+      "warranty": "2 Years",
+      "cbm": "0.02678",
+      "weight": "3.08 kg",
+      "ctnQuantity": "6 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 139,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-524",
+      "name": "Vio Chrono Tea Maker",
+      "sku": "V-524",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-524-b8094e81ce22.jpg",
+      "additionalImages": [],
+      "capacity": "1.7 + 1.0 L",
+      "power": "1500 W",
+      "warranty": "2 Years",
+      "cbm": "0.02407",
+      "weight": "2.75 kg",
+      "ctnQuantity": "6 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 140,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-525",
+      "name": "Vio Novo Tea Maker · Grey",
+      "sku": "V-525",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-525-e9d104930a02.jpg",
+      "additionalImages": [],
+      "capacity": "1.7 + 0.8 L",
+      "power": "1500 W",
+      "warranty": "2 Years",
+      "cbm": "0.02448",
+      "weight": "2.25 kg",
+      "ctnQuantity": "6 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 141,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-525b",
+      "name": "Vio Novo Tea Maker · Black",
+      "sku": "V-525B",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-525b-efe63371e032.jpg",
+      "additionalImages": [],
+      "capacity": "1.7 + 0.8 L",
+      "power": "1500 W",
+      "warranty": "2 Years",
+      "cbm": "0.02448",
+      "weight": "2.25 kg",
+      "ctnQuantity": "6 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 142,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
+    },
+    {
+      "id": "ref-v-525w",
+      "name": "Vio Novo Tea Maker · White",
+      "sku": "V-525W",
+      "categoryId": "ref-tea-maker",
+      "mainImage": "/catalog-assets/v-525w-6c454fcf3cf1.jpg",
+      "additionalImages": [],
+      "capacity": "1.7 + 0.8 L",
+      "power": "1500 W",
+      "warranty": "2 Years",
+      "cbm": "0.02448",
+      "weight": "2.25 kg",
+      "ctnQuantity": "6 pcs",
+      "retailPrice": null,
+      "wholesalePrice": null,
+      "specifications": {},
+      "status": "active",
+      "sortOrder": 143,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
+      "sourceNotes": "Added from Vio_Catalog_-_Jumla_v4.pdf."
     },
     {
       "id": "ref-v-517b",
@@ -3001,7 +3363,7 @@
       "categoryId": "ref-toaster",
       "mainImage": "/catalog-assets/v-517b-ca4c6ed45b79.jpg",
       "additionalImages": [],
-      "capacity": "2 SLICE",
+      "capacity": "2 slices",
       "power": "930W",
       "warranty": "2 YEARS",
       "cbm": "0.0156",
@@ -3011,10 +3373,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 132,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 144,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 38,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "2 SLICE"
+      }
     },
     {
       "id": "ref-v-518b",
@@ -3023,7 +3388,7 @@
       "categoryId": "ref-toaster",
       "mainImage": "/catalog-assets/v-518b-f1cc50bd5fe1.jpg",
       "additionalImages": [],
-      "capacity": "2 SLICE",
+      "capacity": "2 slices",
       "power": "930W",
       "warranty": "2 YEARS",
       "cbm": "0.0156",
@@ -3033,10 +3398,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 133,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 145,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 38,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "2 SLICE"
+      }
     },
     {
       "id": "ref-v-519b",
@@ -3045,7 +3413,7 @@
       "categoryId": "ref-toaster",
       "mainImage": "/catalog-assets/v-519b-a4a9948125ed.jpg",
       "additionalImages": [],
-      "capacity": "2 SLICE",
+      "capacity": "2 slices",
       "power": "930W",
       "warranty": "2 YEARS",
       "cbm": "0.0219",
@@ -3055,10 +3423,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 134,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 146,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 38,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "2 SLICE"
+      }
     },
     {
       "id": "ref-v-625",
@@ -3077,7 +3448,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 135,
+      "sortOrder": 147,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 39,
       "sourceNotes": ""
@@ -3099,7 +3470,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 136,
+      "sortOrder": 148,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 39,
       "sourceNotes": ""
@@ -3121,7 +3492,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 137,
+      "sortOrder": 149,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 39,
       "sourceNotes": ""
@@ -3145,7 +3516,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 138,
+      "sortOrder": 150,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 40,
       "sourceNotes": "Wording is shortened in the supplied PDF; review before publishing."
@@ -3169,7 +3540,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 139,
+      "sortOrder": 151,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 40,
       "sourceNotes": ""
@@ -3191,7 +3562,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 140,
+      "sortOrder": 152,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 40,
       "sourceNotes": ""
@@ -3213,7 +3584,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 141,
+      "sortOrder": 153,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 41,
       "sourceNotes": ""
@@ -3235,7 +3606,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 142,
+      "sortOrder": 154,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 41,
       "sourceNotes": ""
@@ -3257,7 +3628,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 143,
+      "sortOrder": 155,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 41,
       "sourceNotes": ""
@@ -3279,7 +3650,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 144,
+      "sortOrder": 156,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 42,
       "sourceNotes": ""
@@ -3301,7 +3672,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 145,
+      "sortOrder": 157,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 42,
       "sourceNotes": ""
@@ -3323,7 +3694,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 146,
+      "sortOrder": 158,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 42,
       "sourceNotes": ""
@@ -3345,7 +3716,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 147,
+      "sortOrder": 159,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 43,
       "sourceNotes": ""
@@ -3367,7 +3738,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 148,
+      "sortOrder": 160,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -3388,7 +3759,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 149,
+      "sortOrder": 161,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -3409,18 +3780,18 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 150,
+      "sortOrder": 162,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
     {
       "id": "ref-v-1202",
-      "name": "Vio Aircinditioner",
+      "name": "Vio Air Conditioner",
       "sku": "V-1202",
       "categoryId": "ref-air-cooler",
       "mainImage": "/catalog-assets/v-1202-0a4222518e81.jpg",
       "additionalImages": [],
-      "capacity": "12000BTU/3.5kW",
+      "capacity": "12000 BTU",
       "power": "1350W",
       "warranty": "2 YEARS",
       "cbm": "0.11733",
@@ -3430,10 +3801,14 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 151,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 163,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 44,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Vio Aircinditioner",
+        "capacity": "12000BTU/3.5kW"
+      }
     },
     {
       "id": "ref-v-1203g",
@@ -3452,19 +3827,19 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 152,
+      "sortOrder": 164,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 44,
       "sourceNotes": ""
     },
     {
       "id": "ref-v-1201",
-      "name": "Vio Aircinditioner",
+      "name": "Vio Air Conditioner",
       "sku": "V-1201",
       "categoryId": "ref-air-cooler",
       "mainImage": "/catalog-assets/v-1201-54bb562141dc.jpg",
       "additionalImages": [],
-      "capacity": "12000BTU/3.5kW",
+      "capacity": "12000 BTU",
       "power": "1350W",
       "warranty": "2 YEARS",
       "cbm": "0.11733",
@@ -3474,10 +3849,14 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 153,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 165,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 44,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Vio Aircinditioner",
+        "capacity": "12000BTU/3.5kW"
+      }
     },
     {
       "id": "ref-v-1203w",
@@ -3496,7 +3875,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 154,
+      "sortOrder": 166,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 45,
       "sourceNotes": ""
@@ -3518,7 +3897,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 155,
+      "sortOrder": 167,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 45,
       "sourceNotes": ""
@@ -3540,7 +3919,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 156,
+      "sortOrder": 168,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 45,
       "sourceNotes": ""
@@ -3552,7 +3931,7 @@
       "categoryId": "ref-air-purifier",
       "mainImage": "/catalog-assets/v-750-3661f4a4979f.jpg",
       "additionalImages": [],
-      "capacity": "40 M2",
+      "capacity": "40 m²",
       "power": "30W",
       "warranty": "2 YEARS",
       "cbm": "0.02837",
@@ -3562,10 +3941,13 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 157,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 169,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 46,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "40 M2"
+      }
     },
     {
       "id": "ref-v-751",
@@ -3574,7 +3956,7 @@
       "categoryId": "ref-air-purifier",
       "mainImage": "/catalog-assets/v-751-4a3ee33866c1.jpg",
       "additionalImages": [],
-      "capacity": "40 M2",
+      "capacity": "40 m²",
       "power": "36W",
       "warranty": "2 YEARS",
       "cbm": "0.07569",
@@ -3584,54 +3966,71 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 158,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 170,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 46,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "capacity": "40 M2"
+      }
     },
     {
       "id": "ref-v-752",
-      "name": "Vio Aircleaner Pro",
+      "name": "Vio Aircleaner Ultra",
       "sku": "V-752",
       "categoryId": "ref-air-purifier",
       "mainImage": "/catalog-assets/v-752-11492be632bc.jpg",
       "additionalImages": [],
-      "capacity": "60 M2",
-      "power": "1355W",
+      "capacity": "120 m²",
+      "power": "1386 W",
       "warranty": "2 YEARS",
-      "cbm": "0.14237",
-      "weight": "14.35 KGS",
+      "cbm": "0.17381",
+      "weight": "16.56 kg",
       "ctnQuantity": "1 Pcs",
       "retailPrice": null,
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 159,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 171,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 46,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Vio Aircleaner Pro",
+        "capacity": "60 M2",
+        "power": "1355W",
+        "weight": "14.35 KGS",
+        "cbm": "0.14237"
+      }
     },
     {
       "id": "ref-v-753",
-      "name": "Vio Aircleaner Ul Tra",
+      "name": "Vio Aircleaner Pro",
       "sku": "V-753",
       "categoryId": "ref-air-purifier",
       "mainImage": "/catalog-assets/v-753-d9e0b248d9bc.jpg",
       "additionalImages": [],
-      "capacity": "120 M2",
-      "power": "1386W",
+      "capacity": "60 m²",
+      "power": "1355 W",
       "warranty": "2 YEARS",
-      "cbm": "0.17381",
-      "weight": "16.56 KGS",
+      "cbm": "0.14237",
+      "weight": "14.35 kg",
       "ctnQuantity": "1 Pcs",
       "retailPrice": null,
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 160,
-      "updatedAt": "2026-03-25T09:23:42.000Z",
+      "sortOrder": 172,
+      "updatedAt": "2026-12-29T08:00:00.000Z",
       "sourcePage": 47,
-      "sourceNotes": ""
+      "sourceNotes": "",
+      "was": {
+        "name": "Vio Aircleaner Ul Tra",
+        "capacity": "120 M2",
+        "power": "1386W",
+        "weight": "16.56 KGS",
+        "cbm": "0.17381"
+      }
     },
     {
       "id": "ref-v-900b",
@@ -3650,7 +4049,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 161,
+      "sortOrder": 173,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 48,
       "sourceNotes": ""
@@ -3672,7 +4071,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 162,
+      "sortOrder": 174,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 48,
       "sourceNotes": ""
@@ -3694,7 +4093,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 163,
+      "sortOrder": 175,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 48,
       "sourceNotes": ""
@@ -3716,7 +4115,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 164,
+      "sortOrder": 176,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 49,
       "sourceNotes": ""
@@ -3738,7 +4137,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 165,
+      "sortOrder": 177,
       "updatedAt": "2026-03-25T09:23:42.000Z",
       "sourcePage": 49,
       "sourceNotes": ""
@@ -3760,7 +4159,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 166,
+      "sortOrder": 178,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -3781,7 +4180,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 167,
+      "sortOrder": 179,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -3802,7 +4201,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 168,
+      "sortOrder": 180,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -3823,7 +4222,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 169,
+      "sortOrder": 181,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -3844,7 +4243,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 170,
+      "sortOrder": 182,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -3865,7 +4264,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 171,
+      "sortOrder": 183,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     },
@@ -3886,7 +4285,7 @@
       "wholesalePrice": null,
       "specifications": {},
       "status": "active",
-      "sortOrder": 172,
+      "sortOrder": 184,
       "updatedAt": "2026-11-03T16:00:00.000Z",
       "sourceNotes": "Added from the Appliance images folder; review the specifications."
     }
