@@ -1,7 +1,7 @@
 import reference from '@/services/catalog/reference.json';
 import catalog2026Data from '@/services/catalog/catalog2026.json';
 import wholesale2026Data from '@/services/catalog/wholesale2026.json';
-import { DEFAULT_USD_RATE, atOldRate, modelKey, type ModelCost } from './profit';
+import { DEFAULT_USD_RATE, modelKey, type ModelCost } from './profit';
 
 /**
  * The Vio catalogue's products by model, for a photo and a name next to a
@@ -261,7 +261,5 @@ export function dollarPrices(models: Record<string, ModelCost>): { prices: Map<s
       if (usd && listRate && m.cost === Math.round(usd * listRate)) prices.set(m.key, { usd, rate: listRate });
     }
   }
-  // A product still at the rate from before the change counts at the one it is moving to.
-  const today = [...prices].map(([key, p]) => (atOldRate(models[key], p.rate) ? DEFAULT_USD_RATE : p.rate));
-  return { prices, rate: mostCommon(today) ?? DEFAULT_USD_RATE };
+  return { prices, rate: mostCommon([...prices.values()].map((p) => p.rate)) ?? DEFAULT_USD_RATE };
 }

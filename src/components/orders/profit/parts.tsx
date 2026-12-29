@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { AlertTriangle, ArrowLeft, Check } from '@/components/icons';
 import type { ProfitLoadError } from '@/hooks/useProfitData';
+import { catalogImage } from '@/services/orders/products';
 import { cn } from '@/utils/cn';
 
 /**
@@ -178,5 +179,20 @@ export function CardTitle({
       </div>
       {action}
     </div>
+  );
+}
+
+/** The product's picture on white — uploaded, else the catalogue's — or the model's first letters. */
+export function Photo({ model, image = '', className }: { model: string; image?: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const src = image || catalogImage(model);
+  return (
+    <span className={cn('grid shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white', className)}>
+      {src && !failed ? (
+        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="size-full object-contain p-0.5" />
+      ) : (
+        <span className="font-mono text-[10px] font-bold text-slate-400">{model.replace(/[^A-Za-z0-9]/g, '').slice(0, 4)}</span>
+      )}
+    </span>
   );
 }

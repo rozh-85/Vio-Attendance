@@ -276,9 +276,16 @@ insert statement for pointing the feature at the account UUID directly.
   every product priced in dollars, added before or after, from the wholesale
   list or by hand, a new rate in one go. Costs written in IQD stay, and orders
   already sold keep their cost. One product can still have its own rate.
-- **158,000 from 29 December 2026** — opening Products moved every dollar cost
-  saved before that day's change to 100 $ = 158,000 IQD, once (`atOldRate` in
-  `src/services/orders/profit.ts`). A rate you choose after it stays.
+- **Check costs** — a box on Products lists every product, and every sold order,
+  whose cost is not the catalogue's at today's dollar rate (typed by hand, or
+  none yet), with the cost and the profit before and after. **Nothing changes
+  until the owner ticks a line and presses Approve**; opening Products saves
+  nothing by itself. Only the ticked orders change, the others keep their cost.
+  *Keep as it is* takes a line off the list on that phone or computer. An order
+  sold at an earlier rate the app used (169,000) is the catalogue's cost of its
+  day and is not listed. An order whose model is surely a product with a colour
+  added (V-657W is V-657) is offered here too. The comparing is in
+  `src/services/orders/costCheck.ts`.
 - **Change a model number** — editing a product, the model can change too
   (not to one already on the list). Orders already sold under the old model
   keep their cost.
@@ -289,10 +296,8 @@ insert statement for pointing the feature at the account UUID directly.
   (100 $ = 158,000 IQD to start with): products not on the list are added with
   their cost, products without a cost get one, and costs you wrote yourself are
   only changed when you tick the box. It also says which products have no
-  picture. Run it again with a new rate when the dollar moves. Opening Products
-  fills in, by itself, every product of the list that is on yours without a
-  cost (or with 0) — costs you wrote are never changed, and a product you
-  deleted is not brought back. The colour may be written or left out: V-801
+  picture. Run it again with a new rate when the dollar moves. Products of
+  the list that are on yours without a cost are offered under *Check costs*. The colour may be written or left out: V-801
   gets the price and picture of V-801B, V-655B the price of V-655 and the
   picture of the black one. The 15 models only the older
   list had keep their last price for products already on your list, and are not
@@ -316,8 +321,8 @@ insert statement for pointing the feature at the account UUID directly.
 - **Orders to fix** — a counted order whose model is not on your list shows on
   the Products page: pick the product it is, or add the model as a product. Pick the product by
   searching its model or name; a model with a colour letter added (V-657W,
-  V.655B) is matched to its product (V-657, V-655) by itself when you open
-  Products; a less certain one (V-1203, grey or white?) is only suggested.
+  V.655B) is offered its product (V-657, V-655) under *Check costs*; a less
+  certain one (V-1203, grey or white?) is only suggested.
 - **The Profit page** shows sales, goods, sponsors and net profit for a
   period, profit or sales by day, how sales become profit, the best-selling
   models and the sponsors, and exports it all to Excel.

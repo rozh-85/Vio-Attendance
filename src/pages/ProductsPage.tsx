@@ -5,12 +5,11 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { AlertTriangle, CalendarDays, Check, CheckCircle, ChevronDown, ChevronUp, DollarSign, ImageIcon, Pencil, Plus, Search, Trash, Upload, X } from '@/components/icons';
-import { BackLink, LoadProblem, iqd, signTone, signedIqd } from '@/components/orders/profit/parts';
+import { CostCheck } from '@/components/orders/profit/CostCheck';
+import { BackLink, LoadProblem, Photo, iqd, signTone, signedIqd } from '@/components/orders/profit/parts';
 import { useProfitData } from '@/hooks/useProfitData';
 import { CATEGORIES } from '@/services/orders/options';
 import {
-  DEFAULT_USD_RATE,
-  atOldRate,
   costsToKeep,
   modelKey,
   ordersToFix,
@@ -33,6 +32,7 @@ import {
   type DollarPrice,
   type Wholesale2026Item,
 } from '@/services/orders/products';
+import { checkCosts, isKept, readKept, writeKept, type CostChange } from '@/services/orders/costCheck';
 import { shrinkImage } from '@/services/orders/productImages';
 import { clearProfitNotice, readProfitNotice } from '@/services/orders/profitMemory';
 import { getProfitStore, profitErrorMessage } from '@/services/orders/profitStore';
@@ -51,21 +51,6 @@ const moneyText = (value: string) => {
 const FIX_SHOWN = 8;
 /** New models named one by one before "and 3 more". */
 const NAMED = 13;
-
-/** The product's picture on white — uploaded, else the catalogue's — or the model's first letters. */
-function Photo({ model, image = '', className }: { model: string; image?: string; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  const src = image || catalogImage(model);
-  return (
-    <span className={cn('grid shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white', className)}>
-      {src && !failed ? (
-        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="size-full object-contain p-0.5" />
-      ) : (
-        <span className="font-mono text-[10px] font-bold text-slate-400">{model.replace(/[^A-Za-z0-9]/g, '').slice(0, 4)}</span>
-      )}
-    </span>
-  );
-}
 
 function CostBox({ value, onChange, autoFocus }: { value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
   return (
@@ -695,22 +680,6 @@ function guessProduct(model: string, products: ModelCost[]): ModelCost | undefin
 }
 
 /**
- * The product an order surely is, to be matched without asking: the seller
- * wrote a product's model with only letters after it — a colour, as V-657W or
- * V.801BLACK — and no other product fits as well. Anything less sure stays a
- * suggestion for the owner to save.
- */
-function sureProduct(model: string, products: ModelCost[]): ModelCost | undefined {
-  const key = modelKey(model);
-  const fits = products.filter(
-    (p) => p.cost && p.key.length >= 4 && key.startsWith(p.key) && /^[A-Z]{1,5}$/.test(key.slice(p.key.length)),
-  );
-  const longest = Math.max(0, ...fits.map((p) => p.key.length));
-  const best = fits.filter((p) => p.key.length === longest);
-  return best.length === 1 ? best[0] : undefined;
-}
-
-/**
  * A product picker you search instead of scroll: type a few letters of the
  * model or the name and pick from what is left. Products without a cost are
  * shown but cannot be picked.
@@ -1286,7 +1255,6 @@ function WholesalePrices({
 export function ProductsPage() {
   const navigate = useNavigate();
   const { orders, profit, error, loading, reload, update } = useProfitData();
-  const autoDone = useRef(false);
   const [adding, setAdding] = useState<{ prefill: string } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -1307,7 +1275,7 @@ export function ProductsPage() {
   useEffect(() => {
     clearProfitNotice();
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), notice.includes('wholesale prices') || notice.includes('now at') || notice.includes('matched') ? 15000 : 4500);
+    const timer = window.setTimeout(() => setNotice(null), notice.includes('now at') ? 15000 : 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
 
@@ -1330,10 +1298,21 @@ export function ProductsPage() {
     () => new Map(orders && profit ? summarizeProfit(orders, profit, '', '').byModel.map((r) => [r.key, r]) : []),
     [orders, profit],
   );
-  const toFix = useMemo(() => (orders && profit ? ordersToFix(orders, profit) : []), [orders, profit]);
+  // Every cost that is not the catalogue's, less those the owner chose to keep.
+  const [kept, setKept] = useState(readKept);
+  const costs = useMemo(() => (orders && profit ? checkCosts(orders, profit, rateNow) : []), [orders, profit, rateNow]);
+  const costsToCheck = useMemo(
+    () => costs.map((g) => ({ ...g, changes: g.changes.filter((c) => !isKept(c, kept)) })).filter((g) => g.changes.length > 0),
+    [costs, kept],
+  );
+  const keptCount = costs.reduce((n, g) => n + g.changes.filter((c) => isKept(c, kept)).length, 0);
+  // An order the check already offers a product for is not asked about twice.
+  const toFix = useMemo(() => {
+    const offered = new Set(costsToCheck.flatMap((g) => g.changes.map((c) => c.order?.id)));
+    return orders && profit ? ordersToFix(orders, profit).filter((o) => !offered.has(o.id)) : [];
+  }, [orders, profit, costsToCheck]);
   const noCost = products.filter((p) => p.cost === null).length;
   const missing = useMemo(() => wholesaleMissing(profit?.models ?? {}), [profit]);
-  const wholesaleNeeded = missing.adding.length + missing.filling.length;
 
   async function run(action: () => Promise<string>) {
     setBusy(true);
@@ -1366,13 +1345,15 @@ export function ProductsPage() {
   // the list yet are added with their cost, products without a cost get one,
   // and costs the owner wrote are only replaced when asked — orders already
   // sold keep the cost they had.
-  const applyWholesale = (rate: number, replace: boolean) =>
+  // From the box at the top only new products are added (`justAdd`).
+  const applyWholesale = (rate: number, { replace = false, justAdd = false }) =>
     run(async () => {
       if (!profit || !orders || rate <= 0) return '';
       const list: ModelValues[] = [];
       const keep: Record<string, number> = {};
       let changed = 0;
-      const { adding, filling } = wholesaleMissing(profit.models);
+      const { adding, filling: blank } = wholesaleMissing(profit.models);
+      const filling = justAdd ? [] : blank;
       const added = adding.length;
       const filled = filling.length;
       for (const w of adding)
@@ -1409,6 +1390,51 @@ export function ProductsPage() {
         .filter(Boolean)
         .join(' · ') + ` at 100 $ = ${iqd(rate * 100)} IQD`;
     });
+
+  // The costs the owner ticked and approved become the catalogue's: products
+  // for new orders, and exactly the sold orders that were ticked. Every other
+  // order of a changed product keeps the cost it had.
+  const approveCosts = (ids: Set<string>) =>
+    run(async () => {
+      if (!profit || !orders) return '';
+      const list: ModelValues[] = [];
+      const orderCosts: Record<string, number> = {};
+      const approved: Record<string, number> = {};
+      for (const g of costsToCheck)
+        for (const c of g.changes) {
+          if (!ids.has(c.id)) continue;
+          if (c.order) approved[c.order.id] = c.next;
+          else {
+            const mine = profit.models[g.key];
+            Object.assign(orderCosts, costsToKeep(orders, profit, g.key));
+            list.push({ ...mine, cost: c.next, usd: g.usd, rate: rateNow });
+          }
+        }
+      Object.assign(orderCosts, approved);
+      const store = getProfitStore();
+      if (Object.keys(orderCosts).length) await store.setOrderCosts(orderCosts);
+      if (list.length) await store.saveModels(list);
+      const now = new Date().toISOString();
+      update((d) => ({
+        ...d,
+        models: { ...d.models, ...Object.fromEntries(list.map((m) => [m.key, { ...m, createdAt: d.models[m.key]?.createdAt ?? now, updatedAt: now }])) },
+        orderCosts: { ...d.orderCosts, ...orderCosts },
+      }));
+      const sold = Object.keys(approved).length;
+      return `Approved: ${[
+        list.length ? `${list.length} ${list.length === 1 ? 'product' : 'products'}` : '',
+        sold ? `${sold} sold ${sold === 1 ? 'order' : 'orders'}` : '',
+      ]
+        .filter(Boolean)
+        .join(' and ')} now at the catalogue’s cost`;
+    });
+
+  const keepCosts = (changes: CostChange[]) => {
+    const next = { ...kept, ...Object.fromEntries(changes.map((c) => [c.id, c.now])) };
+    writeKept(next);
+    setKept(next);
+    setNotice(`${changes.length} ${changes.length === 1 ? 'cost stays as it is' : 'costs stay as they are'}`);
+  };
 
   // The model number may change too: the product then moves to its new
   // model, and orders already sold under the old one keep their cost.
@@ -1489,89 +1515,6 @@ export function ProductsPage() {
       setDeleting(null);
       return `${label} deleted`;
     });
-
-  // Once the page has its data: every product of the wholesale list that is
-  // on the owner's list without a cost (or with 0) gets the wholesale cost at
-  // today's rate, and every order whose model is surely one product (its
-  // model plus a colour letter) is counted as that product. Costs the owner
-  // wrote are never touched, and no product is added or brought back.
-  useEffect(() => {
-    if (autoDone.current || !profit || !orders) return;
-    autoDone.current = true;
-    void run(async () => {
-      const store = getProfitStore();
-      // The day the owner put every product at the new rate: dollar costs
-      // saved before it move once. Orders already sold keep their cost, and a
-      // rate chosen since then is left alone.
-      const keep: Record<string, number> = {};
-      const moved = Object.values(profit.models).flatMap((m): ModelValues[] => {
-        const price = dollars.prices.get(m.key);
-        if (!price || !atOldRate(m, price.rate)) return [];
-        Object.assign(keep, costsToKeep(orders, profit, m.key));
-        return [{ ...m, cost: Math.round(price.usd * DEFAULT_USD_RATE), usd: price.usd, rate: DEFAULT_USD_RATE }];
-      });
-      if (moved.length) {
-        if (Object.keys(keep).length) await store.setOrderCosts(keep);
-        await store.saveModels(moved);
-      }
-      const movedKeys = new Set(moved.map((m) => m.key));
-      const filled = wholesaleMissing(profit.models).filling.map(
-        ({ mine, item }): ModelValues => ({
-          key: mine.key,
-          label: mine.label,
-          name: mine.name,
-          image: mine.image,
-          cost: Math.round(item.usd * rateNow),
-          category: mine.category,
-          usd: item.usd,
-          rate: rateNow,
-        }),
-      );
-      if (filled.length) await store.saveModels(filled);
-      // Products filled in before dollar prices were kept: keep their dollar
-      // price now, so a later rate reaches them even without the list. Their
-      // cost does not change.
-      if (store.storesDollars()) {
-        const unsaved = Object.values(profit.models).flatMap((m) => {
-          const price = dollars.prices.get(m.key);
-          return price && m.usd === null && m.cost && !movedKeys.has(m.key) ? [{ ...m, usd: price.usd, rate: price.rate }] : [];
-        });
-        if (unsaved.length) {
-          await store.saveModels(unsaved);
-          update((d) => {
-            const models = { ...d.models };
-            for (const m of unsaved) if (models[m.key]) models[m.key] = { ...models[m.key], usd: m.usd, rate: m.rate };
-            return { ...d, models };
-          });
-        }
-      }
-      const now = new Date().toISOString();
-      const models = { ...profit.models };
-      for (const m of [...moved, ...filled]) models[m.key] = { ...m, createdAt: profit.models[m.key]?.createdAt ?? now, updatedAt: now };
-      const list = Object.values(models);
-      const matched: Record<string, number> = {};
-      for (const o of ordersToFix(orders, { ...profit, models, orderCosts: { ...profit.orderCosts, ...keep } })) {
-        const product = sureProduct(o.itemModel, list);
-        if (product?.cost) matched[o.id] = product.cost * (o.quantity || 1);
-      }
-      const count = Object.keys(matched).length;
-      if (count) await store.setOrderCosts(matched);
-      if (!moved.length && !filled.length && !count) return '';
-      update((d) => ({
-        ...d,
-        models: { ...d.models, ...Object.fromEntries([...moved, ...filled].map((m) => [m.key, models[m.key]])) },
-        orderCosts: { ...d.orderCosts, ...keep, ...matched },
-      }));
-      return [
-        moved.length ? `${moved.length} ${moved.length === 1 ? 'cost is' : 'costs are'} now at 100 $ = ${iqd(DEFAULT_USD_RATE * 100)} IQD` : '',
-        filled.length ? `${filled.length} ${filled.length === 1 ? 'cost' : 'costs'} added from the wholesale prices (100 $ = ${iqd(rateNow * 100)} IQD)` : '',
-        count ? `${count} ${count === 1 ? 'order' : 'orders'} matched to ${count === 1 ? 'its' : 'their'} product` : '',
-      ]
-        .filter(Boolean)
-        .join(' · ');
-    });
-    // Runs once (autoDone), when the data first arrives.
-  }, [profit, orders]);
 
   const fixOrder = (order: SalesOrder, key: string) =>
     run(async () => {
@@ -1691,30 +1634,36 @@ export function ProductsPage() {
               />
             </div>
 
-            {wholesaleNeeded > 0 && !wholesaleOpen && (
+            <CostCheck
+              groups={costsToCheck}
+              kept={keptCount}
+              rate={rateNow}
+              busy={busy}
+              onApprove={(ids) => void approveCosts(ids)}
+              onKeep={(changes) => keepCosts(changes)}
+              onShowKept={() => {
+                writeKept({});
+                setKept({});
+              }}
+            />
+
+            {missing.adding.length > 0 && !wholesaleOpen && (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 sm:flex sm:items-center sm:gap-4 sm:px-5">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-amber-900">
-                    {missing.adding.length === 0
-                      ? `${wholesaleNeeded} ${wholesaleNeeded === 1 ? 'product needs a cost' : 'products need a cost'}`
-                      : `${missing.adding.length} ${missing.adding.length === 1 ? 'product' : 'products'} of the wholesale price list ${missing.adding.length === 1 ? 'is' : 'are'} not on your list yet`}
+                    {missing.adding.length} {missing.adding.length === 1 ? 'product' : 'products'} of the wholesale price list{' '}
+                    {missing.adding.length === 1 ? 'is' : 'are'} not on your list yet
                   </p>
                   <p className="mt-0.5 text-sm text-amber-800">
-                    {missing.adding.length > 0 && (
-                      <>
-                        {missing.adding.slice(0, NAMED).map((w) => w.model).join(', ')}
-                        {missing.adding.length > NAMED && ` and ${missing.adding.length - NAMED} more`} — added with{' '}
-                        {missing.adding.length === 1 ? 'its picture and cost' : 'their pictures and costs'}.{' '}
-                      </>
-                    )}
-                    Costs are the wholesale prices at 100 $ = {iqd(rateNow * 100)} IQD.
+                    {missing.adding.slice(0, NAMED).map((w) => w.model).join(', ')}
+                    {missing.adding.length > NAMED && ` and ${missing.adding.length - NAMED} more`} — added with{' '}
+                    {missing.adding.length === 1 ? 'its picture and cost' : 'their pictures and costs'}. Costs are the wholesale prices at 100 $ ={' '}
+                    {iqd(rateNow * 100)} IQD.
                   </p>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2 sm:mt-0 sm:shrink-0">
-                  <Button disabled={busy} loading={busy} leftIcon={<Check width={17} height={17} />} onClick={() => void applyWholesale(rateNow, false)}>
-                    {missing.adding.length
-                      ? `Add ${missing.adding.length} ${missing.adding.length === 1 ? 'product' : 'products'}`
-                      : `Add ${wholesaleNeeded} ${wholesaleNeeded === 1 ? 'cost' : 'costs'}`}
+                  <Button disabled={busy} loading={busy} leftIcon={<Check width={17} height={17} />} onClick={() => void applyWholesale(rateNow, { justAdd: true })}>
+                    Add {missing.adding.length} {missing.adding.length === 1 ? 'product' : 'products'}
                   </Button>
                   <Button variant="ghost" onClick={() => setWholesaleOpen(true)}>
                     Change the rate
@@ -1724,7 +1673,7 @@ export function ProductsPage() {
             )}
 
             {wholesaleOpen && (
-              <WholesalePrices models={profit.models} rateNow={rateNow} busy={busy} onApply={(rate, replace) => void applyWholesale(rate, replace)} onClose={() => setWholesaleOpen(false)} />
+              <WholesalePrices models={profit.models} rateNow={rateNow} busy={busy} onApply={(rate, replace) => void applyWholesale(rate, { replace })} onClose={() => setWholesaleOpen(false)} />
             )}
 
             {adding && (
