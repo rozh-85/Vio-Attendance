@@ -74,7 +74,7 @@ export function PlacesTable({
   return (
     <>
       <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-sm md:block">
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-ink-500">
               <tr>

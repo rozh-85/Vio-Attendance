@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { CATEGORIES } from '@/services/orders/options';
+import { CATEGORIES, SPARE_PART, isSparePart } from '@/services/orders/options';
 import { modelKey, westernDigits } from '@/services/orders/profit';
 import { catalogImage, catalogMatch } from '@/services/orders/products';
 import type { PriceListItem } from '@/services/orders/profitStore';
-import { Check, Plus } from '@/components/icons';
+import { Check, Plus, Wrench } from '@/components/icons';
 import { cn } from '@/utils/cn';
 import { FieldError, Label, inputClass } from './SellerFormParts';
 
@@ -89,6 +89,9 @@ export function ItemPicker({
       .slice(0, SUGGESTED);
   }, [products, typed, match]);
 
+  // A spare part keeps the model it is for, and says so in its item type.
+  const spare = isSparePart(fields);
+
   const typeOf = (p: PriceListItem) => p.category || catalogMatch(p.key)?.typeKu || '';
 
   function writeModel(value: string) {
@@ -162,6 +165,26 @@ export function ItemPicker({
           ))}
         </datalist>
       </label>
+      <button
+        type="button"
+        aria-pressed={spare}
+        onClick={() => onChange({ itemCategory: spare ? (match ? typeOf(match) : '') : SPARE_PART })}
+        className={cn(
+          'flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition active:scale-[0.99]',
+          spare ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 bg-card text-ink-700',
+        )}
+      >
+        {spare ? <Check width={18} height={18} strokeWidth={3} className="shrink-0" /> : <Wrench width={18} height={18} className="shrink-0 text-ink-400" />}
+        <span className="min-w-0">
+          <span className="block font-semibold">
+            Spare part <bdi>یەدەگ</bdi>
+          </span>
+          <span className={cn('block text-xs', spare ? 'text-brand-700' : 'text-ink-500')}>
+            Only a part of the item, not the item.
+            <bdi className="block">تەنها پارچەیەک، نەک ئایتمەکە</bdi>
+          </span>
+        </span>
+      </button>
       <FieldError message={errors.item} />
 
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-4">

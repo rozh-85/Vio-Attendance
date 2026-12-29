@@ -45,6 +45,25 @@ export const CATEGORIES = [
   'پارچەی یەدەگ',
 ] as const;
 
+/** What a seller writes as the item type of a spare part. */
+export const SPARE_PART = 'یەدەگ';
+
+/**
+ * Whether an order is for a spare part (یەدەگ): a part of an item, not the
+ * item, so it costs nothing and its whole price is profit. The word may stand
+ * in the item type or the model, in any keyboard's letters: يەدەك, یه‌ده‌گ.
+ */
+export function isSparePart(order: { itemModel: string; itemCategory: string }): boolean {
+  const text = `${order.itemCategory} ${order.itemModel}`
+    .normalize('NFKC')
+    // Joiners, stretched letters and vowel marks change nothing.
+    .replace(/[\u200b-\u200f\u0640\u064b-\u065f]/g, '')
+    .replace(/[يىې]/g, 'ی')
+    .replace(/[هةھہ]/g, 'ە')
+    .replace(/[كک]/g, 'گ');
+  return /یە?دە?گ/.test(text);
+}
+
 export const PLATFORMS = ['Instagram', 'Facebook', 'WhatsApp', 'TikTok', 'Snapchat', 'Other'] as const;
 
 export const GENDER_LABEL: Record<CustomerGender, { en: string; ku: string }> = {

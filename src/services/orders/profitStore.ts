@@ -4,6 +4,7 @@ import { LocalOrdersStore } from './localStore';
 import { OrdersError } from './errors';
 import {
   EMPTY_PROFIT,
+  SPARE_PARTS_SINCE,
   type ModelCost,
   type ModelValues,
   type ProfitData,
@@ -122,6 +123,7 @@ interface ModelRow {
 interface OrderCostRow {
   order_id: string;
   cost: number | string;
+  updated_at: string;
 }
 
 interface SponsorRow {
@@ -259,13 +261,16 @@ class SupabaseProfitStore implements ProfitStore {
         `model_key, model_label, name, image_url, cost, category, created_at, updated_at${dollars ? ', cost_usd, usd_rate' : ''}`,
         'model_key',
       ),
-      this.all<OrderCostRow>('social_order_costs', 'order_id, cost', 'order_id'),
+      this.all<OrderCostRow>('social_order_costs', 'order_id, cost, updated_at', 'order_id'),
       this.all<SponsorRow>('social_sponsors', '*', 'id'),
       this.all<{ starts_on: string | null }>('social_profit_settings', 'starts_on', 'id'),
     ]);
     return {
       models: Object.fromEntries(models.map((m) => [m.model_key, toModel(m)])),
       orderCosts: Object.fromEntries(orderCosts.map((o) => [o.order_id, Number(o.cost) || 0])),
+      oldOrderCosts: new Set(
+        orderCosts.filter((o) => Date.parse(o.updated_at) < Date.parse(SPARE_PARTS_SINCE)).map((o) => o.order_id),
+      ),
       sponsors: sponsors.map(toSponsor).sort((a, b) => b.startDate.localeCompare(a.startDate)),
       startDate: settings[0]?.starts_on ?? null,
     };

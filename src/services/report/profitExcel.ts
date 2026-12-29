@@ -4,6 +4,7 @@ import { MIME_XLSX, S, num, sheetXml, stylesXml, text, type Cell } from './order
 import { STATUS_LABEL, countsAsSale } from '@/services/orders/options';
 import { orderDay, sellerOf } from '@/services/orders/report';
 import {
+  SPARE_KEY,
   costOf,
   sponsorDates,
   sponsorDays,
@@ -83,7 +84,7 @@ function modelsSheet({ summary, data }: ProfitExportInput): string {
         text(r.category),
         num(r.orders, S.number),
         num(r.allOrders, S.number),
-        text(data.models[r.key]?.name ?? ''),
+        text(r.key === SPARE_KEY ? 'Spare parts' : (data.models[r.key]?.name ?? '')),
         num(Math.round(r.avgPrice)),
         r.cost === null ? text('No cost yet') : num(r.cost),
         unit === null ? text('') : num(Math.round(unit)),
@@ -143,7 +144,7 @@ function ordersSheet({ orders, data, from, to }: ProfitExportInput): string {
         text(STATUS_LABEL[o.status]),
         num(o.totalPrice),
         cost ? num(cost.cost) : text(countsAsSale(o.status) ? 'No cost yet' : ''),
-        text(cost ? (cost.source === 'order' ? 'This order' : 'Model') : ''),
+        text(cost ? { order: 'This order', model: 'Model', spare: 'Spare part' }[cost.source] : ''),
         cost ? num(o.totalPrice - cost.cost) : text(''),
       ],
     });

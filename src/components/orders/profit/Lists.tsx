@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { Card } from '@/components/ui/Card';
-import { ArrowRight, ChevronRight, Megaphone, Plus } from '@/components/icons';
+import { ArrowRight, ChevronRight, Megaphone, Plus, Wrench } from '@/components/icons';
 import {
+  SPARE_KEY,
   sponsorDates,
   sponsorDays,
   sponsorInRange,
@@ -26,7 +27,9 @@ function ModelPhoto({ model, image }: { model: string; image: string }) {
   const src = image || catalogImage(model);
   return (
     <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white">
-      {src && !failed ? (
+      {model === SPARE_KEY ? (
+        <Wrench width={18} height={18} className="text-slate-400" />
+      ) : src && !failed ? (
         <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="size-full object-contain p-0.5" />
       ) : (
         <span className="font-mono text-[10px] font-bold text-slate-400">{model.replace(/[^A-Za-z0-9]/g, '').slice(0, 4)}</span>
@@ -47,7 +50,8 @@ export function TopModels({ s }: { s: ProfitSummary }) {
   const models = s.byModel.filter((r) => r.key);
   const sold = models.filter((r) => r.orders > 0).sort((a, b) => b.sales - a.sales || b.orders - a.orders);
   const shown = all ? sold : sold.slice(0, SHOWN);
-  const withCost = models.filter((r) => r.cost !== null).length;
+  const products = models.filter((r) => r.key !== SPARE_KEY);
+  const withCost = products.filter((r) => r.cost !== null).length;
 
   return (
     <Card className="flex h-full flex-col">
@@ -79,7 +83,7 @@ export function TopModels({ s }: { s: ProfitSummary }) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {shown.map((r) => {
-                const name = catalogMatch(r.key)?.name || r.category;
+                const name = r.key === SPARE_KEY ? 'Spare parts — no cost, all profit' : catalogMatch(r.key)?.name || r.category;
                 const costed = r.costedOrders > 0;
                 return (
                   <tr key={r.key}>
@@ -117,7 +121,7 @@ export function TopModels({ s }: { s: ProfitSummary }) {
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-5 py-3 text-xs text-ink-500">
         <span>
-          Costs set for <b className="text-ink-700">{withCost}</b> of {models.length} models
+          Costs set for <b className="text-ink-700">{withCost}</b> of {products.length} models
         </span>
         {sold.length > SHOWN && (
           <button type="button" onClick={() => setAll((v) => !v)} className="font-semibold text-brand-700 hover:underline">

@@ -618,8 +618,9 @@ function ProductRow({
             <Photo model={product.key} image={product.image} className="size-11 transition hover:border-brand-300" />
           </button>
           <div className="min-w-0">
-            <div className="truncate font-mono text-sm font-bold text-ink-900">{product.label}</div>
-            {name && <div className="truncate text-xs text-ink-500">{name}</div>}
+            {/* On a phone long names wrap, so the cost and the buttons stay on the screen. */}
+            <div className="break-words font-mono text-sm font-bold text-ink-900 sm:truncate">{product.label}</div>
+            {name && <div className="break-words text-xs text-ink-500 sm:truncate">{name}</div>}
           </div>
         </div>
       </td>
@@ -643,8 +644,8 @@ function ProductRow({
           <span className="text-ink-400">—</span>
         )}
       </td>
-      <td className="py-3 pl-3 pr-4 text-right">
-        <div className="inline-flex gap-1">
+      <td className="py-3 pl-1 pr-2 text-right sm:pl-3 sm:pr-4">
+        <div className="inline-flex sm:gap-1">
           <button type="button" title="Edit" aria-label={`Edit ${product.label}`} onClick={onEdit} className="grid size-9 place-items-center rounded-lg text-ink-500 hover:bg-slate-100 hover:text-ink-900">
             <Pencil width={16} height={16} />
           </button>
@@ -1231,7 +1232,7 @@ function WholesalePrices({
       </div>
 
       {showList && (
-        <div className="max-h-[32rem] overflow-auto border-t border-slate-100">
+        <div className="relative max-h-[32rem] overflow-auto border-t border-slate-100">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-slate-50 text-left text-xs font-medium text-ink-500">
               <tr>
@@ -1808,7 +1809,7 @@ export function ProductsPage() {
                     </Button>
                   )}
                 </div>
-                <div className="mt-3 overflow-x-auto">
+                <div className="relative mt-3 overflow-x-auto">
                   <table className="w-full">
                     <thead>
                       <tr className="border-y border-slate-100 bg-slate-50/60 text-left text-xs font-medium text-ink-500">

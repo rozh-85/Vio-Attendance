@@ -974,7 +974,7 @@ function MyOrders({
         {rows.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-ink-500">No orders match.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 text-xs uppercase tracking-wide text-ink-400">
                 <tr>

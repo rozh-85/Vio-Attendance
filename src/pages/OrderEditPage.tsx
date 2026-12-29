@@ -21,12 +21,13 @@ import {
   purchaseFromCount,
   purchaseText,
   sellerColor,
+  isSparePart,
 } from '@/services/orders/options';
 import { sellerList, sellerOf } from '@/services/orders/report';
 import { markReportReturn } from '@/services/orders/reportMemory';
 import { getOrdersStore, ordersErrorMessage } from '@/services/orders/store';
 import type { OrderStatus, SalesOrder, SalesOrderPatch } from '@/services/orders/types';
-import { modelKey, parseIqd, type ProfitData } from '@/services/orders/profit';
+import { modelKey, ownCostOf, parseIqd, type ProfitData } from '@/services/orders/profit';
 import { getProfitStore, profitErrorMessage } from '@/services/orders/profitStore';
 import { paths } from '@/routes';
 import { cn } from '@/utils/cn';
@@ -90,7 +91,8 @@ export function OrderEditPage() {
   // Cost of this order: its own, or its model's. Optional — the page works without it.
   const [profitData, setProfitData] = useState<ProfitData | null>(null);
   const [profitIssue, setProfitIssue] = useState<string | null>(null);
-  const [costDraft, setCostDraft] = useState('');
+  /** The cost box as typed; null until it is touched. */
+  const [costTyped, setCostTyped] = useState<string | null>(null);
 
   // Opened from far down the report: start at the top of this page.
   useEffect(() => {
@@ -116,8 +118,6 @@ export function OrderEditPage() {
       .then((data) => {
         if (!active) return;
         setProfitData(data);
-        const own = data.orderCosts[orderId];
-        setCostDraft(own !== undefined ? own.toLocaleString('en-US') : '');
       })
       .catch((err) => active && setProfitIssue(profitErrorMessage(err)));
     return () => {
@@ -130,10 +130,15 @@ export function OrderEditPage() {
   // What the cost box asks for, against what is saved.
   const costKey = form ? modelKey(form.itemModel) : '';
   const listModel = costKey && profitData ? profitData.models[costKey] : undefined;
+  // A spare part (یەدەگ) costs nothing, whatever model it is for.
+  const spare = !!form && isSparePart(form);
   /** What one piece costs, from the owner's products. */
-  const unitCost = listModel?.cost ?? null;
+  const unitCost = spare ? 0 : (listModel?.cost ?? null);
   const pieces = form?.quantity || 1;
-  const savedOwn = order && profitData ? profitData.orderCosts[order.id] : undefined;
+  const savedOwn = order && profitData ? ownCostOf(order, profitData) : undefined;
+  // Making the order a spare part drops the item's cost it had, until one is typed.
+  const becameSpare = spare && !!order && !isSparePart(order);
+  const costDraft = costTyped ?? (savedOwn === undefined || becameSpare ? '' : savedOwn.toLocaleString('en-US'));
   const typedCost = parseIqd(costDraft);
   const costDirty = !!profitData && (typedCost === null ? savedOwn !== undefined : savedOwn !== typedCost);
   const dirty = orderDirty || costDirty;
@@ -269,7 +274,11 @@ export function OrderEditPage() {
       ) : (
         <div className="mt-3 space-y-3">
           <p className="text-sm text-ink-500">
-            {!costKey ? (
+            {spare ? (
+              <>
+                <bdi>یەدەگ</bdi> — a spare part has no cost, so the whole price is profit.
+              </>
+            ) : !costKey ? (
               'No model is written on this order, so it needs its own cost.'
             ) : unitCost !== null ? (
               <>
@@ -293,11 +302,11 @@ export function OrderEditPage() {
               <input
                 inputMode="numeric"
                 className={cn(selectClass, 'pr-14 text-right font-semibold tabular-nums')}
-                placeholder={unitCost !== null ? `${(unitCost * pieces).toLocaleString('en-US')} (model)` : 'Cost of the goods'}
+                placeholder={spare ? '0 (spare part)' : unitCost !== null ? `${(unitCost * pieces).toLocaleString('en-US')} (model)` : 'Cost of the goods'}
                 value={costDraft}
                 onChange={(e) => {
                   const n = parseIqd(e.target.value);
-                  setCostDraft(n === null ? '' : n.toLocaleString('en-US'));
+                  setCostTyped(n === null ? '' : n.toLocaleString('en-US'));
                 }}
               />
               <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold text-ink-400">
@@ -305,7 +314,9 @@ export function OrderEditPage() {
               </span>
             </span>
             <span className="mt-1 block text-xs text-ink-500">
-              {unitCost !== null
+              {spare
+                ? 'Leave empty. Write one only if this part did cost you something.'
+                : unitCost !== null
                 ? 'Leave empty to use the product’s cost × the pieces. Write one only for a different supplier price.'
                 : 'What the goods of this order cost you.'}
             </span>

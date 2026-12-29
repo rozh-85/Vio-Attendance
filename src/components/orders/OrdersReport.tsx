@@ -1428,7 +1428,7 @@ export function OrdersReport({
                   </li>
                 ))}
               </ul>
-              <div className="hidden overflow-x-auto sm:block">
+              <div className="hidden relative overflow-x-auto sm:block">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-slate-100 bg-slate-50/70 text-xs text-ink-400">
                     <tr>

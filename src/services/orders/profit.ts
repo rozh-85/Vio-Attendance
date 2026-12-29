@@ -7,7 +7,7 @@ import {
   startOfMonth,
   subMonths,
 } from 'date-fns';
-import { PLATFORMS, countsAsSale } from './options';
+import { PLATFORMS, SPARE_PART, countsAsSale, isSparePart } from './options';
 import { orderDay } from './report';
 import type { SalesOrder } from './types';
 
@@ -109,6 +109,8 @@ export interface ProfitData {
   models: Record<string, ModelCost>;
   /** Order id → that order's own cost in IQD, over the product's. */
   orderCosts: Record<string, number>;
+  /** The orders whose own cost is from before SPARE_PARTS_SINCE. */
+  oldOrderCosts?: ReadonlySet<string>;
   sponsors: Sponsor[];
   /** `yyyy-MM-dd`: orders from this day on count; null before the first product. */
   startDate: string | null;
@@ -123,26 +125,28 @@ export function isTracked(order: SalesOrder, data: ProfitData): boolean {
 
 /**
  * Counted sales that have no cost: no product on the list matches what the
- * seller wrote, and the owner has not given the order its own cost yet.
+ * seller wrote, and the owner has not given the order its own cost yet. A
+ * spare part needs neither.
  */
 export function ordersToFix(all: SalesOrder[], data: ProfitData): SalesOrder[] {
   return all
     .filter((o) => countsAsSale(o.status) && isTracked(o, data) && data.orderCosts[o.id] === undefined)
-    .filter((o) => !data.models[modelKey(o.itemModel)])
+    .filter((o) => !isSparePart(o) && !data.models[modelKey(o.itemModel)])
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 /**
  * What each order of a product costs now, kept as the order's own cost —
  * written before the product's cost changes or the product goes, so orders
- * already sold keep their profit. Orders with their own cost are left alone.
+ * already sold keep their profit. Orders with their own cost are left alone,
+ * and a spare part of the product never had its cost.
  */
 export function costsToKeep(all: SalesOrder[], data: ProfitData, key: string): Record<string, number> {
   const product = data.models[key];
   if (!product || product.cost === null) return {};
   const kept: Record<string, number> = {};
   for (const o of all) {
-    if (isTracked(o, data) && data.orderCosts[o.id] === undefined && modelKey(o.itemModel) === key) {
+    if (isTracked(o, data) && data.orderCosts[o.id] === undefined && modelKey(o.itemModel) === key && !isSparePart(o)) {
       kept[o.id] = product.cost * (o.quantity || 1);
     }
   }
@@ -196,15 +200,29 @@ export function parseIqd(value: string): number | null {
 
 // ── One order ────────────────────────────────────────────────────────────────
 
-export type CostSource = 'order' | 'model';
+export type CostSource = 'order' | 'model' | 'spare';
 
 /**
- * What the goods of this order cost — its own cost, or its model's cost
- * times the pieces — and where that came from; null when unknown.
+ * When spare parts were told apart from the items they belong to. An own cost
+ * saved before this on a spare part's order is the whole item's, kept by
+ * itself when the item's cost changed; one saved since is the owner's.
+ */
+export const SPARE_PARTS_SINCE = '2026-12-29T08:34:00.000Z';
+
+/** The order's own cost, when it has one that counts. */
+export function ownCostOf(order: SalesOrder, data: ProfitData): number | undefined {
+  return isSparePart(order) && data.oldOrderCosts?.has(order.id) ? undefined : data.orderCosts[order.id];
+}
+
+/**
+ * What the goods of this order cost — its own cost, nothing for a spare part,
+ * or its model's cost times the pieces — and where that came from; null when
+ * unknown.
  */
 export function costOf(order: SalesOrder, data: ProfitData): { cost: number; source: CostSource } | null {
-  const own = data.orderCosts[order.id];
+  const own = ownCostOf(order, data);
   if (own !== undefined) return { cost: own, source: 'order' };
+  if (isSparePart(order)) return { cost: 0, source: 'spare' };
   const key = modelKey(order.itemModel);
   const model = key ? data.models[key] : undefined;
   return model && model.cost !== null ? { cost: model.cost * (order.quantity || 1), source: 'model' } : null;
@@ -244,7 +262,7 @@ export function sponsorInRange(s: Sponsor, from: string, to: string): { amount: 
 
 /** One item model, as the cost list shows it. */
 export interface ModelRow {
-  /** `modelKey()`; '' for orders where no model was written. */
+  /** `modelKey()`; '' for orders where no model was written, SPARE_KEY for every spare part. */
   key: string;
   /** The spelling sellers use most. */
   label: string;
@@ -348,6 +366,9 @@ function bump(map: Map<string, number>, key: string, by = 1) {
   if (key) map.set(key, (map.get(key) ?? 0) + by);
 }
 
+/** The one row all spare parts share, apart from the models they belong to. */
+export const SPARE_KEY = SPARE_PART;
+
 /** The cost list: every model ever sold, with its numbers for the period. */
 function modelRows(all: SalesOrder[], data: ProfitData, from: string, to: string): ModelRow[] {
   interface Acc {
@@ -364,7 +385,7 @@ function modelRows(all: SalesOrder[], data: ProfitData, from: string, to: string
   const map = new Map<string, Acc>();
   for (const order of all) {
     if (!countsAsSale(order.status)) continue;
-    const key = modelKey(order.itemModel);
+    const key = isSparePart(order) ? SPARE_KEY : modelKey(order.itemModel);
     const acc =
       map.get(key) ??
       ({
@@ -412,14 +433,15 @@ function modelRows(all: SalesOrder[], data: ProfitData, from: string, to: string
   }
   return [...map.entries()]
     .map(([key, acc]): ModelRow => {
-      const label = key ? mostCommon(acc.spellings) || data.models[key]?.label || key : '';
+      const spare = key === SPARE_KEY;
+      const label = spare ? SPARE_PART : key ? mostCommon(acc.spellings) || data.models[key]?.label || key : '';
       return {
         key,
         label,
         spellings: [...acc.spellings.keys()].filter((s) => s && s !== label),
         category: mostCommon(acc.categories),
         image: data.models[key]?.image ?? '',
-        cost: key ? (data.models[key]?.cost ?? null) : null,
+        cost: spare ? 0 : key ? (data.models[key]?.cost ?? null) : null,
         allOrders: acc.allOrders,
         avgPrice: acc.allPieces ? acc.allSales / acc.allPieces : 0,
         orders: acc.orders,
