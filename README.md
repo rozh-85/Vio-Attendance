@@ -308,7 +308,7 @@ insert statement for pointing the feature at the account UUID directly.
 - **A new cost is for new orders** — when a product's cost changes, or the
   product is deleted, the orders already sold keep the cost they had.
 - **Spare parts (یەدەگ)** — an order whose item type (or model) says یەدەگ, in
-  any keyboard's letters, is only a part of an item: it has no cost, its whole
+  any keyboard's letters, or *spare*, is only a part of an item: it has no cost, its whole
   price is profit, and it is never asked for a product, whatever model it is
   for. Sellers have one button for it on the order form. All spare parts are
   one row on the Profit page and in its Excel. A cost typed on the order

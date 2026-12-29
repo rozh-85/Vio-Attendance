@@ -51,7 +51,9 @@ export const SPARE_PART = 'یەدەگ';
 /**
  * Whether an order is for a spare part (یەدەگ): a part of an item, not the
  * item, so it costs nothing and its whole price is profit. The word may stand
- * in the item type or the model, in any keyboard's letters: يەدەك, یه‌ده‌گ.
+ * in the item type or the model, in any keyboard's letters (يەدەك, یه‌ده‌گ),
+ * in English (spare, spare part, and spear as it is often typed) or in Latin
+ * letters (yadag, yedek).
  */
 export function isSparePart(order: { itemModel: string; itemCategory: string }): boolean {
   const text = `${order.itemCategory} ${order.itemModel}`
@@ -61,7 +63,7 @@ export function isSparePart(order: { itemModel: string; itemCategory: string }):
     .replace(/[يىې]/g, 'ی')
     .replace(/[هةھہ]/g, 'ە')
     .replace(/[كک]/g, 'گ');
-  return /یە?دە?گ/.test(text);
+  return /یە?دە?گ|spare|spear|y[ae]d[ae][gk]/i.test(text);
 }
 
 export const PLATFORMS = ['Instagram', 'Facebook', 'WhatsApp', 'TikTok', 'Snapchat', 'Other'] as const;
