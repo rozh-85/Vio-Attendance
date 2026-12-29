@@ -285,7 +285,9 @@ insert statement for pointing the feature at the account UUID directly.
   sold at an earlier rate the app used (169,000) is the catalogue's cost of its
   day and is not listed. An order whose model is surely a product with a colour
   added (V-657W is V-657) is offered here too. The comparing is in
-  `src/services/orders/costCheck.ts`.
+  `src/services/orders/costCheck.ts`. One correction the owner approved outside
+  the app (V-521 at 166,000, sold for 160,000) is in `approvedCost.ts`: it saves
+  itself once, and the file can go after that.
 - **Change a model number** — editing a product, the model can change too
   (not to one already on the list). Orders already sold under the old model
   keep their cost.

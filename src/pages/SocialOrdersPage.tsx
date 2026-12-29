@@ -12,6 +12,7 @@ import { sellerColor } from '@/services/orders/options';
 import { sellerList } from '@/services/orders/report';
 import { OrdersError, getOrdersStore, ordersErrorMessage } from '@/services/orders/store';
 import type { SalesOrder, SocialAccount } from '@/services/orders/types';
+import { saveApprovedCost } from '@/services/orders/approvedCost';
 import { profitOf, type ProfitData } from '@/services/orders/profit';
 import { getProfitStore } from '@/services/orders/profitStore';
 import { TrendingUp } from '@/components/icons';
@@ -52,14 +53,17 @@ export function SocialOrdersPage() {
 
   const reloadProfit = useCallback(async () => {
     try {
-      setProfit(await getProfitStore().load());
+      const loaded = await getProfitStore().load();
+      setProfit(loaded);
+      return loaded;
     } catch {
       setProfit(null);
+      return null;
     }
   }, []);
 
   const reload = useCallback(async () => {
-    void reloadProfit();
+    const loadingProfit = reloadProfit();
     const store = getOrdersStore();
     try {
       const [nextOrders, nextAccounts] = await Promise.all([store.listOrders(), store.listAccounts()]);
@@ -67,6 +71,9 @@ export function SocialOrdersPage() {
       setAccounts(nextAccounts);
       setError(null);
       setUpdatedAt(new Date());
+      void loadingProfit.then(async (loaded) => {
+        if (loaded) setProfit(await saveApprovedCost(nextOrders, loaded));
+      });
     } catch (err) {
       setError({
         setup: err instanceof OrdersError && err.code === 'NOT_SET_UP',

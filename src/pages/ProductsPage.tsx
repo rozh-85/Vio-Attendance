@@ -32,7 +32,7 @@ import {
   type DollarPrice,
   type Wholesale2026Item,
 } from '@/services/orders/products';
-import { checkCosts, isKept, readKept, writeKept, type CostChange } from '@/services/orders/costCheck';
+import { approvedChanges, checkCosts, isKept, readKept, withChanges, writeKept, type CostChange } from '@/services/orders/costCheck';
 import { shrinkImage } from '@/services/orders/productImages';
 import { clearProfitNotice, readProfitNotice } from '@/services/orders/profitMemory';
 import { getProfitStore, profitErrorMessage } from '@/services/orders/profitStore';
@@ -1397,30 +1397,12 @@ export function ProductsPage() {
   const approveCosts = (ids: Set<string>) =>
     run(async () => {
       if (!profit || !orders) return '';
-      const list: ModelValues[] = [];
-      const orderCosts: Record<string, number> = {};
-      const approved: Record<string, number> = {};
-      for (const g of costsToCheck)
-        for (const c of g.changes) {
-          if (!ids.has(c.id)) continue;
-          if (c.order) approved[c.order.id] = c.next;
-          else {
-            const mine = profit.models[g.key];
-            Object.assign(orderCosts, costsToKeep(orders, profit, g.key));
-            list.push({ ...mine, cost: c.next, usd: g.usd, rate: rateNow });
-          }
-        }
-      Object.assign(orderCosts, approved);
+      const changes = approvedChanges(ids, costsToCheck, orders, profit, rateNow);
+      const { products: list, orderCosts, sold } = changes;
       const store = getProfitStore();
       if (Object.keys(orderCosts).length) await store.setOrderCosts(orderCosts);
       if (list.length) await store.saveModels(list);
-      const now = new Date().toISOString();
-      update((d) => ({
-        ...d,
-        models: { ...d.models, ...Object.fromEntries(list.map((m) => [m.key, { ...m, createdAt: d.models[m.key]?.createdAt ?? now, updatedAt: now }])) },
-        orderCosts: { ...d.orderCosts, ...orderCosts },
-      }));
-      const sold = Object.keys(approved).length;
+      update((d) => withChanges(d, changes));
       return `Approved: ${[
         list.length ? `${list.length} ${list.length === 1 ? 'product' : 'products'}` : '',
         sold ? `${sold} sold ${sold === 1 ? 'order' : 'orders'}` : '',

@@ -1,6 +1,15 @@
 import { countsAsSale, isSparePart } from './options';
 import { catalogImage, wholesaleFor } from './products';
-import { DEFAULT_USD_RATE, PREVIOUS_USD_RATE, isTracked, modelKey, ownCostOf, type ModelCost, type ProfitData } from './profit';
+import {
+  DEFAULT_USD_RATE,
+  PREVIOUS_USD_RATE,
+  costsToKeep,
+  isTracked,
+  modelKey,
+  ownCostOf,
+  type ModelCost,
+  type ProfitData,
+} from './profit';
 import type { SalesOrder } from './types';
 
 /**
@@ -127,6 +136,43 @@ export function checkCosts(orders: SalesOrder[], data: ProfitData, rate: number)
 
   const size = (g: CostGroup) => Math.max(...g.changes.map((c) => Math.abs(c.next - (c.now ?? 0))));
   return [...groups.values()].sort((a, b) => size(b) - size(a));
+}
+
+/**
+ * What to save for the changes the owner approved, by id: the products at the
+ * catalogue's cost for new orders, and exactly the approved orders. Every
+ * other order of a changed product keeps the cost it had, as its own.
+ */
+export function approvedChanges(
+  ids: ReadonlySet<string>,
+  groups: CostGroup[],
+  orders: SalesOrder[],
+  data: ProfitData,
+  rate: number,
+): { products: ModelCost[]; orderCosts: Record<string, number>; sold: number } {
+  const products: ModelCost[] = [];
+  const kept: Record<string, number> = {};
+  const approved: Record<string, number> = {};
+  for (const g of groups)
+    for (const c of g.changes) {
+      if (!ids.has(c.id)) continue;
+      if (c.order) approved[c.order.id] = c.next;
+      else {
+        Object.assign(kept, costsToKeep(orders, data, g.key));
+        products.push({ ...data.models[g.key], cost: c.next, usd: g.usd, rate });
+      }
+    }
+  return { products, orderCosts: { ...kept, ...approved }, sold: Object.keys(approved).length };
+}
+
+/** The loaded data with those changes in it, once they are saved. */
+export function withChanges(data: ProfitData, changes: { products: ModelCost[]; orderCosts: Record<string, number> }): ProfitData {
+  const now = new Date().toISOString();
+  return {
+    ...data,
+    models: { ...data.models, ...Object.fromEntries(changes.products.map((m) => [m.key, { ...m, updatedAt: now }])) },
+    orderCosts: { ...data.orderCosts, ...changes.orderCosts },
+  };
 }
 
 // ── Costs the owner looked at and keeps ──────────────────────────────────────

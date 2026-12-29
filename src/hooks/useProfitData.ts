@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { OrdersError, getOrdersStore, ordersErrorMessage } from '@/services/orders/store';
 import { ProfitNotSetUpError, getProfitStore, profitErrorMessage } from '@/services/orders/profitStore';
+import { saveApprovedCost } from '@/services/orders/approvedCost';
 import type { ProfitData } from '@/services/orders/profit';
 import type { SalesOrder } from '@/services/orders/types';
 
@@ -24,7 +25,7 @@ export function useProfitData() {
     try {
       const [nextOrders, nextProfit] = await Promise.all([getOrdersStore().listOrders(), getProfitStore().load()]);
       setOrders(nextOrders);
-      setProfit(nextProfit);
+      setProfit(await saveApprovedCost(nextOrders, nextProfit));
       setError(null);
     } catch (err) {
       if (err instanceof ProfitNotSetUpError) setError({ script: 'social-profit.sql', message: err.message });
