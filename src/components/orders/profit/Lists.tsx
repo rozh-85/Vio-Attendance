@@ -13,7 +13,7 @@ import {
   type ProfitSummary,
   type Sponsor,
 } from '@/services/orders/profit';
-import { catalogImage, catalogItem } from '@/services/orders/products';
+import { catalogImage, catalogMatch } from '@/services/orders/products';
 import { paths } from '@/routes';
 import { cn } from '@/utils/cn';
 import { MINUS, SectionHead, iqd, linkButton, percent, signTone, signedIqd } from './parts';
@@ -79,7 +79,7 @@ export function TopModels({ s }: { s: ProfitSummary }) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {shown.map((r) => {
-                const name = catalogItem(r.key)?.name || r.category;
+                const name = catalogMatch(r.key)?.name || r.category;
                 const costed = r.costedOrders > 0;
                 return (
                   <tr key={r.key}>

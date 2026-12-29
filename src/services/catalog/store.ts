@@ -33,20 +33,28 @@ export function emptyMaster(): CatalogState {
  */
 export function mergeReference(
   products: CatalogProduct[],
-  /** The wholesale price of a model in IQD; null when it is not on the price list. */
-  wholesalePrice: (sku: string) => number | null,
+  lookup: {
+    /** The wholesale price of a model in IQD; null when it is not on the price list. */
+    price: (sku: string) => number | null;
+    /** Whether a wholesale price is only the list's at an older dollar rate. */
+    outdated: (sku: string, price: number) => boolean;
+    /** The catalogue's picture of a model; '' for none. */
+    image: (sku: string) => string;
+  },
 ): { adding: CatalogProduct[]; products: CatalogProduct[]; updated: number } {
   const source = new Map(referenceData.products.map((product) => [product.id, product]));
   let updated = 0;
   const merged = products.map((product) => {
     const original = source.get(product.id);
-    if (!original) return product;
     const next = { ...product };
-    for (const field of REFERENCE_FIELDS)
-      if (original[field] && (!product[field] || product[field] === original.was?.[field])) next[field] = original[field];
-    next.retailPrice ??= original.retailPrice;
-    next.wholesalePrice ??= wholesalePrice(product.sku);
-    if (!product.additionalImages.length) next.additionalImages = CLONE(original.additionalImages);
+    if (original) {
+      for (const field of REFERENCE_FIELDS)
+        if (original[field] && (!product[field] || product[field] === original.was?.[field])) next[field] = original[field];
+      next.retailPrice ??= original.retailPrice;
+      if (!product.additionalImages.length) next.additionalImages = CLONE(original.additionalImages);
+    }
+    next.mainImage ||= lookup.image(product.sku);
+    if (product.wholesalePrice === null || lookup.outdated(product.sku, product.wholesalePrice)) next.wholesalePrice = lookup.price(product.sku);
     if (JSON.stringify(next) === JSON.stringify(product)) return product;
     updated += 1;
     return { ...next, updatedAt: new Date().toISOString() };
@@ -54,7 +62,7 @@ export function mergeReference(
   const have = new Set(products.map((product) => product.id));
   const adding = referenceData.products
     .filter((product) => !have.has(product.id))
-    .map(({ was: _was, ...product }) => ({ ...CLONE(product), wholesalePrice: product.wholesalePrice ?? wholesalePrice(product.sku) }));
+    .map(({ was: _was, ...product }) => ({ ...CLONE(product), wholesalePrice: product.wholesalePrice ?? lookup.price(product.sku) }));
   return { adding, products: merged, updated };
 }
 

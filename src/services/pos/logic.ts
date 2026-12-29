@@ -26,7 +26,7 @@ export function usd(n: number): string {
 export const toDinars = (dollars: number, rate: number, rounding: number): number =>
   rounding > 0 ? Math.round((dollars * rate) / rounding) * rounding : whole(dollars * rate);
 
-/** $100 = 169,000 IQD */
+/** $100 = 158,000 IQD */
 export const rateText = (rate: number): string => `$100 = ${num(rate * 100)} IQD`;
 
 // ── One line, one invoice ────────────────────────────────────────────────────

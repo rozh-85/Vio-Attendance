@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { CATEGORIES } from '@/services/orders/options';
 import { modelKey, westernDigits } from '@/services/orders/profit';
-import { catalogImage, catalogItem } from '@/services/orders/products';
+import { catalogImage, catalogMatch } from '@/services/orders/products';
 import type { PriceListItem } from '@/services/orders/profitStore';
 import { Check, Plus } from '@/components/icons';
 import { cn } from '@/utils/cn';
@@ -89,7 +89,7 @@ export function ItemPicker({
       .slice(0, SUGGESTED);
   }, [products, typed, match]);
 
-  const typeOf = (p: PriceListItem) => p.category || catalogItem(p.key)?.typeKu || '';
+  const typeOf = (p: PriceListItem) => p.category || catalogMatch(p.key)?.typeKu || '';
 
   function writeModel(value: string) {
     const found = products?.find((p) => p.key === modelKey(value));
@@ -119,7 +119,7 @@ export function ItemPicker({
             </span>
             <span className="min-w-0 truncate">
               <b className="font-mono">{match.model}</b>
-              {(match.name || catalogItem(match.key)?.name) && ` · ${match.name || catalogItem(match.key)?.name}`}
+              {(match.name || catalogMatch(match.key)?.name) && ` · ${match.name || catalogMatch(match.key)?.name}`}
             </span>
           </div>
         ) : (

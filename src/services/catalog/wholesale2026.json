@@ -1,6 +1,6 @@
 {
  "source": "Vio_Catalog_-_Jumla_v4.pdf",
- "note": "Wholesale price of one piece in US dollars, by model. The app converts it to IQD at the owner's rate. `card` is the model a card shows for all its colours. `earlier` holds the models only older lists had.",
+ "note": "Wholesale price of one piece in US dollars, by model. The app converts it to IQD at the owner's rate. `earlier` holds the models only older lists had.",
  "products": [
   {
    "model": "V-501",
@@ -120,8 +120,7 @@
    "model": "V-521B",
    "name": "Vio Solis Tea Maker",
    "page": 7,
-   "usd": 85,
-   "card": "V-521"
+   "usd": 85
   },
   {
    "model": "V-522",
@@ -151,15 +150,13 @@
    "model": "V-525B",
    "name": "Vio Novo Tea Maker",
    "page": 8,
-   "usd": 60,
-   "card": "V-525"
+   "usd": 60
   },
   {
    "model": "V-525W",
    "name": "Vio Novo Tea Maker",
    "page": 8,
-   "usd": 60,
-   "card": "V-525"
+   "usd": 60
   },
   {
    "model": "V-400",
@@ -231,8 +228,7 @@
    "model": "V-233P",
    "name": "Gym Blender",
    "page": 13,
-   "usd": 23,
-   "card": "V-233"
+   "usd": 23
   },
   {
    "model": "V-806",
@@ -244,85 +240,73 @@
    "model": "V-233BLUE",
    "name": "Gym Blender",
    "page": 13,
-   "usd": 23,
-   "card": "V-233"
+   "usd": 23
   },
   {
    "model": "V-233B",
    "name": "Gym Blender",
    "page": 13,
-   "usd": 23,
-   "card": "V-233"
+   "usd": 23
   },
   {
    "model": "V-233W",
    "name": "Gym Blender",
    "page": 13,
-   "usd": 23,
-   "card": "V-233"
+   "usd": 23
   },
   {
    "model": "V-801B",
    "name": "Food Chopper",
    "page": 14,
-   "usd": 23,
-   "card": "V-801"
+   "usd": 23
   },
   {
    "model": "V-801K",
    "name": "Food Chopper",
    "page": 14,
-   "usd": 23,
-   "card": "V-801"
+   "usd": 23
   },
   {
    "model": "V-801W",
    "name": "Food Chopper",
    "page": 14,
-   "usd": 23,
-   "card": "V-801"
+   "usd": 23
   },
   {
    "model": "V-802B",
    "name": "Food Chopper",
    "page": 14,
-   "usd": 22,
-   "card": "V-802"
+   "usd": 22
   },
   {
    "model": "V-802K",
    "name": "Food Chopper",
    "page": 14,
-   "usd": 22,
-   "card": "V-802"
+   "usd": 22
   },
   {
    "model": "V-803B",
    "name": "Food Chopper",
    "page": 14,
-   "usd": 30,
-   "card": "V-803"
+   "usd": 30
   },
   {
    "model": "V-803K",
    "name": "Food Chopper",
    "page": 14,
-   "usd": 30,
-   "card": "V-803"
+   "usd": 30
   },
   {
    "model": "V-804B",
    "name": "Food Chopper",
    "page": 15,
-   "usd": 19,
-   "card": "V-804"
+   "usd": 19
   },
   {
    "model": "V-804K",
    "name": "Food Chopper",
    "page": 15,
-   "usd": 19,
-   "card": "V-804"
+   "usd": 19
   },
   {
    "model": "V-805",
@@ -376,15 +360,13 @@
    "model": "V-863B",
    "name": "Fully Automatic Espresso",
    "page": 17,
-   "usd": 418,
-   "card": "V-863"
+   "usd": 418
   },
   {
    "model": "V-863W",
    "name": "Fully Automatic Espresso",
    "page": 17,
-   "usd": 418,
-   "card": "V-863"
+   "usd": 418
   },
   {
    "model": "V-865",
@@ -438,15 +420,13 @@
    "model": "V-1101B",
    "name": "Ceramic Electric Heater",
    "page": 20,
-   "usd": 26,
-   "card": "V-1101"
+   "usd": 26
   },
   {
    "model": "V-1101W",
    "name": "Ceramic Electric Heater",
    "page": 20,
-   "usd": 26,
-   "card": "V-1101"
+   "usd": 26
   },
   {
    "model": "V-657",
@@ -482,15 +462,13 @@
    "model": "V-307P",
    "name": "Steam Station",
    "page": 22,
-   "usd": 43,
-   "card": "V-307"
+   "usd": 43
   },
   {
    "model": "V-307G",
    "name": "Steam Station",
    "page": 22,
-   "usd": 43,
-   "card": "V-307"
+   "usd": 43
   },
   {
    "model": "V-308",
@@ -514,15 +492,13 @@
    "model": "VTOV-56H B",
    "name": "Electric Oven",
    "page": 25,
-   "usd": 87,
-   "card": "VTOV-56H"
+   "usd": 87
   },
   {
    "model": "VTOV-56H G",
    "name": "Electric Oven",
    "page": 25,
-   "usd": 87,
-   "card": "VTOV-56H"
+   "usd": 87
   },
   {
    "model": "V-106G",
@@ -540,29 +516,25 @@
    "model": "V-100 10L LG PRO",
    "name": "Stand Mixer",
    "page": 26,
-   "usd": 129,
-   "card": "V-100 PRO"
+   "usd": 129
   },
   {
    "model": "V-100 10L W PRO",
    "name": "Stand Mixer",
    "page": 26,
-   "usd": 129,
-   "card": "V-100 PRO"
+   "usd": 129
   },
   {
    "model": "V-100 B PRO",
    "name": "Stand Mixer",
    "page": 26,
-   "usd": 129,
-   "card": "V-100 PRO"
+   "usd": 129
   },
   {
    "model": "V-100 DG PRO",
    "name": "Stand Mixer",
    "page": 26,
-   "usd": 129,
-   "card": "V-100 PRO"
+   "usd": 129
   },
   {
    "model": "V-625",
@@ -616,15 +588,13 @@
    "model": "V-1203G",
    "name": "Vio Air Cooler",
    "page": 29,
-   "usd": 79,
-   "card": "V-1203"
+   "usd": 79
   },
   {
    "model": "V-1203W",
    "name": "Vio Air Cooler",
    "page": 29,
-   "usd": 79,
-   "card": "V-1203"
+   "usd": 79
   },
   {
    "model": "V-1204",

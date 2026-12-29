@@ -9,6 +9,8 @@ import { BackLink, LoadProblem, iqd, signTone, signedIqd } from '@/components/or
 import { useProfitData } from '@/hooks/useProfitData';
 import { CATEGORIES } from '@/services/orders/options';
 import {
+  DEFAULT_USD_RATE,
+  atOldRate,
   costsToKeep,
   modelKey,
   ordersToFix,
@@ -23,6 +25,7 @@ import {
   catalogImage,
   catalogItem,
   catalogItems,
+  catalogMatch,
   dollarPrices,
   wholesale2026,
   wholesaleFor,
@@ -330,7 +333,7 @@ function AddProduct({
   const costOf = (label: string) => (form.fromList || !form.cost ? listCost(label, form.per100) : {});
 
   // A catalogue model written by hand keeps the catalogue's name and type where the boxes are left empty.
-  const known = catalogItem(form.label);
+  const known = catalogMatch(form.label);
   const knownType = known ? known.typeKu || known.group : '';
 
   const pick = (item: CatalogItem) => {
@@ -606,7 +609,7 @@ function ProductRow({
     );
   }
 
-  const name = product.name || catalogItem(product.key)?.name || '';
+  const name = product.name || catalogMatch(product.key)?.name || '';
   return (
     <tr>
       <td className="py-3 pl-5 pr-3">
@@ -1290,6 +1293,7 @@ export function ProductsPage() {
   const [wholesaleOpen, setWholesaleOpen] = useState(false);
   const [rateOpen, setRateOpen] = useState(false);
   const [listQuery, setListQuery] = useState('');
+  const [pictureless, setPictureless] = useState(false);
   const [busy, setBusy] = useState(false);
   // The "added" message from Add from pictures shows here once.
   const [notice, setNotice] = useState(readProfitNotice);
@@ -1302,7 +1306,7 @@ export function ProductsPage() {
   useEffect(() => {
     clearProfitNotice();
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), notice.includes('wholesale prices') || notice.includes('matched') ? 15000 : 4500);
+    const timer = window.setTimeout(() => setNotice(null), notice.includes('wholesale prices') || notice.includes('now at') || notice.includes('matched') ? 15000 : 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
 
@@ -1314,14 +1318,19 @@ export function ProductsPage() {
   // Products priced in dollars and the rate most of them are at today.
   const dollars = useMemo(() => dollarPrices(profit?.models ?? {}), [profit]);
   const rateNow = dollars.rate;
-  const shownProducts = useMemo(() => products.filter((p) => matches(p, listQuery)), [products, listQuery]);
+  const noPicture = useMemo(() => new Set(products.filter((p) => !p.image && !catalogImage(p.key)).map((p) => p.key)), [products]);
+  // The last picture added, the filter has nothing left to show.
+  const onlyPictureless = pictureless && noPicture.size > 0;
+  const shownProducts = useMemo(
+    () => products.filter((p) => matches(p, listQuery) && (!onlyPictureless || noPicture.has(p.key))),
+    [products, listQuery, onlyPictureless, noPicture],
+  );
   const stats = useMemo(
     () => new Map(orders && profit ? summarizeProfit(orders, profit, '', '').byModel.map((r) => [r.key, r]) : []),
     [orders, profit],
   );
   const toFix = useMemo(() => (orders && profit ? ordersToFix(orders, profit) : []), [orders, profit]);
   const noCost = products.filter((p) => p.cost === null).length;
-  const noPicture = products.filter((p) => !p.image && !catalogImage(p.key)).length;
   const missing = useMemo(() => wholesaleMissing(profit?.models ?? {}), [profit]);
   const wholesaleNeeded = missing.adding.length + missing.filling.length;
 
@@ -1490,6 +1499,21 @@ export function ProductsPage() {
     autoDone.current = true;
     void run(async () => {
       const store = getProfitStore();
+      // The day the owner put every product at the new rate: dollar costs
+      // saved before it move once. Orders already sold keep their cost, and a
+      // rate chosen since then is left alone.
+      const keep: Record<string, number> = {};
+      const moved = Object.values(profit.models).flatMap((m): ModelValues[] => {
+        const price = dollars.prices.get(m.key);
+        if (!price || !atOldRate(m, price.rate)) return [];
+        Object.assign(keep, costsToKeep(orders, profit, m.key));
+        return [{ ...m, cost: Math.round(price.usd * DEFAULT_USD_RATE), usd: price.usd, rate: DEFAULT_USD_RATE }];
+      });
+      if (moved.length) {
+        if (Object.keys(keep).length) await store.setOrderCosts(keep);
+        await store.saveModels(moved);
+      }
+      const movedKeys = new Set(moved.map((m) => m.key));
       const filled = wholesaleMissing(profit.models).filling.map(
         ({ mine, item }): ModelValues => ({
           key: mine.key,
@@ -1509,7 +1533,7 @@ export function ProductsPage() {
       if (store.storesDollars()) {
         const unsaved = Object.values(profit.models).flatMap((m) => {
           const price = dollars.prices.get(m.key);
-          return price && m.usd === null && m.cost ? [{ ...m, usd: price.usd, rate: price.rate }] : [];
+          return price && m.usd === null && m.cost && !movedKeys.has(m.key) ? [{ ...m, usd: price.usd, rate: price.rate }] : [];
         });
         if (unsaved.length) {
           await store.saveModels(unsaved);
@@ -1522,22 +1546,23 @@ export function ProductsPage() {
       }
       const now = new Date().toISOString();
       const models = { ...profit.models };
-      for (const m of filled) models[m.key] = { ...m, createdAt: profit.models[m.key]?.createdAt ?? now, updatedAt: now };
+      for (const m of [...moved, ...filled]) models[m.key] = { ...m, createdAt: profit.models[m.key]?.createdAt ?? now, updatedAt: now };
       const list = Object.values(models);
       const matched: Record<string, number> = {};
-      for (const o of ordersToFix(orders, { ...profit, models })) {
+      for (const o of ordersToFix(orders, { ...profit, models, orderCosts: { ...profit.orderCosts, ...keep } })) {
         const product = sureProduct(o.itemModel, list);
         if (product?.cost) matched[o.id] = product.cost * (o.quantity || 1);
       }
       const count = Object.keys(matched).length;
       if (count) await store.setOrderCosts(matched);
-      if (!filled.length && !count) return '';
+      if (!moved.length && !filled.length && !count) return '';
       update((d) => ({
         ...d,
-        models: { ...d.models, ...Object.fromEntries(filled.map((m) => [m.key, models[m.key]])) },
-        orderCosts: { ...d.orderCosts, ...matched },
+        models: { ...d.models, ...Object.fromEntries([...moved, ...filled].map((m) => [m.key, models[m.key]])) },
+        orderCosts: { ...d.orderCosts, ...keep, ...matched },
       }));
       return [
+        moved.length ? `${moved.length} ${moved.length === 1 ? 'cost is' : 'costs are'} now at 100 $ = ${iqd(DEFAULT_USD_RATE * 100)} IQD` : '',
         filled.length ? `${filled.length} ${filled.length === 1 ? 'cost' : 'costs'} added from the wholesale prices (100 $ = ${iqd(rateNow * 100)} IQD)` : '',
         count ? `${count} ${count === 1 ? 'order' : 'orders'} matched to ${count === 1 ? 'its' : 'their'} product` : '',
       ]
@@ -1753,19 +1778,14 @@ export function ProductsPage() {
                   <h2 className="text-base font-semibold text-ink-900">
                     {products.length} {products.length === 1 ? 'product' : 'products'}
                   </h2>
-                  {(noCost > 0 || noPicture > 0) && (
+                  {noCost > 0 && (
                     <span className="text-sm text-amber-700">
-                      {[
-                        noCost ? `${noCost} without a cost — ${noCost === 1 ? 'its' : 'their'} orders are left out of the profit` : '',
-                        noPicture ? `${noPicture} without a picture` : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                      {noCost} without a cost — {noCost === 1 ? 'its' : 'their'} orders are left out of the profit
                     </span>
                   )}
                 </div>
-                <div className="px-5 pt-3">
-                  <span className="relative block sm:max-w-sm">
+                <div className="flex flex-wrap items-center gap-3 px-5 pt-3">
+                  <span className="relative block w-full sm:max-w-sm">
                     <Search width={16} height={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
                     <input
                       type="search"
@@ -1776,6 +1796,17 @@ export function ProductsPage() {
                       onChange={(e) => setListQuery(e.target.value)}
                     />
                   </span>
+                  {noPicture.size > 0 && (
+                    <Button
+                      size="sm"
+                      variant={onlyPictureless ? 'secondary' : 'outline'}
+                      aria-pressed={onlyPictureless}
+                      leftIcon={<ImageIcon width={15} height={15} />}
+                      onClick={() => setPictureless((v) => !v)}
+                    >
+                      {onlyPictureless ? 'Show all products' : `${noPicture.size} without a picture`}
+                    </Button>
+                  )}
                 </div>
                 <div className="mt-3 overflow-x-auto">
                   <table className="w-full">
@@ -1795,7 +1826,7 @@ export function ProductsPage() {
                       {shownProducts.length === 0 && (
                         <tr>
                           <td colSpan={6} className="px-5 py-8 text-center text-sm text-ink-500">
-                            No product matches “{listQuery.trim()}”.
+                            No product {onlyPictureless ? 'without a picture ' : ''}matches “{listQuery.trim()}”.
                           </td>
                         </tr>
                       )}

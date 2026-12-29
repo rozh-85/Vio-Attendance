@@ -17,9 +17,9 @@ import type {
   CatalogLayout, CatalogPriceMode, CatalogProduct, CatalogState, CatalogSummary,
 } from '@/services/catalog/types';
 import reference from '@/services/catalog/reference.json';
-import { dollarPrices, wholesaleFor } from '@/services/orders/products';
+import { catalogImage, dollarPrices, wholesaleFor } from '@/services/orders/products';
 import { shrinkImage } from '@/services/orders/productImages';
-import { DEFAULT_USD_RATE } from '@/services/orders/profit';
+import { DEFAULT_USD_RATE, PREVIOUS_USD_RATE } from '@/services/orders/profit';
 import { getProfitStore } from '@/services/orders/profitStore';
 import { cn } from '@/utils/cn';
 
@@ -140,9 +140,14 @@ export function CatalogManagementPage() {
     if (!master) return;
     // Wholesale prices are in dollars: at the rate on the owner's Products page.
     const rate = await getProfitStore().load().then((data) => dollarPrices(data.models).rate).catch(() => DEFAULT_USD_RATE);
-    const { adding, products, updated } = mergeReference(master.products, (sku) => {
+    const priceAt = (sku: string, iqd: number) => {
       const usd = wholesaleFor(sku)?.usd;
-      return usd === undefined ? null : Math.round(usd * rate);
+      return usd === undefined ? null : Math.round(usd * iqd);
+    };
+    const { adding, products, updated } = mergeReference(master.products, {
+      price: (sku) => priceAt(sku, rate),
+      outdated: (sku, price) => rate !== PREVIOUS_USD_RATE && price === priceAt(sku, PREVIOUS_USD_RATE),
+      image: catalogImage,
     });
     if (!adding.length && !updated) {
       showNotice('Every Vio reference product is already in the Master Catalog.');

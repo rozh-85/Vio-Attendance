@@ -184,16 +184,13 @@ old = load("wholesale2026.json")
 products = []
 for k, entry in sorted(listed.items(), key=lambda e: e[1]["page"]):  # stable: the list's own order within a page
     card = by_model[k]
-    row = {"model": entry["model"], "name": card["name"], "page": entry["page"], "usd": entry["usd"]}
-    if key(card["model"]) != k:
-        row["card"] = card["model"]
-    products.append(row)
+    products.append({"model": entry["model"], "name": card["name"], "page": entry["page"], "usd": entry["usd"]})
 earlier = {key(p["model"]): p for p in old.get("earlier", []) + old["products"] if key(p["model"]) not in listed}
 changed = [p["model"] for p in old["products"] if key(p["model"]) in listed and listed[key(p["model"])]["usd"] != p["usd"]]
 write("wholesale2026.json", {
     "source": SOURCE.name,
     "note": "Wholesale price of one piece in US dollars, by model. The app converts it to IQD at the owner's rate. "
-            "`card` is the model a card shows for all its colours. `earlier` holds the models only older lists had.",
+            "`earlier` holds the models only older lists had.",
     "products": products,
     "earlier": [{k: p[k] for k in ("model", "name", "usd")} for p in earlier.values()],
 }, 1)

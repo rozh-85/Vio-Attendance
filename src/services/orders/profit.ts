@@ -151,9 +151,23 @@ export function costsToKeep(all: SalesOrder[], data: ProfitData, key: string): R
 
 /**
  * IQD for one dollar: what a new sponsor and the wholesale price list start
- * with until the owner types another (100 $ = 169,000 IQD).
+ * with until the owner types another (100 $ = 158,000 IQD).
  */
-export const DEFAULT_USD_RATE = 1690;
+export const DEFAULT_USD_RATE = 1580;
+
+/** What it was before (100 $ = 169,000 IQD). */
+export const PREVIOUS_USD_RATE = 1690;
+
+/**
+ * When the owner put every product at DEFAULT_USD_RATE. A dollar cost saved
+ * before this moves to it once; one saved since keeps the rate it was given.
+ */
+const RATE_CHANGED_AT = '2026-12-29T08:30:00.000Z';
+
+/** Whether a product saved at this rate still has to move to DEFAULT_USD_RATE. */
+export function atOldRate(product: Pick<ModelCost, 'updatedAt'>, rate: number): boolean {
+  return rate !== DEFAULT_USD_RATE && Date.parse(product.updatedAt) < Date.parse(RATE_CHANGED_AT);
+}
 
 const ARABIC_DIGITS = /[٠-٩۰-۹]/g;
 

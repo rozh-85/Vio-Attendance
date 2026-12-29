@@ -256,6 +256,7 @@ insert statement for pointing the feature at the account UUID directly.
   wholesale price list brings its cost, name and type by itself. *Upload
   picture* gives a product your own picture, when you add it or later with
   *Edit* (or a tap on its picture); *Remove* goes back to the catalogue's.
+  *N without a picture* above the list shows only those still missing one.
   Edit or delete any of them. Spellings are merged (`V.502`, `v502`, `V-502` and Kurdish
   digits are one model).
 - **Add from pictures** (`/rozhadmin/profit/models/add`, the *Add from
@@ -275,6 +276,9 @@ insert statement for pointing the feature at the account UUID directly.
   every product priced in dollars, added before or after, from the wholesale
   list or by hand, a new rate in one go. Costs written in IQD stay, and orders
   already sold keep their cost. One product can still have its own rate.
+- **158,000 from 29 December 2026** — opening Products moved every dollar cost
+  saved before that day's change to 100 $ = 158,000 IQD, once (`atOldRate` in
+  `src/services/orders/profit.ts`). A rate you choose after it stays.
 - **Change a model number** — editing a product, the model can change too
   (not to one already on the list). Orders already sold under the old model
   keep their cost.
@@ -282,14 +286,15 @@ insert statement for pointing the feature at the account UUID directly.
   models of *Vio Catalog – Jumla v4* with their dollar price, read by
   [`scripts/import-wholesale-2026.py`](scripts/import-wholesale-2026.py) into
   `src/services/catalog/wholesale2026.json`. Type today's rate
-  (100 $ = 169,000 IQD to start with): products not on the list are added with
+  (100 $ = 158,000 IQD to start with): products not on the list are added with
   their cost, products without a cost get one, and costs you wrote yourself are
   only changed when you tick the box. It also says which products have no
   picture. Run it again with a new rate when the dollar moves. Opening Products
   fills in, by itself, every product of the list that is on yours without a
   cost (or with 0) — costs you wrote are never changed, and a product you
   deleted is not brought back. The colour may be written or left out: V-801
-  gets the price of V-801B, V-657W that of V-657. The 15 models only the older
+  gets the price and picture of V-801B, V-655B the price of V-655 and the
+  picture of the black one. The 15 models only the older
   list had keep their last price for products already on your list, and are not
   offered as new. A product of the list not on yours is added, with its picture
   and cost, from the box at the top with one press. The product list has a
