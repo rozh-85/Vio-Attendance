@@ -427,6 +427,30 @@ its own device. The items and photos come from
 [`scripts/import-pos-2026.py`](scripts/import-pos-2026.py), which checks every
 offer price against its percentage.
 
+## Employee voice (points with no name)
+
+For a meeting: the owner makes a **room** at **`/rozhadmin/voice`** (same owner
+password) and sends its link, by *Copy link*, *Send on WhatsApp* or the QR code
+on the screen. Employees open it with no sign-in, in Kurdish or English, and
+write as many points about the company as they like; each can be marked
+کێشە (problem), پێشنیار (suggestion) or شتی باش (good). The points show up on
+the owner's page by themselves, with a filter per kind and **New** on the ones
+not read yet on that device. *Close the room* stops the link and keeps what was
+written.
+
+**No name, really.** The database keeps the text, its kind and the **day**.
+There is no name, phone, account, device or time, points sent together are not
+tied to each other, and the list is in random order inside a day. The phone keeps
+nothing either. Do not add any of these: the page promises it to the employees.
+(Supabase's own server log lists every request to the whole app with its
+network address for a short while, without the text.)
+
+**Database: run [`supabase/voice.sql`](supabase/voice.sql) once** in the
+Supabase SQL editor (safe to run again). Like the other owner pages, the
+password hides the page, and the database lets any signed-in supervisor read;
+to let only one account read the points, put its email in `voice_can_read()` in
+that file and run it again.
+
 ## Catalog Management
 
 The unlisted `/catalog` route contains a single Master Catalog and a
@@ -486,6 +510,8 @@ src/
 | `/repair`                | Repair desk | Repairs (عەتڵ): own sign-in, search by phone, small prints |
 | `/pos`                   | Anyone with the link | The till: sell, past sales, returns, A4 invoice — no sign-in |
 | `/rozhadmin/pos`         | Owner      | What the till sold, every filter, and its price list (same password) |
+| `/voice/:roomId`         | Anyone with the link | Employees write points about the company, no sign-in and no name |
+| `/rozhadmin/voice`       | Owner      | The rooms, their links and what was written (same password) |
 
 Anything else — `/login`, `/register`, any unknown URL, and every supervisor
 route while signed out — shows the neutral employee page, so nobody stumbles

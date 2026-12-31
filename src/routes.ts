@@ -41,6 +41,11 @@ export const paths = {
   posReport: '/rozhadmin/pos',
   // The stock tab of that report.
   posStock: '/rozhadmin/pos?tab=stock',
+  // Public, unlisted: employees write about the company here, with no name.
+  voice: (roomId: string) => `/voice/${roomId}`,
+  // Same owner password: the rooms and what was written in them.
+  voiceRooms: '/rozhadmin/voice',
+  voiceReport: (roomId: string) => `/rozhadmin/voice/${roomId}`,
   gashbenReport: '/rozhadmin/gashben',
   gashbenPlaceReport: (id: string) => `/rozhadmin/gashben/${id}`,
   session: (id: string) => `/session/${id}`,
@@ -77,6 +82,9 @@ export const routePatterns = {
   repair: '/repair',
   pos: '/pos',
   posReport: '/rozhadmin/pos',
+  voice: '/voice/:roomId',
+  voiceRooms: '/rozhadmin/voice',
+  voiceReport: '/rozhadmin/voice/:roomId',
   gashbenReport: '/rozhadmin/gashben',
   gashbenPlaceReport: '/rozhadmin/gashben/:placeId',
   session: '/session/:sessionId',

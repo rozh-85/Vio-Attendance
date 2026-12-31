@@ -30,6 +30,8 @@ import { CatalogManagementPage } from '@/pages/CatalogManagementPage';
 import { HrManagementPage } from '@/pages/HrManagementPage';
 import { PosPage } from '@/pages/PosPage';
 import { PosReportPage } from '@/pages/PosReportPage';
+import { VoicePage } from '@/pages/VoicePage';
+import { VoiceRoomsPage } from '@/pages/VoiceRoomsPage';
 
 export default function App() {
   return (
@@ -135,6 +137,20 @@ export default function App() {
                 </RequireAuth>
               }
             />
+            {/* What the employees wrote with no name: same owner password. */}
+            {[routePatterns.voiceRooms, routePatterns.voiceReport].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <RequireAuth>
+                    <OwnerGate title="Employee voice">
+                      <VoiceRoomsPage />
+                    </OwnerGate>
+                  </RequireAuth>
+                }
+              />
+            ))}
             {/* One order on its own page, opened from the orders report. */}
             <Route
               path={routePatterns.socialOrder}
@@ -216,6 +232,8 @@ export default function App() {
             <Route path={routePatterns.repair} element={<RepairPage />} />
             {/* The till: no sign-in at all. */}
             <Route path={routePatterns.pos} element={<PosPage />} />
+            {/* Employees write about the company: no sign-in, no name. */}
+            <Route path={routePatterns.voice} element={<VoicePage />} />
 
             {/* Everything else — /login, /register, and any unknown URL — shows
                 the neutral employee page. It never reveals the admin login. */}
