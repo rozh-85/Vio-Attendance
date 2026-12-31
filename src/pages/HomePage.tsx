@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { AdminLayout } from '@/components/AdminLayout';
 import { APPS, APP_GROUPS, HR_ROOM_ICONS, HR_SHORTCUTS, type AppTile } from '@/components/apps';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ArrowRight, Building, ChevronRight, Lock } from '@/components/icons';
@@ -18,7 +19,11 @@ interface Entry {
   label: string;
   about: string;
   icon: (p: SVGProps<SVGSVGElement>) => ReactElement;
+  /** Switched off for now. */
+  closed?: boolean;
 }
+
+const ROW = 'flex h-full items-center gap-3 px-4 py-3 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-card sm:p-4 sm:shadow-sm';
 
 /** The pages of one group: one list on a phone, a card each from a tablet up. */
 function Pages({ entries }: { entries: Entry[] }) {
@@ -32,19 +37,35 @@ function Pages({ entries }: { entries: Entry[] }) {
     >
       {entries.map((e) => (
         <li key={e.key} className="min-w-0 sm:max-lg:last:odd:col-span-2">
-          <Link
-            to={e.to}
-            className="group flex h-full items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-card sm:p-4 sm:shadow-sm sm:hover:border-slate-300"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
-              <e.icon width={20} height={20} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-ink-900">{e.label}</span>
-              <span className="mt-0.5 block truncate text-xs text-ink-500 sm:line-clamp-2 sm:whitespace-normal">{e.about}</span>
-            </span>
-            <ChevronRight width={16} height={16} className="shrink-0 text-ink-300 transition-colors group-hover:text-ink-500" />
-          </Link>
+          {e.closed ? (
+            <div className={ROW}>
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-ink-400">
+                <e.icon width={20} height={20} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-ink-500">{e.label}</span>
+                <span className="mt-0.5 block truncate text-xs text-ink-500">Nobody can sell there for now</span>
+              </span>
+              <Badge className="shrink-0">Closed</Badge>
+            </div>
+          ) : (
+            <Link
+              to={e.to}
+              className={cn(
+                ROW,
+                'group outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 sm:hover:border-slate-300',
+              )}
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+                <e.icon width={20} height={20} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-ink-900">{e.label}</span>
+                <span className="mt-0.5 block truncate text-xs text-ink-500 sm:line-clamp-2 sm:whitespace-normal">{e.about}</span>
+              </span>
+              <ChevronRight width={16} height={16} className="shrink-0 text-ink-300 transition-colors group-hover:text-ink-500" />
+            </Link>
+          )}
         </li>
       ))}
     </ul>

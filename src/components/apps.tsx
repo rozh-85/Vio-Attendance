@@ -21,6 +21,7 @@ import {
   Wallet,
 } from './icons';
 import { paths } from '@/routes';
+import { POS_OPEN } from '@/services/pos/open';
 import type { HrTab } from '@/services/hr/navigation';
 
 type Icon = (p: SVGProps<SVGSVGElement>) => ReactElement;
@@ -39,6 +40,8 @@ export interface AppTile {
   group: 'attendance' | 'people' | 'owner';
   /** Only after the owner password, like the pages themselves. */
   owner?: boolean;
+  /** Switched off for now: on the list, but it does not open. */
+  closed?: boolean;
   /** Pages that belong to this one besides `to` itself. */
   under?: string[];
 }
@@ -107,7 +110,7 @@ export const APPS: AppTile[] = [
   { id: 'products', to: paths.profitModels, label: 'Products', about: 'Models and costs', icon: Tag, group: 'owner', owner: true },
   { id: 'devices', to: paths.devices, label: 'Shared phones', about: 'One phone, many names', icon: Phone, group: 'owner', owner: true },
   { id: 'posReport', to: paths.posReport, label: 'POS report', about: 'What the till sold, and its prices', icon: FileText, group: 'owner', owner: true },
-  { id: 'pos', to: paths.pos, label: 'Point of sale', about: 'The till, open with its link', icon: DollarSign, group: 'owner', owner: true },
+  { id: 'pos', to: paths.pos, label: 'Point of sale', about: 'The till, open with its link', icon: DollarSign, group: 'owner', owner: true, closed: !POS_OPEN },
   { id: 'posStock', to: paths.posStock, label: 'Stock', about: 'How many are left of each item', icon: Box, group: 'owner', owner: true },
   { id: 'gashben', to: paths.gashbenReport, label: 'Gashben places', about: 'Places and their orders', icon: Building, group: 'owner', owner: true },
 ];

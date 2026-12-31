@@ -390,6 +390,11 @@ in says so. Signed-in supervisors may read `repair_tickets`.
 
 ## Point of sale (the till)
 
+> **Closed for now.** `/pos` shows "The till is closed" and only sends sales that
+> were still waiting on that device. Everything else is kept: the report, prices,
+> stock and past sales. To open it again set `POS_OPEN` to `true` in
+> [`open.ts`](src/services/pos/open.ts).
+
 The till is at **`/pos`** and has **no sign-in**: whoever has the link can sell,
 look up past sales, take returns, and edit or delete a sale. It works in
 English and Kurdish, on a computer, a tablet and a phone.

@@ -22,7 +22,9 @@ import { shelfOf, type StockRow } from '@/services/pos/stock';
 import { getPosStore, type PosSetup } from '@/services/pos/store';
 import type { Sale } from '@/services/pos/types';
 import { exportPosExcel } from '@/services/report/posExcel';
+import { Badge } from '@/components/ui/Badge';
 import { paths } from '@/routes';
+import { POS_OPEN } from '@/services/pos/open';
 import { cn } from '@/utils/cn';
 
 const t = TEXT.en;
@@ -148,9 +150,13 @@ export function PosReportPage() {
             <span className="text-ink-500">Dollar</span>
             <b className="font-semibold tabular-nums text-ink-900">{rateText(setup.settings.rate)}</b>
           </span>
-          <Link to={paths.pos} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
-            Open the till
-          </Link>
+          {POS_OPEN ? (
+            <Link to={paths.pos} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
+              Open the till
+            </Link>
+          ) : (
+            <Badge>The till is closed</Badge>
+          )}
         </div>
       </div>
 

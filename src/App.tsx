@@ -29,6 +29,8 @@ import { LeaveManagementPage } from '@/pages/LeaveManagementPage';
 import { CatalogManagementPage } from '@/pages/CatalogManagementPage';
 import { HrManagementPage } from '@/pages/HrManagementPage';
 import { PosPage } from '@/pages/PosPage';
+import { PosClosedPage } from '@/pages/PosClosedPage';
+import { POS_OPEN } from '@/services/pos/open';
 import { PosReportPage } from '@/pages/PosReportPage';
 import { VoicePage } from '@/pages/VoicePage';
 import { VoiceRoomsPage } from '@/pages/VoiceRoomsPage';
@@ -230,8 +232,8 @@ export default function App() {
             <Route path={routePatterns.sellerPlace} element={<SellerOrderPage />} />
             {/* The repair desk (عەتڵ): its own sign-in, its own account. */}
             <Route path={routePatterns.repair} element={<RepairPage />} />
-            {/* The till: no sign-in at all. */}
-            <Route path={routePatterns.pos} element={<PosPage />} />
+            {/* The till: no sign-in at all. Closed for now, see services/pos/open.ts. */}
+            <Route path={routePatterns.pos} element={POS_OPEN ? <PosPage /> : <PosClosedPage />} />
             {/* Employees write about the company: no sign-in, no name. */}
             <Route path={routePatterns.voice} element={<VoicePage />} />
 
