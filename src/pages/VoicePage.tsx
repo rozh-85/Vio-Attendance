@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/Button';
-import { CheckCircle, Lock, Plus, Trash } from '@/components/icons';
+import { KINDS } from '@/components/voice/kinds';
+import { CheckCircle, Lock, Plus, X } from '@/components/icons';
 import {
   MAX_POINTS_PER_SEND,
   MAX_POINT_LENGTH,
@@ -18,24 +19,18 @@ import { uid } from '@/utils/id';
 
 type Lang = 'ku' | 'en';
 
-const KINDS: { id: PointKind; on: string }[] = [
-  { id: 'problem', on: 'border-rose-400 bg-rose-50 text-rose-700' },
-  { id: 'idea', on: 'border-amber-400 bg-amber-50 text-amber-800' },
-  { id: 'good', on: 'border-emerald-400 bg-emerald-50 text-emerald-700' },
-];
-
 const TEXT = {
   ku: {
-    noName: 'بێ ناو',
-    privacy: 'ناوت، ژمارەی مۆبایلت و کاتی ناردن لەگەڵ نووسینەکەت هەڵناگیرێن، بۆیە لێرە دیار نییە کێ نووسیویەتی.',
-    privacyTip: 'تکایە ناوی خۆت لە نووسینەکەدا مەنووسە.',
-    point: (n: number) => `خاڵی ${n.toLocaleString('ar-IQ-u-nu-arab')}`,
-    kinds: { problem: 'کێشە', idea: 'پێشنیار', good: 'شتی باش' },
-    kindLabel: 'جۆری خاڵەکە (ئارەزوومەندانە)',
-    placeholder: 'لێرە بینووسە…',
-    add: 'خاڵێکی تر زیاد بکە',
-    remove: 'سڕینەوە',
-    send: 'ناردن',
+    noName: 'بێ ناو دەنێردرێت',
+    privacy: 'ناو، ژمارەی مۆبایل و کاتی ناردن هەڵناگیرێن. تکایە ناوی خۆت لە نووسینەکەدا مەنووسە.',
+    optional: 'پێویست ناکات هەموویان پڕ بکەیتەوە.',
+    kinds: {
+      problem: { ask: 'چی کێشەیە؟', hint: 'کێشەیەک لێرە بنووسە…', more: 'کێشەیەکی تر' },
+      idea: { ask: 'پێشنیارت چییە؟', hint: 'پێشنیارێک لێرە بنووسە…', more: 'پێشنیارێکی تر' },
+      good: { ask: 'چی باشە؟', hint: 'شتێکی باش لێرە بنووسە…', more: 'شتێکی باشی تر' },
+    },
+    remove: 'سڕینەوەی ئەم خاڵە',
+    send: (n: number) => (n > 1 ? `ناردنی ${n.toLocaleString('ar-IQ-u-nu-arab')} خاڵ` : 'ناردن'),
     thanks: 'سوپاس، گەیشت!',
     thanksText: 'نووسینەکەت بێ ناو نێردرا.',
     more: 'شتێکی تریش بنووسە',
@@ -56,16 +51,16 @@ const TEXT = {
     notLoadedText: 'ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.',
   },
   en: {
-    noName: 'No name',
-    privacy: 'Your name, your phone number and the time you send are not saved with what you write, so nothing here shows who wrote it.',
-    privacyTip: 'Please do not write your own name in the text.',
-    point: (n: number) => `Point ${n}`,
-    kinds: { problem: 'Problem', idea: 'Suggestion', good: 'Good thing' },
-    kindLabel: 'Kind of point (optional)',
-    placeholder: 'Write it here…',
-    add: 'Add another point',
-    remove: 'Remove',
-    send: 'Send',
+    noName: 'Sent with no name',
+    privacy: 'Your name, phone number and the time are not saved. Please do not write your own name in the text.',
+    optional: 'You do not have to fill in all of them.',
+    kinds: {
+      problem: { ask: 'What is a problem?', hint: 'Write a problem here…', more: 'Another problem' },
+      idea: { ask: 'What do you suggest?', hint: 'Write a suggestion here…', more: 'Another suggestion' },
+      good: { ask: 'What is good?', hint: 'Write a good thing here…', more: 'Another good thing' },
+    },
+    remove: 'Remove this point',
+    send: (n: number) => (n > 1 ? `Send ${n} points` : 'Send'),
     thanks: 'Thank you, it arrived!',
     thanksText: 'Your text was sent with no name.',
     more: 'Write something else',
@@ -91,7 +86,9 @@ function failedText(t: (typeof TEXT)[Lang], code: VoiceErrorCode): string {
   return code in t.failed ? t.failed[code as keyof typeof t.failed] : t.failed.OTHER;
 }
 
-const emptyPoint = (): NewPoint => ({ id: uid(), kind: '', body: '' });
+const emptyPoint = (kind: PointKind): NewPoint => ({ id: uid(), kind, body: '' });
+/** One empty box for each kind. */
+const emptyForm = () => KINDS.map((k) => emptyPoint(k.id));
 
 /** A page with nothing to fill in: closed, a broken link, sent. */
 function Notice({ icon, title, text, children }: { icon?: ReactNode; title: string; text?: string; children?: ReactNode }) {
@@ -117,7 +114,7 @@ export function VoicePage() {
   const t = TEXT[lang];
   const [room, setRoom] = useState<RoomInfo | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading');
-  const [points, setPoints] = useState<NewPoint[]>(() => [emptyPoint()]);
+  const [points, setPoints] = useState<NewPoint[]>(emptyForm);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<VoiceErrorCode | null>(null);
@@ -143,8 +140,13 @@ export function VoicePage() {
     if (room) document.title = room.title;
   }, [room]);
 
-  const change = (id: string, values: Partial<NewPoint>) =>
-    setPoints((all) => all.map((p) => (p.id === id ? { ...p, ...values } : p)));
+  const write = (id: string, body: string) => setPoints((all) => all.map((p) => (p.id === id ? { ...p, body } : p)));
+
+  function addPoint(kind: PointKind) {
+    const next = emptyPoint(kind);
+    focusId.current = next.id;
+    setPoints((all) => [...all, next]);
+  }
 
   const written = points.filter((p) => p.body.trim());
 
@@ -155,7 +157,7 @@ export function VoicePage() {
     setError(null);
     try {
       await getVoiceStore().send(roomId, written.map((p) => ({ ...p, body: p.body.trim() })));
-      setPoints([emptyPoint()]);
+      setPoints(emptyForm());
       setSent(true);
       window.scrollTo({ top: 0 });
     } catch (err) {
@@ -202,113 +204,110 @@ export function VoicePage() {
           </p>
         )}
 
-        <div className="mt-5 flex gap-3 rounded-2xl bg-emerald-50 p-4 text-emerald-800">
-          <Lock width={20} height={20} className="mt-0.5 shrink-0" />
+        <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">
+          <Lock width={20} height={20} className="mt-1 shrink-0" />
           <p className="text-sm leading-relaxed">
-            <strong className="font-bold">{t.noName}.</strong> {t.privacy} {t.privacyTip}
+            <strong className="block font-bold">{t.noName}</strong>
+            {t.privacy}
           </p>
         </div>
 
-        <ol className="mt-5 space-y-4">
-          {points.map((p, i) => (
-            <li key={p.id} className="rounded-2xl border border-slate-200 bg-card p-4 shadow-sm">
-              <div className="flex min-h-9 items-center justify-between gap-3">
-                <label htmlFor={p.id} className="font-bold">
-                  {t.point(i + 1)}
-                </label>
-                {points.length > 1 && (
+        <p className="mt-6 text-sm text-ink-500">{t.optional}</p>
+        <div className="mt-2 space-y-4">
+          {KINDS.map((k) => {
+            const text = t.kinds[k.id];
+            const own = points.filter((p) => p.kind === k.id);
+            return (
+              <section key={k.id} className="rounded-2xl border border-slate-200 bg-card p-4 shadow-sm">
+                <h2 id={`ask-${k.id}`} className="flex items-center gap-3 text-lg font-bold">
+                  <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', k.tint)}>
+                    <k.icon />
+                  </span>
+                  {text.ask}
+                </h2>
+                {own.map((p) => (
+                  <div key={p.id} className="relative mt-3">
+                    <textarea
+                      ref={(el) => {
+                        if (el && focusId.current === p.id) {
+                          focusId.current = null;
+                          el.focus();
+                        }
+                      }}
+                      aria-labelledby={`ask-${k.id}`}
+                      // Empty, the box follows the page, so the hint reads the right way round.
+                      dir={p.body ? 'auto' : undefined}
+                      rows={3}
+                      maxLength={MAX_POINT_LENGTH}
+                      autoComplete="off"
+                      placeholder={text.hint}
+                      value={p.body}
+                      onChange={(e) => write(p.id, e.target.value)}
+                      className={cn(
+                        'block min-h-24 w-full resize-none rounded-xl border border-slate-300 bg-card px-4 py-3 text-base leading-relaxed text-ink-900 [field-sizing:content] placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30',
+                        own.length > 1 && (lang === 'ku' ? 'pl-12' : 'pr-12'),
+                      )}
+                    />
+                    {own.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label={t.remove}
+                        title={t.remove}
+                        onClick={() => setPoints((all) => all.filter((x) => x.id !== p.id))}
+                        className="absolute end-1.5 top-1.5 grid size-10 place-items-center rounded-lg text-ink-400 hover:bg-slate-100 hover:text-rose-600"
+                      >
+                        <X width={18} height={18} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {/* Once the last box is used, there is room for one more. */}
+                {own[own.length - 1]?.body.trim() && points.length < MAX_POINTS_PER_SEND && (
                   <button
                     type="button"
-                    onClick={() => setPoints((all) => all.filter((x) => x.id !== p.id))}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-ink-500 hover:bg-slate-100 hover:text-rose-600"
+                    onClick={() => addPoint(k.id)}
+                    className="mt-2 inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-brand-600 hover:bg-brand-50"
                   >
-                    <Trash width={16} height={16} /> {t.remove}
+                    <Plus width={18} height={18} /> {text.more}
                   </button>
                 )}
-              </div>
-              <div role="group" aria-label={t.kindLabel} className="mt-2 grid grid-cols-3 gap-2">
-                {KINDS.map((k) => {
-                  const on = p.kind === k.id;
-                  return (
-                    <button
-                      key={k.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => change(p.id, { kind: on ? '' : k.id })}
-                      className={cn(
-                        'h-11 rounded-xl border text-sm font-semibold transition-colors',
-                        on ? k.on : 'border-slate-200 text-ink-600 hover:bg-slate-50',
-                      )}
-                    >
-                      {t.kinds[k.id]}
-                    </button>
-                  );
-                })}
-              </div>
-              <textarea
-                id={p.id}
-                ref={(el) => {
-                  if (el && focusId.current === p.id) {
-                    focusId.current = null;
-                    el.focus();
-                  }
-                }}
-                // Empty, the box follows the page, so the hint reads the right way round.
-                dir={p.body ? 'auto' : undefined}
-                rows={4}
-                maxLength={MAX_POINT_LENGTH}
-                autoComplete="off"
-                placeholder={t.placeholder}
-                value={p.body}
-                onChange={(e) => change(p.id, { body: e.target.value })}
-                className="mt-3 block min-h-28 w-full resize-none rounded-xl border border-slate-200 bg-card px-4 py-3 text-base leading-relaxed text-ink-900 [field-sizing:content] placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-              />
-            </li>
-          ))}
-        </ol>
+              </section>
+            );
+          })}
+        </div>
 
-        {points.length < MAX_POINTS_PER_SEND && (
-          <button
-            type="button"
-            onClick={() => {
-              const next = emptyPoint();
-              focusId.current = next.id;
-              setPoints((all) => [...all, next]);
-            }}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 font-semibold text-ink-600 transition-colors hover:border-brand-400 hover:text-brand-600"
-          >
-            <Plus width={18} height={18} /> {t.add}
-          </button>
-        )}
-
-        {error && (
-          <p role="alert" className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {failedText(t, error)}
-          </p>
-        )}
-
-        <Button type="submit" size="lg" fullWidth className="mt-5" loading={sending} disabled={!written.length}>
-          {t.send}
-        </Button>
+        {/* Always in reach, however much is written. */}
+        <div className="sticky bottom-0 -mx-4 mt-5 bg-surface/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+          {error && (
+            <p role="alert" className="mb-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {failedText(t, error)}
+            </p>
+          )}
+          <Button type="submit" size="lg" fullWidth loading={sending} disabled={!written.length}>
+            {t.send(written.length)}
+          </Button>
+        </div>
       </form>
     );
   }
 
   return (
     <div dir={lang === 'ku' ? 'rtl' : 'ltr'} lang={lang === 'ku' ? 'ckb' : 'en'} className="min-h-full bg-surface text-ink-900">
-      <div className="mx-auto w-full max-w-xl px-4 pb-16 pt-5 sm:pt-8">
-        <header className="mb-6 flex items-center justify-between">
-          <Logo size={44} />
+      <header className="border-b border-slate-200 bg-card">
+        <div className="mx-auto flex h-16 w-full max-w-xl items-center justify-between px-4">
+          <Logo size={40} />
           <button
             type="button"
             onClick={() => setLang(lang === 'ku' ? 'en' : 'ku')}
-            className="h-11 rounded-xl px-3 text-sm font-semibold text-ink-600 hover:bg-slate-100 hover:text-ink-900"
+            className="h-10 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-ink-700 hover:bg-slate-50"
           >
             {lang === 'ku' ? 'English' : 'کوردی'}
           </button>
-        </header>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-xl px-4 pb-4 pt-6 sm:pt-8">
         {body}
-      </div>
+      </main>
     </div>
   );
 }

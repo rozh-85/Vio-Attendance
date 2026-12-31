@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { useCopy } from '@/hooks/useCopy';
 import { Button } from './ui/Button';
 
 /**
@@ -7,20 +7,7 @@ import { Button } from './ui/Button';
  * shortcuts, so the link can be pasted into WhatsApp as well as scanned.
  */
 export function QRPanel({ url, caption }: { url: string; caption?: string }) {
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const linkRef = useRef<HTMLInputElement>(null);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopyState('copied');
-      setTimeout(() => setCopyState('idle'), 1500);
-    } catch {
-      // The browser refused the clipboard: select the link to copy by hand.
-      linkRef.current?.select();
-      setCopyState('failed');
-    }
-  };
+  const { state: copyState, copy, inputRef } = useCopy(url);
 
   return (
     <div className="flex flex-col items-center text-center">
@@ -29,7 +16,7 @@ export function QRPanel({ url, caption }: { url: string; caption?: string }) {
       </div>
       {caption && <p className="mt-4 max-w-xs text-sm text-ink-500">{caption}</p>}
       <input
-        ref={linkRef}
+        ref={inputRef}
         readOnly
         value={url}
         aria-label="Link"
