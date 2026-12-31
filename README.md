@@ -436,7 +436,8 @@ write as many points about the company as they like; each can be marked
 کێشە (problem), پێشنیار (suggestion) or شتی باش (good). The points show up on
 the owner's page by themselves, with a filter per kind and **New** on the ones
 not read yet on that device. *Close the room* stops the link and keeps what was
-written.
+written. The bin on a room (or *Delete room* inside it) deletes it with its points,
+after asking.
 
 **No name, really.** The database keeps the text, its kind and the **day**.
 There is no name, phone, account, device or time, points sent together are not

@@ -103,10 +103,57 @@ function RoomForm({
   );
 }
 
+/** Asks before a room goes for good, on the page itself, then deletes it. */
+function DeleteRoom({
+  room,
+  onDeleted,
+  onKeep,
+}: {
+  room: VoiceRoom;
+  onDeleted: () => void;
+  onKeep: () => void;
+}) {
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function remove() {
+    setDeleting(true);
+    setError(null);
+    try {
+      await getVoiceStore().deleteRoom(room.id);
+      saveSeenPoints(room.id, []);
+      onDeleted();
+    } catch (err) {
+      setError(voiceErrorMessage(err));
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+      <p>
+        Delete this room{room.points > 0 && ` and its ${count(room.points, 'point')}`}? Its link stops working. This cannot be
+        undone.
+      </p>
+      {error && <p role="alert" className="mt-2 font-semibold">{error}</p>}
+      <div className="mt-3 flex gap-2">
+        <Button size="sm" variant="danger" loading={deleting} onClick={() => void remove()}>
+          Delete the room
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onKeep}>
+          Keep it
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** Every room, and the form for a new one. */
 function RoomList() {
   const navigate = useNavigate();
   const [rooms, setRooms] = useState<VoiceRoom[] | null>(null);
+  /** The room whose bin was pressed. */
+  const [askDelete, setAskDelete] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -162,22 +209,43 @@ function RoomList() {
               {rooms.map((r) => {
                 const fresh = Math.max(0, r.points - seenPoints(r.id).length);
                 return (
-                  <li key={r.id}>
-                    <Link
-                      to={paths.voiceReport(r.id)}
-                      className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-sm transition hover:border-brand-300"
-                    >
-                      <MessageSquare className="shrink-0 text-brand-600" />
-                      <span className="min-w-0 flex-1">
-                        <bdi className="block truncate font-bold">{r.title}</bdi>
-                        <span className="text-sm text-ink-500">
-                          {format(parseISO(r.createdAt), 'd MMMM yyyy')} · {count(r.points, 'point')}
+                  <li key={r.id} className="rounded-2xl border border-slate-200/80 bg-card p-2 shadow-sm">
+                    <div className="flex items-center gap-1">
+                      <Link
+                        to={paths.voiceReport(r.id)}
+                        className="flex min-w-0 flex-1 items-center gap-4 rounded-xl p-2 transition hover:bg-slate-50"
+                      >
+                        <MessageSquare className="shrink-0 text-brand-600" />
+                        <span className="min-w-0 flex-1">
+                          <bdi className="block truncate font-bold">{r.title}</bdi>
+                          <span className="text-sm text-ink-500">
+                            {format(parseISO(r.createdAt), 'd MMMM yyyy')} · {count(r.points, 'point')}
+                          </span>
                         </span>
-                      </span>
-                      {fresh > 0 && <Badge tone="info">{fresh} new</Badge>}
-                      {!r.open && <Badge>Closed</Badge>}
-                      <ChevronRight className="shrink-0 text-ink-300" />
-                    </Link>
+                        {fresh > 0 && <Badge tone="info">{fresh} new</Badge>}
+                        {!r.open && <Badge>Closed</Badge>}
+                        <ChevronRight className="shrink-0 text-ink-300" />
+                      </Link>
+                      <button
+                        type="button"
+                        aria-label={`Delete the room ${r.title}`}
+                        title="Delete the room"
+                        onClick={() => setAskDelete(askDelete === r.id ? null : r.id)}
+                        className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-400 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash width={18} height={18} />
+                      </button>
+                    </div>
+                    {askDelete === r.id && (
+                      <DeleteRoom
+                        room={r}
+                        onKeep={() => setAskDelete(null)}
+                        onDeleted={() => {
+                          setRooms((all) => all && all.filter((x) => x.id !== r.id));
+                          setAskDelete(null);
+                        }}
+                      />
+                    )}
                   </li>
                 );
               })}
@@ -368,34 +436,22 @@ function Room({ id }: { id: string }) {
                 <Button size="sm" variant="outline" leftIcon={<Pencil width={15} height={15} />} onClick={() => setEditing(true)}>
                   Edit
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setAskDelete(true)}>
-                  Delete
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-rose-600"
+                  leftIcon={<Trash width={15} height={15} />}
+                  onClick={() => setAskDelete(true)}
+                >
+                  Delete room
                 </Button>
               </div>
               {askDelete && (
-                <div className="mt-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
-                  <p>Delete this room and {points.length === 1 ? 'its 1 point' : `its ${points.length} points`}? This cannot be undone.</p>
-                  <div className="mt-3 flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={async () => {
-                        try {
-                          await getVoiceStore().deleteRoom(id);
-                          saveSeenPoints(id, []);
-                          navigate(paths.voiceRooms, { replace: true });
-                        } catch (err) {
-                          setError(voiceErrorMessage(err));
-                        }
-                      }}
-                    >
-                      Delete the room
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setAskDelete(false)}>
-                      Keep it
-                    </Button>
-                  </div>
-                </div>
+                <DeleteRoom
+                  room={{ ...room, points: points.length }}
+                  onKeep={() => setAskDelete(false)}
+                  onDeleted={() => navigate(paths.voiceRooms, { replace: true })}
+                />
               )}
             </>
           )}
