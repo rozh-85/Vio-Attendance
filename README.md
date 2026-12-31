@@ -192,10 +192,14 @@ back to the phone's quicker, rougher position rather than none.
 
 ## Branding
 
-The whole brand is one file plus one module:
+The official letters are traced in
+[`src/services/pos/logo.ts`](src/services/pos/logo.ts); every logo is drawn from
+them:
 
-- [`public/vio-logo.svg`](public/vio-logo.svg) — the mark. It is the favicon and
-  the in-app logo. Drop the official artwork in at this path to replace both.
+- [`public/vio-logo.svg`](public/vio-logo.svg) — the favicon and the in-app logo.
+- [`public/icons`](public/icons) — the same drawing as PNGs with square corners,
+  for the phone's Home Screen. Export them again if the logo changes, under a new
+  name: an iPhone keeps the old picture for a name it knows.
 - [`src/brand.ts`](src/brand.ts) — the name, the colours, and the inline copy of
   the mark that is printed into the PDF report.
 - [`src/index.css`](src/index.css) — the `--color-brand-*` tokens every

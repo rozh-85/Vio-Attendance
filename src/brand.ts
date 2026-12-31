@@ -1,3 +1,5 @@
+import { VIO_LETTERS } from '@/services/pos/logo';
+
 /**
  * One place for everything Vio-branded.
  *
@@ -39,8 +41,6 @@ export const WORDMARK_SRC = '/vio-wordmark.svg';
 export function logoSvgMarkup(size = 46, radius = 10): string {
   return `<svg width="${size}" height="${size}" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${BRAND_NAME}">
   <rect width="512" height="512" rx="${(radius / size) * 512}" fill="#FFFFFF"/>
-  <text x="256" y="344" fill="${BRAND.red}" text-anchor="middle"
-        font-family="'Arial Black','Arial Bold','Helvetica Neue',Arial,Helvetica,sans-serif"
-        font-size="252" font-weight="900" letter-spacing="-8">${BRAND_NAME}</text>
+  <path fill="${BRAND.red}" fill-rule="evenodd" transform="translate(76.8 153.8) scale(0.4580)" d="${VIO_LETTERS.path}"/>
 </svg>`;
 }

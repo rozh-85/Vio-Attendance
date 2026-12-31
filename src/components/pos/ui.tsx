@@ -5,7 +5,7 @@ import { ChevronDown, X } from '@/components/icons';
 import { latinDigits } from '@/services/repairs/logic';
 import { photo } from '@/services/pos/items';
 import { num } from '@/services/pos/logic';
-import { VIO_MARK } from '@/services/pos/logo';
+import { VIO_LETTERS } from '@/services/pos/logo';
 import type { PosText } from '@/services/pos/i18n';
 import type { PosItem, SaleLine, SaleStatus } from '@/services/pos/types';
 import { cn } from '@/utils/cn';
@@ -37,8 +37,8 @@ export const ltrText = '[direction:ltr] [unicode-bidi:isolate]';
 export function VioTile({ className }: { className?: string }) {
   return (
     <span className={cn('grid shrink-0 place-items-center rounded-xl bg-[#A5292B]', className)}>
-      <svg viewBox={`0 0 ${VIO_MARK.width} ${VIO_MARK.height}`} className="w-[66%]" role="img" aria-label="Vio">
-        <path fill="#fff" fillRule="evenodd" d={VIO_MARK.path} />
+      <svg viewBox={`0 0 ${VIO_LETTERS.width} ${VIO_LETTERS.height}`} className="w-[70%]" role="img" aria-label="Vio">
+        <path fill="#fff" fillRule="evenodd" d={VIO_LETTERS.path} />
       </svg>
     </span>
   );
