@@ -207,6 +207,11 @@ them:
 
 Vio red is `#A5292B`.
 
+**The logo reveal** is in [`index.html`](index.html), so it is on screen before the
+app has loaded: about 2 seconds, once each time the site or the app is opened, not
+on a refresh. A tap or a key skips it. It never plays on check-in and check-out, or
+on a device set to reduce motion.
+
 ## Data layer
 
 All persistence goes through the [`DataService`](src/services/data/DataService.ts)
