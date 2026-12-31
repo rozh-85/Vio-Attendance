@@ -14,6 +14,17 @@
 -- Run once in the Supabase SQL editor. Safe to run again — run the whole file
 -- again after it changes.
 
+-- Stops here, changing nothing, when the owner's login below does not exist:
+-- the rooms would then be closed to everybody.
+do $$
+begin
+  if not exists (select 1 from auth.users where lower(email) = 'rozh@gmail.com') then
+    raise exception 'There is no login rozh@gmail.com. The logins are: %',
+      (select string_agg(email, ', ') from auth.users);
+  end if;
+end;
+$$;
+
 -- ── Tables ───────────────────────────────────────────────────────────────────
 create table if not exists public.voice_rooms (
   id         uuid primary key default gen_random_uuid(),
@@ -44,24 +55,18 @@ alter table public.voice_points enable row level security;
 revoke all on public.voice_rooms  from anon, authenticated;
 revoke all on public.voice_points from anon, authenticated;
 
--- ── Who may read the points ──────────────────────────────────────────────────
--- As written, any account that signs in at /VioAdmin, like the other owner
--- pages (the page itself also asks for the owner password). To let ONLY
--- yourself read them, put the email you sign in with at /VioAdmin between the
--- brackets, in small letters, and run this file again:
---   array['you@example.com']::text[]
+-- ── Who may see and manage the rooms ─────────────────────────────────────────
+-- Only the owner's own login. No other supervisor can list the rooms, read a
+-- point, or change anything, whatever they know of the owner password. For
+-- another email, change it here and in the check at the top (small letters),
+-- and run this file again.
 create or replace function public.voice_can_read()
 returns boolean
 language sql
 stable
 set search_path = ''
 as $$
-  select case
-           when cardinality(who.only_these) > 0 then who.email = any (who.only_these)
-           else who.email not in ('', 'feedback@gmail.com')
-         end
-    from (select lower(coalesce(auth.jwt() ->> 'email', '')) as email,
-                 array[]::text[] as only_these) as who;
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = 'rozh@gmail.com';
 $$;
 
 -- ── The employee's link ──────────────────────────────────────────────────────

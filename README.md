@@ -446,10 +446,10 @@ nothing either. Do not add any of these: the page promises it to the employees.
 network address for a short while, without the text.)
 
 **Database: run [`supabase/voice.sql`](supabase/voice.sql) once** in the
-Supabase SQL editor (safe to run again). Like the other owner pages, the
-password hides the page, and the database lets any signed-in supervisor read;
-to let only one account read the points, put its email in `voice_can_read()` in
-that file and run it again.
+Supabase SQL editor (safe to run again). Unlike the other owner pages, the
+database itself lets only the owner's login (`rozh@gmail.com`, the email signed
+in with at `/VioAdmin`) list the rooms, read the points or change anything; the
+email is in that file, in `voice_can_read()` and in the check at the top.
 
 ## Catalog Management
 
