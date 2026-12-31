@@ -210,8 +210,8 @@ export function AddProductsPage() {
         )}
 
         <div className="mt-5">
-          <h1 className="text-3xl font-bold text-ink-900">Add from pictures</h1>
-          <p className="mt-1 max-w-3xl text-ink-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Add from pictures</h1>
+          <p className="mt-1 max-w-3xl text-ink-500 text-sm">
             Upload the pictures of your products — a whole folder at once. Each picture’s file name is its model number.
             Their costs come next, on Products.
           </p>

@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from './ui/Button';
-import { AuthField, AuthShell, PasswordField } from './auth/AuthShell';
+import { AuthField, AuthShell, KeepSignedIn, PasswordField } from './auth/AuthShell';
 import { LockdownGate } from './LockdownGate';
 import { ArrowRight, Lock, Mail, Phone, Wallet } from './icons';
 import { isOwnerUnlocked, unlockOwner, verifyOwner } from '@/services/auth/ownerGate';
@@ -29,6 +29,7 @@ export function OwnerGate({
   const [unlocked, setUnlocked] = useState(isOwnerUnlocked);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [keep, setKeep] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
@@ -40,7 +41,7 @@ export function OwnerGate({
     setError(null);
     try {
       if (await verifyOwner(email, password)) {
-        unlockOwner();
+        unlockOwner(keep);
         if (landOn) navigate(landOn, { replace: true });
         else setUnlocked(true);
       } else {
@@ -64,14 +65,14 @@ export function OwnerGate({
           ? 'Sign in with the owner account to open the private pages.'
           : `${title} is private. Sign in with the owner account to open it.`
       }
-      footnote="Closing this tab locks the private pages again."
+      footnote="Press Lock on Home to close the private pages again."
       headline={['Private reports,', 'yours only']}
       tagline="Phones. Sales."
       description="See who shares a phone and what the social media team sells — none of it reaches a supervisor."
       features={[
         { icon: <Phone width={24} height={24} />, title: 'Shared phones', text: 'One phone, several names' },
         { icon: <Wallet width={24} height={24} />, title: 'Social media orders', text: 'Sales, sellers and exports' },
-        { icon: <Lock width={24} height={24} />, title: 'Locks with the tab', text: 'Closing the tab locks them again' },
+        { icon: <Lock width={24} height={24} />, title: 'One password', text: 'Opens every private page' },
       ]}
     >
       <form onSubmit={onSubmit} className="space-y-5">
@@ -94,13 +95,14 @@ export function OwnerGate({
           onChange={(e) => setPassword(e.target.value)}
         />
 
+        <KeepSignedIn checked={keep} onChange={setKeep} />
+
         {error && <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
 
         <Button
           type="submit"
           size="lg"
           fullWidth
-          className="h-[3.25rem] shadow-lg shadow-brand-600/20"
           loading={checking}
           disabled={!email.trim() || !password}
         >

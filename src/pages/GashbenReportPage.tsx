@@ -80,8 +80,8 @@ export function GashbenReportPage() {
   return <AdminLayout><div className="space-y-5">
     <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">Gashben places</h1>
-        <p className="mt-1 max-w-2xl text-sm text-ink-500 sm:text-base">Who Gashben calls, when the next call is due, and what each place has ordered.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Gashben places</h1>
+        <p className="mt-1 max-w-2xl text-ink-500 text-sm">Who Gashben calls, when the next call is due, and what each place has ordered.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" leftIcon={<Download width={16} height={16} />} onClick={() => exportGashbenPdf(place ? [place] : data.places, data.links, orders, data.calls)}>

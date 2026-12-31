@@ -324,7 +324,7 @@ export function SponsorPage() {
         )}
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold text-ink-900">{existing ? 'Sponsor' : 'Add a sponsor'}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">{existing ? 'Sponsor' : 'Add a sponsor'}</h1>
           {existing && <Badge tone="note">{sponsorDates(existing)}</Badge>}
           {dirty && <Badge tone="warning">Not saved</Badge>}
         </div>

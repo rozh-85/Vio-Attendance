@@ -455,11 +455,8 @@ export function EmployeeReportPage() {
     <AdminLayout>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-sm font-bold uppercase tracking-wide text-brand-600">
-            Vio Attendance
-          </div>
-          <h1 className="text-3xl font-bold">Employee report</h1>
-          <p className="mt-1 text-ink-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Employee report</h1>
+          <p className="mt-1 text-ink-500 text-sm">
             Search an employee to open their detailed sessions and attendance.
           </p>
         </div>

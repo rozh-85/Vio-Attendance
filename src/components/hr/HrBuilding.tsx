@@ -53,7 +53,7 @@ function Panel({
 }) {
   return (
     <section className={cn('flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-sm', className)}>
-      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+      <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-3 sm:px-5">
         <h2 className="flex min-w-0 items-baseline gap-2">
           <span className="shrink-0 font-semibold text-ink-900">{title}</span>
           {note && <span className="truncate text-sm text-ink-400">{note}</span>}
@@ -144,10 +144,10 @@ function Figure({
     <button
       type="button"
       onClick={onClick}
-      className="group flex min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-card p-4 text-left shadow-sm outline-none transition hover:border-slate-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-brand-500/40 sm:p-5"
+      className="group flex min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-card p-3 text-left shadow-sm outline-none transition hover:border-slate-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-brand-500/40 sm:p-5"
     >
-      <span className="flex min-h-9 items-center justify-between gap-3">
-        <span className="min-w-0 text-sm font-semibold text-ink-500">{label}</span>
+      <span className="flex items-center justify-between gap-3 sm:min-h-9">
+        <span className="min-w-0 text-xs font-semibold text-ink-500 sm:text-sm">{label}</span>
         <span className="hidden size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-ink-500 transition group-hover:bg-brand-50 group-hover:text-brand-700 sm:grid">
           <Icon width={18} height={18} />
         </span>
@@ -156,7 +156,7 @@ function Figure({
         <span className="min-w-0 [overflow-wrap:anywhere]">{value}</span>
         {unit && <span className="text-sm font-semibold text-ink-400">{unit}</span>}
       </span>
-      <span className={cn('mt-1 flex items-baseline gap-1.5 text-sm', alert ? 'font-medium text-rose-700' : 'text-ink-500')}>
+      <span className={cn('mt-1 flex items-baseline gap-1.5 text-xs sm:text-sm', alert ? 'font-medium text-rose-700' : 'text-ink-500')}>
         {alert && <span className="size-1.5 shrink-0 translate-y-[-2px] rounded-full bg-rose-500" />}
         <span className="min-w-0">{note}</span>
       </span>
@@ -180,7 +180,7 @@ function KeyFigures({
   const pending = workspace.leaveRequests.filter((r) => r.status === 'pending').length;
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+    <div className="grid grid-cols-3 gap-2 sm:gap-4">
       <Figure
         label="Employees"
         icon={Users}

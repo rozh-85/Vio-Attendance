@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Toggle } from '@/components/ui/Toggle';
-import { AuthField, AuthShell, PasswordField } from '@/components/auth/AuthShell';
+import { AuthField, AuthShell, KeepSignedIn, PasswordField } from '@/components/auth/AuthShell';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Logo } from '@/components/Logo';
 import {
@@ -60,6 +60,7 @@ export function OwnerControlPage() {
 function OwnerSignIn({ onSignedIn }: { onSignedIn: () => void }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [keep, setKeep] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
@@ -69,7 +70,7 @@ function OwnerSignIn({ onSignedIn }: { onSignedIn: () => void }) {
     setError(null);
     try {
       if (await verifyOwnerAccount(username, password)) {
-        signInOwnerAccount();
+        signInOwnerAccount(keep);
         onSignedIn();
       } else {
         setError('Wrong username or password.');
@@ -87,7 +88,7 @@ function OwnerSignIn({ onSignedIn }: { onSignedIn: () => void }) {
       title="Owner"
       accent="control"
       subtitle="Sign in with the owner account to open the control panel."
-      footnote="Closing this tab signs the owner out again."
+      footnote="Sign out on the next page when you are done on a shared device."
       headline={['Full control,', 'one account']}
       tagline="Above every admin."
       description="Put the admin areas into maintenance in one tap, and keep full access yourself while they wait."
@@ -117,6 +118,8 @@ function OwnerSignIn({ onSignedIn }: { onSignedIn: () => void }) {
           onChange={(e) => setPassword(e.target.value)}
         />
 
+        <KeepSignedIn checked={keep} onChange={setKeep} />
+
         {error && (
           <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>
         )}
@@ -125,7 +128,6 @@ function OwnerSignIn({ onSignedIn }: { onSignedIn: () => void }) {
           type="submit"
           size="lg"
           fullWidth
-          className="h-[3.25rem] shadow-lg shadow-brand-600/20"
           loading={checking}
           disabled={!username.trim() || !password}
         >
@@ -265,7 +267,7 @@ function OwnerPanel({ onSignOut }: { onSignOut: () => void }) {
           </h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <AreaLink to={paths.admin} icon={<Login width={20} height={20} />} label="Admin sign-in" sub="/VioAdmin" />
-            <AreaLink to={paths.home} icon={<Home width={20} height={20} />} label="Home" sub="All squares" />
+            <AreaLink to={paths.home} icon={<Home width={20} height={20} />} label="Home" sub="Every page" />
             <AreaLink to={paths.dashboard} icon={<CalendarDays width={20} height={20} />} label="Attendance" sub="Sessions" />
             <AreaLink to={paths.employees} icon={<Users width={20} height={20} />} label="Employees" sub="Report" />
             <AreaLink to={paths.leave} icon={<FileText width={20} height={20} />} label="Leave" sub="Requests" />

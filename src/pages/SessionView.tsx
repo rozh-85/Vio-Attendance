@@ -154,7 +154,7 @@ export function SessionView() {
       <Screen width="xl">
         <Card className="p-10 text-center">
           <h1 className="text-xl font-bold">Session not found</h1>
-          <p className="mt-2 text-ink-500">{error ?? 'It may have been removed.'}</p>
+          <p className="mt-2 text-ink-500 text-sm">{error ?? 'It may have been removed.'}</p>
           <Link to={paths.dashboard} className="mt-4 inline-block">
             <Button variant="outline">Back to dashboard</Button>
           </Link>
@@ -402,7 +402,7 @@ export function SessionView() {
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">{session.title}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink-900">{session.title}</h1>
             <span
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold',

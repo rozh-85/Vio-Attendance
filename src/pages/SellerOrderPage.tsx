@@ -355,7 +355,6 @@ function SignIn({ notice, onSignedIn }: { notice: string | null; onSignedIn: (s:
           type="submit"
           size="lg"
           fullWidth
-          className="h-[3.25rem] shadow-lg shadow-brand-600/20"
           loading={busy}
           disabled={!username.trim() || !password}
         >

@@ -135,8 +135,8 @@ export function PosReportPage() {
     <AdminLayout>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">POS report</h1>
-          <p className="mt-1 text-ink-500">Everything the till sold, and the prices it sells at.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">POS report</h1>
+          <p className="mt-1 text-ink-500 text-sm">Everything the till sold, and the prices it sells at.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {updatedAt && (

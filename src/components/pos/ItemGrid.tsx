@@ -216,7 +216,7 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, left, onAdd, o
   return (
     <article
       className={cn(
-        'group relative flex min-w-0 flex-col rounded-[20px] border bg-card p-1.5 transition duration-150 hover:shadow-md',
+        'group relative flex min-w-0 flex-col rounded-2xl border bg-card p-1.5 transition duration-150 hover:shadow-md',
         chosen ? 'border-slate-400 shadow-sm' : 'border-slate-200/80 shadow-sm hover:border-slate-300',
       )}
     >
@@ -227,7 +227,7 @@ const ItemCard = memo(function ItemCard({ item, settings, counts, left, onAdd, o
         aria-label={`${code} ${name} ${variant ? colorName(variant.color, ku) : ''} ${num(price.iqd)} IQD${lefts ? ` · ${gone ? t.outOfStock : t.stockLeft(Math.max(0, free))}` : ''}`}
         className="flex flex-1 flex-col rounded-2xl text-start outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-default"
       >
-        <Photo image={variant?.image ?? item.image} sizes="(max-width: 640px) 45vw, 220px" eager={eager} pad="p-4" className={cn('w-full rounded-[14px] transition', PHOTO, item.variants && 'pb-11', gone && 'opacity-40 grayscale')} />
+        <Photo image={variant?.image ?? item.image} sizes="(max-width: 640px) 45vw, 220px" eager={eager} pad="p-4" className={cn('w-full rounded-xl transition', PHOTO, item.variants && 'pb-11', gone && 'opacity-40 grayscale')} />
         <span className="flex w-full flex-1 flex-col px-2 pt-3">
           <span className={cn('block text-[15px] font-bold leading-5 text-ink-900 [overflow-wrap:anywhere]', side)}>{code}</span>
           <span className="block truncate text-[13px] leading-5 text-ink-600">{name}{variant ? ` · ${colorName(variant.color, ku)}` : ''}</span>

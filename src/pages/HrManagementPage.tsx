@@ -576,10 +576,10 @@ export function HrManagementPage() {
     <AdminLayout>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
             {tab === "overview" ? "HR building" : hrTabLabel(tab)}
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
+          <p className="mt-1 text-ink-500 text-sm">
             {tab === "overview"
               ? new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
               : `HR building · Floor ${hrFloor(tab).number}, ${hrFloor(tab).label}`}
@@ -993,7 +993,7 @@ function EmployeeDetails({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard value={currentCount} label="Current employees" tone="info" />
         <StatCard value={clockedInCount} label="Clocked in today" tone="success" />
         <StatCard value={formerCount} label="Former employees" tone="warning" />
@@ -1507,7 +1507,7 @@ function Time({
   ];
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           value={
             rows.filter((r) => r.status === "Present" || r.status === "Late")
@@ -1536,20 +1536,20 @@ function Time({
         title="Attendance register"
         description="Daily register with scheduled shifts, night work, holidays, leave, late minutes and overtime. Duplicate intervals are unioned before hours are calculated."
         action={
-          <div className="flex gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
             <Input
               aria-label="Attendance from"
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="h-10 w-36"
+              className="sm:w-40"
             />
             <Input
               aria-label="Attendance to"
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="h-10 w-36"
+              className="sm:w-40"
             />
           </div>
         }

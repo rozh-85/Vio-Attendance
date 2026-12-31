@@ -21,9 +21,9 @@ export function StatCard({
   tone?: Tone;
 }) {
   return (
-    <div className={cn('rounded-2xl border p-5', tones[tone])}>
-      <div className="text-4xl font-bold tabular-nums">{value}</div>
-      <div className="mt-1 text-sm font-medium text-ink-500">{label}</div>
+    <div className={cn('min-w-0 rounded-2xl border p-3 sm:p-5', tones[tone])}>
+      <div className="text-2xl font-semibold tabular-nums sm:text-3xl">{value}</div>
+      <div className="mt-1 text-xs font-medium text-ink-500 sm:text-sm">{label}</div>
     </div>
   );
 }

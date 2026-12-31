@@ -20,13 +20,7 @@ import {
 import { EMPTY_FILTERS, PERIODS, describePeriod, periodRange, type PeriodId } from '@/services/orders/report';
 import { exportProfitExcel } from '@/services/report/profitExcel';
 import { paths } from '@/routes';
-import { cn } from '@/utils/cn';
-
-const segment = (on: boolean) =>
-  cn(
-    'whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition',
-    on ? 'bg-raised text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900',
-  );
+import { Segmented } from '@/components/pos/ui';
 
 const dateClass =
   'h-10 rounded-xl border border-slate-200 bg-card px-3 text-sm text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40';
@@ -68,8 +62,8 @@ export function ProfitPage() {
       {/* ── Title ─────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-ink-900">Profit</h1>
-          <p className="mt-1 text-ink-500">What the social media orders earned after the goods and the sponsors.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Profit</h1>
+          <p className="mt-1 text-ink-500 text-sm">What the social media orders earned after the goods and the sponsors.</p>
         </div>
         <div className="flex gap-2">
           <Link
@@ -93,16 +87,14 @@ export function ProfitPage() {
 
       {/* ── Period ────────────────────────────────────────────────────────── */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex max-w-full gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1">
-          {PERIODS.map((p) => (
-            <button key={p.id} type="button" className={segment(view.period === p.id)} onClick={() => pick(p.id, periodRange(p.id))}>
-              {p.label}
-            </button>
-          ))}
-          <button type="button" className={segment(view.period === 'custom')} onClick={() => pick('custom')}>
-            Custom
-          </button>
-        </div>
+        <Segmented<PeriodId | 'custom'>
+          phone={4}
+          label="Period"
+          className="max-sm:w-full"
+          value={view.period}
+          options={[...PERIODS, { id: 'custom', label: 'Custom' }]}
+          onChange={(id) => pick(id, id === 'custom' ? undefined : periodRange(id))}
+        />
         {view.period === 'custom' ? (
           <div className="flex flex-wrap items-center gap-2 text-sm text-ink-500">
             <input type="date" aria-label="From" className={dateClass} value={view.from} onChange={(e) => pick('custom', { from: e.target.value, to: view.to })} />

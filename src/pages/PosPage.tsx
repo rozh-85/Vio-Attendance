@@ -284,7 +284,7 @@ export function PosPage() {
   return (
     <div className="flex h-dvh flex-col bg-surface text-ink-900" dir={lang === 'ku' ? 'rtl' : 'ltr'} lang={lang === 'ku' ? 'ckb' : 'en'}>
       <header className="z-30 flex h-16 shrink-0 items-center gap-2.5 border-b border-slate-200 bg-card px-3 sm:gap-4 sm:px-4 lg:px-6">
-        <VioTile className="size-9 sm:size-10" />
+        <VioTile className="size-9 max-[22rem]:hidden sm:size-10" />
         <span className="hidden text-lg font-bold lg:inline">Vio POS</span>
         <Segmented<'sell' | 'sales'>
           label="Vio POS"

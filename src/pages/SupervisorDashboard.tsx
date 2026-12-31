@@ -160,9 +160,8 @@ export function SupervisorDashboard() {
       {/* ── Header ───────────────────────────────────────────────────────── */}
       <header className="flex flex-col gap-5 2xl:flex-row 2xl:items-end 2xl:justify-between">
         <div className="min-w-0">
-          <div className="text-xs font-bold uppercase tracking-wider text-brand-600">Vio Attendance</div>
-          <h1 className="mt-1 text-2xl font-bold text-ink-900 sm:text-3xl">Supervisor dashboard</h1>
-          <p className="mt-1 text-ink-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Supervisor dashboard</h1>
+          <p className="mt-1 text-ink-500 text-sm">
             Manage employee check-ins, start new sessions and view attendance records.
           </p>
         </div>
@@ -195,7 +194,7 @@ export function SupervisorDashboard() {
       </header>
 
       {/* ── Today at a glance ────────────────────────────────────────────── */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 2xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatTile
           icon={<Users width={22} height={22} />}
           tone="brand"
@@ -366,12 +365,12 @@ function StatTile({
   return (
     // Phones: the icon sits above the figures, two tiles to a row.
     <Card className="flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-      <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl sm:size-14 sm:rounded-2xl', TILE_TONES[tone])}>
+      <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl sm:size-11', TILE_TONES[tone])}>
         {icon}
       </span>
       <div className="min-w-0">
         <div className="text-xs font-medium text-ink-500 sm:text-sm">{label}</div>
-        <div className="text-2xl font-bold tabular-nums text-ink-900 sm:text-3xl">{value}</div>
+        <div className="text-2xl font-bold tabular-nums text-ink-900">{value}</div>
         <div className="text-xs text-ink-500 sm:truncate sm:text-sm">{sub}</div>
       </div>
     </Card>

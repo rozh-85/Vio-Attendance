@@ -121,9 +121,10 @@ employee, it is reported in two places:
 
   That page names employees suspected of checking in for each other, so it is
   **unlisted**: reached by typing the address, and asking for the owner's email
-  and password on top of the supervisor sign-in. Once unlocked it — and
-  **Check-in locations**, behind the same password — joins the sidebar for that
-  browser tab; **Lock report** (or closing the browser) removes them again. Change who can open it with `VITE_OWNER_EMAIL` /
+  and password on top of the supervisor sign-in. The password is entered once and
+  stays in on that device (untick *Keep me signed in on this device* on a shared
+  one). **Lock** on Home, or signing out of the supervisor account, closes the
+  private pages again, and so does changing the password. Change who can open it with `VITE_OWNER_EMAIL` /
   `VITE_OWNER_PASSWORD` (see [`.env.example`](.env.example)); the built-in
   password is stored only as a SHA-256 digest in
   [`ownerGate.ts`](src/services/auth/ownerGate.ts).
@@ -498,7 +499,7 @@ src/
 
 | Path                     | Who        | Purpose                                |
 | ------------------------ | ---------- | -------------------------------------- |
-| `/`                      | Supervisor | Home — every part of the system as a square (no sidebar) |
+| `/`                      | Supervisor | Home — every page of the system in three groups (no sidebar) |
 | `/attendance`            | Supervisor | Attendance dashboard — add employees, start sessions |
 | `/session/:id`           | Supervisor | Control panel + QR codes               |
 | `/employees`             | Supervisor | Employee report + PDF export           |

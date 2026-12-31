@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { AuthField, AuthShell, PasswordField } from '@/components/auth/AuthShell';
+import { AuthField, AuthShell, KeepSignedIn, PasswordField } from '@/components/auth/AuthShell';
 import { LockdownGate } from '@/components/LockdownGate';
 import { ArrowRight, FileText, Mail, QrIcon, Users } from '@/components/icons';
 import { useAuth } from '@/services/auth/context';
@@ -98,15 +98,7 @@ export function LoginPage() {
         />
 
         <div className="flex items-center justify-between gap-3">
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-700">
-            <input
-              type="checkbox"
-              className="size-[18px] cursor-pointer rounded accent-brand-600"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-            />
-            Remember me
-          </label>
+          <KeepSignedIn label="Remember me" checked={remember} onChange={setRemember} />
           <button
             type="button"
             onClick={() => setShowHelp((s) => !s)}
@@ -136,7 +128,6 @@ export function LoginPage() {
           type="submit"
           size="lg"
           fullWidth
-          className="h-[3.25rem] shadow-lg shadow-brand-600/20"
           loading={submitting}
           disabled={!email.trim() || !password}
         >

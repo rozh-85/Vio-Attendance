@@ -283,7 +283,7 @@ export function VoicePage() {
               {failedText(t, error)}
             </p>
           )}
-          <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 max-sm:h-12" loading={sending} disabled={!written.length}>
+          <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 disabled:!opacity-100 max-sm:h-12" loading={sending} disabled={!written.length}>
             {t.send(written.length)}
           </Button>
         </div>

@@ -172,7 +172,7 @@ export function LeaveManagementPage() {
   return (
     <AdminLayout>
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div><div className="text-sm font-bold uppercase tracking-wide text-brand-600">Vio HR</div><h1 className="text-3xl font-bold">Leave management</h1><p className="mt-1 text-ink-500">Add one day, a consecutive range, or separate dates in a few clicks.</p></div>
+        <div><h1 className="text-2xl font-semibold tracking-tight text-ink-900">Leave management</h1><p className="mt-1 text-ink-500 text-sm">Add one day, a consecutive range, or separate dates in a few clicks.</p></div>
         <div className="flex flex-wrap items-end gap-3"><Input label="Year" type="number" min={2000} max={2100} value={year} onChange={(event) => setYear(Number(event.target.value) || currentYear)} className="w-28" />{selected && <Button variant="secondary" leftIcon={<Download width={18} height={18} />} onClick={() => exportLeavePdf(selected, year, allowance, employeeRecords)}>PDF report</Button>}</div>
       </header>
 

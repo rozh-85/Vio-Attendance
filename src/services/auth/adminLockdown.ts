@@ -23,6 +23,7 @@
  */
 
 import { getSupabaseClient } from '@/lib/supabase';
+import { remembered } from './remembered';
 
 /** The owner's username. Override with VITE_OWNER_ACCOUNT. */
 const OWNER_USERNAME =
@@ -36,8 +37,6 @@ const OWNER_USERNAME =
 const OWNER_KEY_SHA256 =
   'd83574b30e5ddf45a9755e9ebd7799b92a7d53ea7007ac05d8b4a8bea481255d';
 
-/** This tab is signed in as the owner (so it bypasses the maintenance screen). */
-const SIGNED_IN_KEY = 'vio.ownerAccount';
 /** Last switch value seen, so the app still works with no network / no Supabase. */
 const MIRROR_KEY = 'vio.adminLockdown';
 
@@ -74,29 +73,24 @@ export async function verifyOwnerAccount(
   return equals(await sha256Hex(password), await ownerKey());
 }
 
-/** Whether this tab is signed in as the owner. Synchronous — no flicker. */
+/** Signed in once, the owner stays signed in on this device until Sign out. */
+const signedIn = remembered(
+  'vio.ownerAccount',
+  `${OWNER_USERNAME}:${(import.meta.env.VITE_OWNER_ACCOUNT_PASSWORD as string | undefined) || OWNER_KEY_SHA256}`,
+);
+
+/** Whether this browser is signed in as the owner. Synchronous — no flicker. */
 export function isOwnerSignedIn(): boolean {
-  try {
-    return sessionStorage.getItem(SIGNED_IN_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return signedIn.isOn();
 }
 
-export function signInOwnerAccount(): void {
-  try {
-    sessionStorage.setItem(SIGNED_IN_KEY, '1');
-  } catch {
-    // Storage blocked: the owner stays signed in for this render only.
-  }
+/** `keep` false: only until this tab is closed. */
+export function signInOwnerAccount(keep = true): void {
+  signedIn.turnOn(keep);
 }
 
 export function signOutOwnerAccount(): void {
-  try {
-    sessionStorage.removeItem(SIGNED_IN_KEY);
-  } catch {
-    // Nothing stored, nothing to clear.
-  }
+  signedIn.turnOff();
 }
 
 function readMirror(): boolean {

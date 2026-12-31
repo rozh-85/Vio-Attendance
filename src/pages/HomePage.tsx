@@ -1,112 +1,53 @@
-import { useEffect, useState, type CSSProperties, type ReactElement, type SVGProps } from 'react';
+import { useState, type ReactElement, type SVGProps } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { AdminLayout } from '@/components/AdminLayout';
 import { APPS, APP_GROUPS, HR_ROOM_ICONS, HR_SHORTCUTS, type AppTile } from '@/components/apps';
-import { ArrowRight, Lock } from '@/components/icons';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { ArrowRight, Building, ChevronRight, Lock } from '@/components/icons';
 import { paths } from '@/routes';
 import { useAuth } from '@/services/auth/context';
-import { isOwnerUnlocked } from '@/services/auth/ownerGate';
+import { isOwnerUnlocked, lockOwner } from '@/services/auth/ownerGate';
 import { hrTabLabel } from '@/services/hr/navigation';
 import { cn } from '@/utils/cn';
 
-const GROUP_COLOR: Record<AppTile['group'], string> = {
-  attendance: '#A5292B',
-  people: '#2F4366',
-  owner: '#245A4A',
-};
-
-type Icon = (p: SVGProps<SVGSVGElement>) => ReactElement;
-
-interface Square {
+interface Entry {
   key: string;
   to: string;
   label: string;
-  about?: string;
-  icon: Icon;
-  color: string;
-  size: AppTile['size'];
+  about: string;
+  icon: (p: SVGProps<SVGSVGElement>) => ReactElement;
 }
 
-/** From a tablet up: small 1×1, wide 2×1, big 2×2. */
-const SPAN: Record<AppTile['size'], string> = {
-  small: 'sm:col-span-1',
-  wide: 'sm:col-span-2',
-  big: 'sm:col-span-2 sm:row-span-2',
-};
-
-/**
- * One square: a colour, its icon, its name — the whole square opens the page.
- * On a phone every square is the same size, two across; `phoneWide` lets the
- * first one of an odd group lie across both, so the rows come out even.
- */
-function Tile({ square, phoneWide }: { square: Square; phoneWide: boolean }) {
-  const Icon = square.icon;
-  const big = square.size === 'big';
+/** The pages of one group: one list on a phone, a card each from a tablet up. */
+function Pages({ entries }: { entries: Entry[] }) {
   return (
-    <Link
-      to={square.to}
+    <ul
       className={cn(
-        'group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3 text-white shadow-sm outline-none transition duration-200',
-        'hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-4 focus-visible:ring-brand-500/40 active:scale-[0.98] sm:p-4',
-        phoneWide ? 'col-span-2' : 'col-span-1',
-        SPAN[square.size],
+        'max-sm:divide-y max-sm:divide-slate-200 max-sm:overflow-hidden max-sm:rounded-2xl max-sm:border max-sm:border-slate-200 max-sm:bg-card max-sm:shadow-sm sm:grid sm:grid-cols-2 sm:gap-3',
+        // Rows come out full: nine pages stand three across, four stand four across.
+        entries.length % 3 === 0 ? 'lg:grid-cols-3' : 'xl:grid-cols-4',
       )}
-      style={{ background: square.color }}
     >
-      {/* The icon again, large and faint, in the corner. */}
-      <Icon
-        aria-hidden
-        className="pointer-events-none absolute -bottom-[12%] -right-[10%] size-[62%] opacity-[0.13] transition duration-300 group-hover:scale-110 group-hover:opacity-20"
-        strokeWidth={1.5}
-      />
-      <Icon className={cn('relative size-7 shrink-0', big ? 'sm:size-11' : 'sm:size-7')} strokeWidth={1.8} />
-      <span className="relative min-w-0">
-        <span className={cn('block text-base font-bold leading-tight', big ? 'sm:text-2xl' : 'sm:text-base')}>{square.label}</span>
-        {square.about && (
-          <span
-            className={cn(
-              'mt-1 line-clamp-2 text-xs leading-snug text-white/80 sm:text-sm',
-              phoneWide ? 'block' : 'hidden',
-              square.size === 'small' ? 'sm:hidden' : 'sm:block',
-            )}
+      {entries.map((e) => (
+        <li key={e.key} className="min-w-0 sm:max-lg:last:odd:col-span-2">
+          <Link
+            to={e.to}
+            className="group flex h-full items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-card sm:p-4 sm:shadow-sm sm:hover:border-slate-300"
           >
-            {square.about}
-          </span>
-        )}
-      </span>
-      {big && (
-        <span className="absolute right-3 top-3 hidden size-9 place-items-center rounded-full bg-white/15 opacity-0 transition group-hover:opacity-100 sm:right-4 sm:top-4 sm:grid">
-          <ArrowRight width={18} height={18} />
-        </span>
-      )}
-    </Link>
-  );
-}
-
-/**
- * A group of squares. The grid measures itself, so every square stays square
- * whatever the width: 2 across on a phone (all one size), 4 across from a
- * tablet up (small, wide and big).
- */
-function Group({ label, about, squares }: { label: string; about: string; squares: Square[] }) {
-  return (
-    <section className="min-w-0">
-      <div className="mb-3 flex items-baseline justify-between gap-3 px-0.5">
-        <h2 className="text-lg font-bold text-ink-900">{label}</h2>
-        <span className="truncate text-sm text-ink-400">{about}</span>
-      </div>
-      <div className="@container">
-        <div
-          className="grid grid-flow-dense grid-cols-2 gap-3 [--cols:2] sm:grid-cols-4 sm:[--cols:4]"
-          style={{ gridAutoRows: 'calc((100cqw - (var(--cols) - 1) * 0.75rem) / var(--cols))' } as CSSProperties}
-        >
-          {squares.map((s, i) => (
-            <Tile key={s.key} square={s} phoneWide={i === 0 && squares.length % 2 === 1} />
-          ))}
-        </div>
-      </div>
-    </section>
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+              <e.icon width={20} height={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-ink-900">{e.label}</span>
+              <span className="mt-0.5 block truncate text-xs text-ink-500 sm:line-clamp-2 sm:whitespace-normal">{e.about}</span>
+            </span>
+            <ChevronRight width={16} height={16} className="shrink-0 text-ink-300 transition-colors group-hover:text-ink-500" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -118,88 +59,98 @@ function greeting(hour: number): string {
 }
 
 /**
- * Home: every part of the system as a square, Windows style, in three
- * groups — Attendance, People (the HR building and its busiest rooms) and the
- * owner's private area, which shows its squares only once its password is in.
+ * Home: every page of the system in three groups — Attendance, People (the HR
+ * building and its busiest rooms) and the owner's private area, which shows its
+ * pages only once its password is in.
  */
 export function HomePage() {
   const { user } = useAuth();
-  const [now, setNow] = useState(() => new Date());
-  const owner = isOwnerUnlocked();
+  const [owner, setOwner] = useState(isOwnerUnlocked);
+  const now = new Date();
+  const name = user?.email?.split('@')[0];
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const name = user?.email?.split('@')[0] ?? '';
-  // One calm colour per section, so Home reads as three clear groups.
-  const toSquare = (a: AppTile): Square => ({ key: a.id, to: a.to, label: a.label, about: a.about, icon: a.icon, color: GROUP_COLOR[a.group], size: a.size });
-
-  const squares = (group: AppTile['group']): Square[] => {
-    const apps = APPS.filter((a) => a.group === group).map(toSquare);
+  const entries = (group: AppTile['group']): Entry[] => {
+    const list: Entry[] = APPS.filter((a) => a.group === group).map((a) => ({ ...a, key: a.id }));
     if (group === 'people') {
-      // The busiest HR rooms, straight from Home, each in its floor's colour.
-      for (const tab of HR_SHORTCUTS) {
-        apps.push({ key: `hr-${tab}`, to: paths.hrTab(tab), label: hrTabLabel(tab), icon: HR_ROOM_ICONS[tab], color: GROUP_COLOR.people, size: 'small' });
+      // The busiest HR rooms, straight from Home.
+      for (const { tab, about } of HR_SHORTCUTS) {
+        list.push({ key: `hr-${tab}`, to: paths.hrTab(tab), label: hrTabLabel(tab), about, icon: HR_ROOM_ICONS[tab] });
       }
     }
-    if (group === 'owner' && !owner) {
-      return [
-        {
-          key: 'owner-lock',
-          to: paths.devices,
-          label: 'Owner area',
-          about: 'Enter the owner password to open profit, orders and private reports',
-          icon: Lock,
-          color: GROUP_COLOR.owner,
-          size: 'big',
-        },
-      ];
-    }
-    return apps;
+    return list;
   };
 
   return (
     <AdminLayout>
-      <div className="grid grid-cols-1 gap-x-8 gap-y-9 lg:grid-cols-2">
-        {/* Today: the greeting and the time, like a lock screen — the same
-            height as the squares beside it. */}
-        <section className="flex min-w-0 flex-col">
-          <div className="mb-3 flex items-baseline justify-between gap-3 px-0.5">
-            <h1 className="text-lg font-bold text-ink-900">Today</h1>
-            <span className="truncate text-sm text-ink-400">{format(now, 'EEEE, d MMMM yyyy')}</span>
-          </div>
-          <div className="relative flex min-h-56 flex-1 flex-col justify-between overflow-hidden rounded-2xl bg-[#1F2A44] p-6 text-white shadow-sm sm:p-7">
-            <div className="relative">
-              <div className="text-6xl font-bold tracking-tight sm:text-7xl">{format(now, 'HH:mm')}</div>
-              <div className="mt-2 text-2xl font-bold sm:text-3xl">
-                {greeting(now.getHours())}
-                {name && <span className="text-white/75">, {name}</span>}
-              </div>
-              <p className="mt-2 max-w-md text-sm text-white/75 sm:text-base">
-                Pick a square to go in. The Vio logo at the top brings you back here.
-              </p>
-            </div>
-            <div className="relative mt-5 flex flex-wrap gap-2">
-              <Link
-                to={paths.dashboard}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#1e1b4b] shadow-sm transition hover:bg-white/90"
-              >
-                Start attendance <ArrowRight width={16} height={16} />
-              </Link>
-              <Link
-                to={paths.hr}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-semibold text-white transition hover:bg-white/25"
-              >
-                HR lobby
-              </Link>
-            </div>
-          </div>
-        </section>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-semibold tracking-tight text-ink-900">
+            {greeting(now.getHours())}
+            {name && `, ${name}`}
+          </h1>
+          <p className="mt-1 text-sm text-ink-500">{format(now, 'EEEE, d MMMM yyyy')}</p>
+        </div>
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
+          <Link
+            to={paths.dashboard}
+            className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 max-[22rem]:px-2 sm:order-last"
+          >
+            Start attendance <ArrowRight width={16} height={16} className="max-[22rem]:hidden" />
+          </Link>
+          <Link
+            to={paths.hr}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-card px-4 text-sm font-semibold text-ink-700 transition-colors hover:bg-slate-50"
+          >
+            <Building width={16} height={16} /> HR building
+          </Link>
+        </div>
+      </div>
 
+      <div className="mt-6 space-y-7 sm:mt-8 sm:space-y-9">
         {APP_GROUPS.map((g) => (
-          <Group key={g.id} label={g.label} about={g.about} squares={squares(g.id)} />
+          <section key={g.id}>
+            <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-semibold text-ink-900">{g.label}</h2>
+                <p className="truncate text-sm text-ink-500">{g.about}</p>
+              </div>
+              {g.id === 'owner' && owner && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0 max-lg:h-11"
+                  leftIcon={<Lock width={15} height={15} />}
+                  onClick={() => {
+                    lockOwner();
+                    setOwner(false);
+                  }}
+                >
+                  Lock
+                </Button>
+              )}
+            </div>
+            {g.id === 'owner' && !owner ? (
+              <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-ink-500">
+                    <Lock width={20} height={20} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink-900">Locked</p>
+                    <p className="mt-0.5 text-sm text-ink-500">Enter the owner password once to open these pages on this device.</p>
+                  </div>
+                </div>
+                <Link
+                  to={paths.devices}
+                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+                >
+                  Open owner area
+                </Link>
+              </Card>
+            ) : (
+              <Pages entries={entries(g.id)} />
+            )}
+          </section>
         ))}
       </div>
     </AdminLayout>

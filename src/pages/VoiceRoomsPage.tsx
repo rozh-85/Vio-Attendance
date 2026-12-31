@@ -188,8 +188,8 @@ function RoomList() {
     <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold sm:text-3xl">Employee voice</h1>
-          <p className="mt-1 text-ink-500">What the employees think about the company, with no name.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Employee voice</h1>
+          <p className="mt-1 text-ink-500 text-sm">What the employees think about the company, with no name.</p>
         </div>
         {!!rooms?.length && !creating && (
           <Button className="shrink-0" leftIcon={<Plus width={18} height={18} />} onClick={() => setCreating(true)}>
@@ -473,7 +473,7 @@ function Room({ id }: { id: string }) {
       {back}
       <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-bold leading-snug sm:text-3xl">
+          <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 leading-snug text-2xl font-semibold tracking-tight text-ink-900">
             <bdi className="min-w-0 [overflow-wrap:anywhere]">{room.title}</bdi>
             {room.open ? <Badge tone="success">Open</Badge> : <Badge>Closed</Badge>}
           </h1>

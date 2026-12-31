@@ -987,7 +987,7 @@ function DollarRateForAll({
                 Change for all
               </Button>
             )}
-            <Button size="sm" variant="ghost" onClick={onWholesale}>
+            <Button size="sm" variant="outline" onClick={onWholesale}>
               Wholesale list 2026
             </Button>
           </>
@@ -1533,8 +1533,8 @@ export function ProductsPage() {
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-2xl">
-          <h1 className="text-3xl font-bold text-ink-900">Products</h1>
-          <p className="mt-1 text-ink-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Products</h1>
+          <p className="mt-1 text-ink-500 text-sm">
             The products you sell and what one piece costs you. Sellers write the model and their own price on each order;
             profit is their price minus your cost.
           </p>
@@ -1647,7 +1647,7 @@ export function ProductsPage() {
                   <Button disabled={busy} loading={busy} leftIcon={<Check width={17} height={17} />} onClick={() => void applyWholesale(rateNow, { justAdd: true })}>
                     Add {missing.adding.length} {missing.adding.length === 1 ? 'product' : 'products'}
                   </Button>
-                  <Button variant="ghost" onClick={() => setWholesaleOpen(true)}>
+                  <Button variant="outline" onClick={() => setWholesaleOpen(true)}>
                     Change the rate
                   </Button>
                 </div>

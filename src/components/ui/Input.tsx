@@ -9,7 +9,7 @@ interface FieldProps {
 }
 
 const baseField =
-  'w-full rounded-xl border bg-card px-4 text-ink-900 placeholder:text-ink-400 ' +
+  'w-full rounded-xl border bg-card px-3.5 text-ink-900 placeholder:text-ink-400 ' +
   'transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500';
 
 function Label({ label, required }: { label?: string; required?: boolean }) {
@@ -41,8 +41,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         ref={ref}
         className={cn(
           baseField,
-          'h-12',
-          error ? 'border-rose-400' : 'border-slate-200',
+          'h-11',
+          error ? 'border-rose-400' : 'border-slate-300',
           className,
         )}
         {...props}
@@ -64,7 +64,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className={cn(
             baseField,
             'min-h-24 py-3',
-            error ? 'border-rose-400' : 'border-slate-200',
+            error ? 'border-rose-400' : 'border-slate-300',
             className,
           )}
           {...props}

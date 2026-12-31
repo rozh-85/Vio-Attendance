@@ -16,7 +16,7 @@
  * bundle cannot be read for a password that may be used elsewhere too.
  */
 
-const UNLOCK_KEY = 'vio.ownerUnlocked';
+import { remembered } from './remembered';
 
 /** Override in `.env` to change who can open the report. */
 const OWNER_EMAIL =
@@ -60,29 +60,23 @@ export async function verifyOwner(
 }
 
 /**
- * Unlocked state lives in sessionStorage, so closing the tab re-locks the page —
- * a supervisor's laptop is often left open in the room.
+ * Entered once, the password stays in on this device, so the owner is not asked
+ * on every visit. "Lock" on Home, or signing out, asks again.
  */
+const unlocked = remembered(
+  'vio.ownerUnlocked',
+  `${OWNER_EMAIL}:${(import.meta.env.VITE_OWNER_PASSWORD as string | undefined) || OWNER_PASSWORD_SHA256}`,
+);
+
 export function isOwnerUnlocked(): boolean {
-  try {
-    return sessionStorage.getItem(UNLOCK_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return unlocked.isOn();
 }
 
-export function unlockOwner(): void {
-  try {
-    sessionStorage.setItem(UNLOCK_KEY, '1');
-  } catch {
-    // Storage blocked: the page stays open for this render only.
-  }
+/** `keep` false: only until this tab is closed. */
+export function unlockOwner(keep = true): void {
+  unlocked.turnOn(keep);
 }
 
 export function lockOwner(): void {
-  try {
-    sessionStorage.removeItem(UNLOCK_KEY);
-  } catch {
-    // Nothing stored, nothing to clear.
-  }
+  unlocked.turnOff();
 }

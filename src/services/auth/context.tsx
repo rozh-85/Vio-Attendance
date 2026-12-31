@@ -7,6 +7,7 @@ import {
 } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { getSupabaseClient } from '@/lib/supabase';
+import { lockOwner } from './ownerGate';
 
 interface AuthContextValue {
   /**
@@ -61,7 +62,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     let active = true;
     void (async () => {
-      if (forgetOnReopen()) await supabase.auth.signOut({ scope: 'local' });
+      if (forgetOnReopen()) {
+        lockOwner();
+        await supabase.auth.signOut({ scope: 'local' });
+      }
       const { data } = await supabase.auth.getSession();
       if (!active) return;
       setUser(data.session?.user ?? null);
@@ -89,6 +93,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signOut() {
+    // The next person to sign in here must not find the owner's pages open.
+    lockOwner();
     if (!supabase) return;
     await supabase.auth.signOut();
   }

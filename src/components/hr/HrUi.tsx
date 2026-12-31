@@ -268,7 +268,7 @@ export function EditorPage({
                 {eyebrow}
               </div>
             )}
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">{title}</h1>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink-900">{title}</h1>
             {description && (
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-500">
                 {description}

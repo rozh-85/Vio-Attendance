@@ -371,7 +371,7 @@ export function OrderEditPage() {
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-3 text-3xl font-bold text-ink-900">
+          <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight text-ink-900">
             Order #{order.orderNo}
             <Badge tone={STATUS_TONE[form.status]}>{STATUS_LABEL[form.status]}</Badge>
             {dirty && <Badge tone="warning">Not saved</Badge>}

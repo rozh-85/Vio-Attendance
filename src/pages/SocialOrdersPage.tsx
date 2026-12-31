@@ -123,8 +123,8 @@ export function SocialOrdersPage() {
     <AdminLayout>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Social media orders</h1>
-          <p className="mt-1 max-w-3xl text-ink-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Social media orders</h1>
+          <p className="mt-1 max-w-3xl text-ink-500 text-sm">
             Every order the sellers saved on their order page, with the money it brought in. Only this private report
             shows them.
           </p>
@@ -138,7 +138,7 @@ export function SocialOrdersPage() {
           )}
           <Link
             to={paths.profit}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#047857] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#065f46]"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-card px-4 text-sm font-semibold text-ink-700 transition hover:bg-slate-50"
           >
             <TrendingUp width={16} height={16} /> Profit
           </Link>
@@ -149,7 +149,7 @@ export function SocialOrdersPage() {
               window.location.reload();
             }}
           >
-            Lock report
+            Lock
           </Button>
         </div>
       </div>

@@ -159,7 +159,7 @@ export function SharedDevicesPage() {
   return (
     <AdminLayout>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="text-3xl font-bold">Shared phones</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Shared phones</h1>
         <Button
           variant="outline"
           onClick={() => {
@@ -167,10 +167,10 @@ export function SharedDevicesPage() {
             window.location.reload();
           }}
         >
-          Lock report
+          Lock
         </Button>
       </div>
-      <p className="mt-1 max-w-3xl text-ink-500">
+      <p className="mt-1 max-w-3xl text-sm text-ink-500">
         Every phone that checked in more than one employee. A phone's first
         check-in opens an {DEVICE_SESSION_WINDOW_HOURS}-hour window; anyone else
         checked in from that phone during the window is listed under it, with
@@ -195,7 +195,7 @@ export function SharedDevicesPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
         <StatCard value={stats.phones} label="Shared phones" tone="warning" />
         <StatCard
           value={stats.employees}

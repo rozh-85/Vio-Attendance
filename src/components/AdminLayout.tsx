@@ -11,7 +11,7 @@ import { hrTabLabel, isHrTab } from '@/services/hr/navigation';
 
 /**
  * Shared admin chrome: no sidebar, just a slim bar across the top — the logo
- * goes Home, where every part of the system is a square; next to it, where you
+ * goes Home, where every page has its place; next to it, where you
  * are. The page itself fills the whole width of the screen.
  */
 export function AdminLayout({ children }: { children: ReactNode }) {
@@ -30,10 +30,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <div className="flex h-14 w-full items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
           <Link to={paths.home} title="Home" className="flex shrink-0 items-center gap-2 rounded-xl pr-1" aria-label={`${APP_NAME} home`}>
             <Logo size={32} className="rounded-lg" />
-            <span className="hidden text-sm font-bold text-ink-900 md:inline">{APP_NAME}</span>
+            <span className="hidden text-sm font-semibold text-ink-900 md:inline">{APP_NAME}</span>
           </Link>
 
-          {/* Where you are: Home › Page › Room — the place you are in, in red. */}
+          {/* Where you are: Home › Page › Room, the place you are in in bold. */}
           <nav aria-label="Where you are" className="flex min-w-0 flex-1 items-center gap-1 text-sm">
             {isHome ? (
               <span className="truncate font-semibold text-ink-900">Home</span>
@@ -51,13 +51,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                         {app.label}
                       </Link>
                       <ChevronRight width={15} height={15} className="hidden shrink-0 text-ink-300 sm:block" />
-                      <span className="truncate font-semibold text-brand-600">{roomLabel}</span>
+                      <span className="truncate font-semibold text-ink-900">{roomLabel}</span>
                     </>
                   ) : (
-                    <span className="truncate font-semibold text-brand-600">{app.label}</span>
+                    <span className="truncate font-semibold text-ink-900">{app.label}</span>
                   )
                 ) : (
-                  <span className="truncate font-semibold text-brand-600">{APP_NAME}</span>
+                  <span className="truncate font-semibold text-ink-900">{APP_NAME}</span>
                 )}
               </>
             )}

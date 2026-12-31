@@ -618,17 +618,12 @@ export function CheckInLocationsPage() {
     <AdminLayout>
       {/* ── Header ───────────────────────────────────────────────────────── */}
       <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 items-start gap-4">
-          <span className="hidden size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 sm:grid">
-            <MapPin width={24} height={24} />
-          </span>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">Check-in locations</h1>
-            <p className="mt-1 max-w-2xl text-sm text-ink-500 sm:text-base">
-              Track where employees check in, compared with their work locations set in HR — and who checked in
-              outside the allowed locations or without a location.
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Check-in locations</h1>
+          <p className="mt-1 max-w-2xl text-ink-500 text-sm">
+            Track where employees check in, compared with their work locations set in HR — and who checked in
+            outside the allowed locations or without a location.
+          </p>
         </div>
         <div className="flex shrink-0 items-start gap-4">
           <LatestOutside review={latestOutside} />
