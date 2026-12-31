@@ -1,16 +1,22 @@
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { paths } from '@/routes';
+import { isHomeScreenApp } from '@/services/homeScreen';
 
 /**
  * Neutral, employee-safe fallback shown for unknown URLs (and for supervisor-only
  * routes when signed out). It deliberately exposes NOTHING about the admin area
  * or the sign-in page — employees should only reach check-in/out via the QR code
  * their supervisor shows them.
+ *
+ * The one exception is the app on a Home Screen: it opens signed out the first
+ * time and has no address bar to type the sign-in's address in, so this page
+ * would be a dead end. There it goes to the sign-in.
  */
 export function NotFoundPage() {
+  if (isHomeScreenApp()) return <Navigate to={paths.admin} replace />;
   return (
     <Screen width="sm">
       <Card className="p-8 text-center">

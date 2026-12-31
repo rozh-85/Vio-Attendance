@@ -5,6 +5,7 @@ import { AuthField, AuthShell, KeepSignedIn, PasswordField } from '@/components/
 import { LockdownGate } from '@/components/LockdownGate';
 import { ArrowRight, FileText, Mail, QrIcon, Users } from '@/components/icons';
 import { useAuth } from '@/services/auth/context';
+import { useHomeScreenApp } from '@/services/homeScreen';
 import { getRepairStore, saveRepairSession } from '@/services/repairs/store';
 import { paths } from '@/routes';
 
@@ -18,7 +19,8 @@ function rememberedChoice(): boolean {
 
 /** The supervisor sign-in, at the unlisted /VioAdmin address. */
 export function LoginPage() {
-  const { user, signIn } = useAuth();
+  const { user, loading, signIn } = useAuth();
+  useHomeScreenApp();
   const navigate = useNavigate();
   const location = useLocation() as {
     state?: { from?: { pathname?: string } };
@@ -32,6 +34,8 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // An app opened from the Home Screen would flash the form before Home.
+  if (loading) return null;
   // Already signed in → skip the form.
   if (user) return <Navigate to={from} replace />;
 

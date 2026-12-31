@@ -2,17 +2,20 @@ import type { ReactNode } from 'react';
 import { Screen } from '@/components/Screen';
 import { LockdownGate } from '@/components/LockdownGate';
 import { useAuth } from '@/services/auth/context';
+import { useHomeScreenApp } from '@/services/homeScreen';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 /**
  * Route guard for supervisor-only screens. When signed out it shows the neutral
  * employee page instead of redirecting to the login — this way an employee who
  * lands on an admin URL never learns the admin area or sign-in page exists.
- * The supervisor signs in by going directly to the /admin path. When no auth
+ * The supervisor signs in by going directly to the /admin path; an app on the
+ * Home Screen has no address bar, so there NotFoundPage leads to it. When no auth
  * backend is configured the guard is a no-op (see AuthContext.authRequired).
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { authRequired, user, loading } = useAuth();
+  useHomeScreenApp(!authRequired || !!user);
 
   // The whole supervisor app is the "Vio admin" view, so it follows the
   // maintenance switch. Public employee pages (check-in / check-out / recover /
