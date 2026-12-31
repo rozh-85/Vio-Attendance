@@ -199,113 +199,93 @@ function RoomList() {
       </div>
       {error && <ErrorBox message={error} />}
 
-      <div className="mt-5 grid gap-5 sm:mt-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6">
-        <div className="min-w-0 space-y-5">
-          {(creating || empty) && (
-            <Card className="p-4 sm:p-6">
-              <h2 className="mb-4 text-lg font-bold">New room</h2>
-              <RoomForm
-                start={NEW_ROOM}
-                action="Make the room"
-                onCancel={empty ? undefined : () => setCreating(false)}
-                onSave={async (info) => {
-                  const id = uid();
-                  await getVoiceStore().saveRoom(id, info);
-                  navigate(paths.voiceReport(id));
-                }}
-              />
-            </Card>
-          )}
+      <div className="mt-5 space-y-5 sm:mt-6">
+        {(creating || empty) && (
+          <Card className="p-4 sm:p-6">
+            <h2 className="mb-4 text-lg font-bold">New room</h2>
+            <RoomForm
+              start={NEW_ROOM}
+              action="Make the room"
+              onCancel={empty ? undefined : () => setCreating(false)}
+              onSave={async (info) => {
+                const id = uid();
+                await getVoiceStore().saveRoom(id, info);
+                navigate(paths.voiceReport(id));
+              }}
+            />
+          </Card>
+        )}
 
-          {!rooms && !error && <p className="py-16 text-center text-ink-400">Loading…</p>}
-          {!!rooms?.length && (
-            <Card className="overflow-hidden">
-              <ul className="divide-y divide-slate-200">
-                {rooms.map((r) => {
-                  const fresh = Math.max(0, r.points - seenPoints(r.id).length);
-                  return (
-                    <li key={r.id} className="p-2 sm:p-3">
-                      <div className="flex items-center gap-1">
-                        <Link
-                          to={paths.voiceReport(r.id)}
-                          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition hover:bg-slate-50 sm:gap-4"
+        {!rooms && !error && <p className="py-16 text-center text-ink-400">Loading…</p>}
+        {!!rooms?.length && (
+          <Card className="overflow-hidden">
+            <ul className="divide-y divide-slate-200">
+              {rooms.map((r) => {
+                const fresh = Math.max(0, r.points - seenPoints(r.id).length);
+                return (
+                  <li key={r.id} className="p-2 sm:p-3">
+                    <div className="flex items-center gap-1">
+                      <Link
+                        to={paths.voiceReport(r.id)}
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition hover:bg-slate-50 sm:gap-4"
+                      >
+                        <span
+                          className={cn(
+                            'relative grid size-11 shrink-0 place-items-center rounded-xl',
+                            r.open ? 'bg-brand-50 text-brand-600' : 'bg-slate-100 text-ink-400',
+                          )}
                         >
+                          {r.open ? <MessageSquare /> : <Lock />}
+                          {/* On a phone the number sits on the icon, so the name keeps the width. */}
+                          {fresh > 0 && (
+                            <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-xs font-bold text-white sm:hidden">
+                              {fresh}
+                              <span className="sr-only"> new</span>
+                            </span>
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          {/* dir: a long Kurdish name is cut at its end, not at its beginning. */}
                           <span
-                            className={cn(
-                              'relative grid size-11 shrink-0 place-items-center rounded-xl',
-                              r.open ? 'bg-brand-50 text-brand-600' : 'bg-slate-100 text-ink-400',
-                            )}
+                            dir="auto"
+                            className="line-clamp-2 text-left text-base font-bold leading-snug [overflow-wrap:anywhere] sm:line-clamp-1"
                           >
-                            {r.open ? <MessageSquare /> : <Lock />}
-                            {/* On a phone the number sits on the icon, so the name keeps the width. */}
-                            {fresh > 0 && (
-                              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-xs font-bold text-white sm:hidden">
-                                {fresh}
-                                <span className="sr-only"> new</span>
-                              </span>
-                            )}
+                            {r.title}
                           </span>
-                          <span className="min-w-0 flex-1">
-                            {/* dir: a long Kurdish name is cut at its end, not at its beginning. */}
-                            <span
-                              dir="auto"
-                              className="line-clamp-2 text-left text-base font-bold leading-snug [overflow-wrap:anywhere] sm:line-clamp-1"
-                            >
-                              {r.title}
-                            </span>
-                            <span className="mt-0.5 block truncate text-sm text-ink-500">
-                              {count(r.points, 'point')} · {format(parseISO(r.createdAt), 'd MMM yyyy')}
-                            </span>
+                          <span className="mt-0.5 block truncate text-sm text-ink-500">
+                            {count(r.points, 'point')} · {format(parseISO(r.createdAt), 'd MMM yyyy')}
                           </span>
-                          {fresh > 0 && <Badge tone="info" className="shrink-0 max-sm:hidden">{fresh} new</Badge>}
-                          {!r.open && <Badge className="shrink-0 max-sm:hidden">Closed</Badge>}
-                          <ChevronRight className="shrink-0 text-ink-300 max-sm:hidden" />
-                        </Link>
-                        <button
-                          type="button"
-                          aria-label={`Delete the room ${r.title}`}
-                          title="Delete the room"
-                          onClick={() => setAskDelete(askDelete === r.id ? null : r.id)}
-                          className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-400 hover:bg-rose-50 hover:text-rose-600"
-                        >
-                          <Trash width={18} height={18} />
-                        </button>
-                      </div>
-                      {askDelete === r.id && (
-                        <DeleteRoom
-                          room={r}
-                          onKeep={() => setAskDelete(null)}
-                          onDeleted={() => {
-                            setRooms((all) => all && all.filter((x) => x.id !== r.id));
-                            setAskDelete(null);
-                          }}
-                        />
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </Card>
-          )}
-        </div>
-
-        {/* Beside the list on a computer; on a phone only while there is no room yet. */}
-        <Card className={cn('p-4 sm:p-6', empty ? 'max-lg:order-first' : 'max-lg:hidden')}>
-          <h2 className="font-bold max-lg:sr-only">How it works</h2>
-          <ol className="grid gap-3 max-lg:grid-cols-3 lg:mt-4 lg:gap-4">
-            {['Make a room', 'Send the link', 'Read the points'].map((step, i) => (
-              <li
-                key={step}
-                className="flex items-center gap-2 text-sm font-semibold text-ink-700 max-lg:flex-col max-lg:text-center lg:gap-3"
-              >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 font-bold text-brand-600">
-                  {i + 1}
-                </span>
-                {step}
-              </li>
-            ))}
-          </ol>
-        </Card>
+                        </span>
+                        {fresh > 0 && <Badge tone="info" className="shrink-0 max-sm:hidden">{fresh} new</Badge>}
+                        {!r.open && <Badge className="shrink-0 max-sm:hidden">Closed</Badge>}
+                        <ChevronRight className="shrink-0 text-ink-300 max-sm:hidden" />
+                      </Link>
+                      <button
+                        type="button"
+                        aria-label={`Delete the room ${r.title}`}
+                        title="Delete the room"
+                        onClick={() => setAskDelete(askDelete === r.id ? null : r.id)}
+                        className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-400 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash width={18} height={18} />
+                      </button>
+                    </div>
+                    {askDelete === r.id && (
+                      <DeleteRoom
+                        room={r}
+                        onKeep={() => setAskDelete(null)}
+                        onDeleted={() => {
+                          setRooms((all) => all && all.filter((x) => x.id !== r.id));
+                          setAskDelete(null);
+                        }}
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        )}
       </div>
     </>
   );
