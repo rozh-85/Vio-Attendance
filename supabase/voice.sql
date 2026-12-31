@@ -18,8 +18,8 @@
 -- the rooms would then be closed to everybody.
 do $$
 begin
-  if not exists (select 1 from auth.users where lower(email) = 'rozh@gmail.com') then
-    raise exception 'There is no login rozh@gmail.com. The logins are: %',
+  if not exists (select 1 from auth.users where lower(email) = 'vioadmin@gmail.com') then
+    raise exception 'There is no login vioadmin@gmail.com. The logins are: %',
       (select string_agg(email, ', ') from auth.users);
   end if;
 end;
@@ -56,17 +56,18 @@ revoke all on public.voice_rooms  from anon, authenticated;
 revoke all on public.voice_points from anon, authenticated;
 
 -- ── Who may see and manage the rooms ─────────────────────────────────────────
--- Only the owner's own login. No other supervisor can list the rooms, read a
--- point, or change anything, whatever they know of the owner password. For
--- another email, change it here and in the check at the top (small letters),
--- and run this file again.
+-- Only this login. It is the one supervisors sign in with at /VioAdmin, so
+-- between them and the points stands the owner password of the page, which
+-- hides the page and does not guard the database. For a real lock, make a login
+-- of the owner's own (Authentication -> Users), put its email here and in the
+-- check at the top (small letters), and run this file again.
 create or replace function public.voice_can_read()
 returns boolean
 language sql
 stable
 set search_path = ''
 as $$
-  select lower(coalesce(auth.jwt() ->> 'email', '')) = 'rozh@gmail.com';
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = 'vioadmin@gmail.com';
 $$;
 
 -- ── The employee's link ──────────────────────────────────────────────────────
