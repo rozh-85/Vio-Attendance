@@ -434,10 +434,11 @@ password) and sends its link, by *Copy link*, *WhatsApp* or the *QR code* on the
 screen. Employees open it with no sign-in, in Kurdish or English, and find one
 box each for a problem (چی کێشەیە؟), a suggestion (پێشنیارت چییە؟) and a good
 thing (چی باشە؟). They fill in what they want, and a used box offers another of
-its kind. The points show up on the owner's page by themselves, in three columns
-by kind, with **New** on the ones not read yet on that device. *Close room*
-stops the link and keeps what was written. The bin on a room (or *Delete room*
-inside it) deletes it with its points, after asking.
+its kind. The points show up on the owner's page by themselves: three columns side
+by side on a computer, four tabs on a phone or tablet, with **New** on the ones
+not read yet on that device. *Close* stops the link and keeps what was written,
+*Reopen* lets it take points again. The bin on a room (or *Delete* inside it)
+deletes it with its points, after asking.
 
 **No name, really.** The database keeps the text, its kind and the **day**.
 There is no name, phone, account, device or time, points sent together are not

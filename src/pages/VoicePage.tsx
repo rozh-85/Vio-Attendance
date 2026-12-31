@@ -22,7 +22,7 @@ type Lang = 'ku' | 'en';
 const TEXT = {
   ku: {
     noName: 'بێ ناو دەنێردرێت',
-    privacy: 'ناو، ژمارەی مۆبایل و کاتی ناردن هەڵناگیرێن. تکایە ناوی خۆت لە نووسینەکەدا مەنووسە.',
+    privacy: 'ناو، ژمارەی مۆبایل و کاتی ناردن هەڵناگیرێن. ناوی خۆت مەنووسە.',
     optional: 'پێویست ناکات هەموویان پڕ بکەیتەوە.',
     kinds: {
       problem: { ask: 'چی کێشەیە؟', hint: 'کێشەیەک لێرە بنووسە…', more: 'کێشەیەکی تر' },
@@ -52,7 +52,7 @@ const TEXT = {
   },
   en: {
     noName: 'Sent with no name',
-    privacy: 'Your name, phone number and the time are not saved. Please do not write your own name in the text.',
+    privacy: 'Your name, phone number and the time are not saved. Do not write your name.',
     optional: 'You do not have to fill in all of them.',
     kinds: {
       problem: { ask: 'What is a problem?', hint: 'Write a problem here…', more: 'Another problem' },
@@ -195,38 +195,38 @@ export function VoicePage() {
   } else {
     body = (
       <form onSubmit={onSubmit}>
-        <h1 dir="auto" className="text-2xl font-bold leading-snug sm:text-3xl">
+        <h1 dir="auto" className="text-xl font-bold leading-snug [overflow-wrap:anywhere] sm:text-3xl">
           {room.title}
         </h1>
         {room.question && (
-          <p dir="auto" className="mt-2 whitespace-pre-wrap leading-relaxed text-ink-600">
+          <p dir="auto" className="mt-1 whitespace-pre-wrap leading-relaxed text-ink-600 max-sm:text-sm sm:mt-2">
             {room.question}
           </p>
         )}
 
-        <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">
-          <Lock width={20} height={20} className="mt-1 shrink-0" />
-          <p className="text-sm leading-relaxed">
+        <div className="mt-3 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-800 sm:mt-5 sm:px-4 sm:py-3">
+          <Lock width={20} height={20} className="shrink-0" />
+          <p className="text-xs leading-relaxed sm:text-sm">
             <strong className="block font-bold">{t.noName}</strong>
             {t.privacy}
           </p>
         </div>
 
-        <p className="mt-6 text-sm text-ink-500">{t.optional}</p>
-        <div className="mt-2 space-y-4">
+        <p className="mt-3 text-xs text-ink-500 sm:mt-6 sm:text-sm">{t.optional}</p>
+        <div className="mt-1.5 space-y-3 sm:mt-2 sm:space-y-4">
           {KINDS.map((k) => {
             const text = t.kinds[k.id];
             const own = points.filter((p) => p.kind === k.id);
             return (
-              <section key={k.id} className="rounded-2xl border border-slate-200 bg-card p-4 shadow-sm">
-                <h2 id={`ask-${k.id}`} className="flex items-center gap-3 text-lg font-bold">
-                  <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', k.tint)}>
-                    <k.icon />
+              <section key={k.id} className="rounded-2xl border border-slate-200 bg-card p-3 shadow-sm sm:p-5">
+                <h2 id={`ask-${k.id}`} className="flex items-center gap-2.5 font-bold sm:text-lg">
+                  <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg sm:size-10 sm:rounded-xl', k.tint)}>
+                    <k.icon className="size-4.5 sm:size-5" />
                   </span>
                   {text.ask}
                 </h2>
                 {own.map((p) => (
-                  <div key={p.id} className="relative mt-3">
+                  <div key={p.id} className="relative mt-2 sm:mt-3">
                     <textarea
                       ref={(el) => {
                         if (el && focusId.current === p.id) {
@@ -237,14 +237,14 @@ export function VoicePage() {
                       aria-labelledby={`ask-${k.id}`}
                       // Empty, the box follows the page, so the hint reads the right way round.
                       dir={p.body ? 'auto' : undefined}
-                      rows={3}
+                      rows={2}
                       maxLength={MAX_POINT_LENGTH}
                       autoComplete="off"
                       placeholder={text.hint}
                       value={p.body}
                       onChange={(e) => write(p.id, e.target.value)}
                       className={cn(
-                        'block min-h-24 w-full resize-none rounded-xl border border-slate-300 bg-card px-4 py-3 text-base leading-relaxed text-ink-900 [field-sizing:content] placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30',
+                        'block min-h-18 w-full resize-none rounded-xl border border-slate-300 bg-card px-3 py-2.5 text-base sm:min-h-24 sm:px-4 sm:py-3 leading-relaxed text-ink-900 [field-sizing:content] placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30',
                         own.length > 1 && (lang === 'ku' ? 'pl-12' : 'pr-12'),
                       )}
                     />
@@ -277,13 +277,13 @@ export function VoicePage() {
         </div>
 
         {/* Always in reach, however much is written. */}
-        <div className="sticky bottom-0 -mx-4 mt-5 bg-surface/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <div className="sticky bottom-0 -mx-4 mt-2 bg-surface/95 px-4 py-3 backdrop-blur sm:mt-4 sm:pb-6">
           {error && (
             <p role="alert" className="mb-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
               {failedText(t, error)}
             </p>
           )}
-          <Button type="submit" size="lg" fullWidth loading={sending} disabled={!written.length}>
+          <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 max-sm:h-12" loading={sending} disabled={!written.length}>
             {t.send(written.length)}
           </Button>
         </div>
@@ -294,8 +294,8 @@ export function VoicePage() {
   return (
     <div dir={lang === 'ku' ? 'rtl' : 'ltr'} lang={lang === 'ku' ? 'ckb' : 'en'} className="min-h-full bg-surface text-ink-900">
       <header className="border-b border-slate-200 bg-card">
-        <div className="mx-auto flex h-16 w-full max-w-xl items-center justify-between px-4">
-          <Logo size={40} />
+        <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-4 sm:h-16">
+          <Logo size={36} />
           <button
             type="button"
             onClick={() => setLang(lang === 'ku' ? 'en' : 'ku')}
@@ -305,7 +305,7 @@ export function VoicePage() {
           </button>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-xl px-4 pb-4 pt-6 sm:pt-8">
+      <main className="mx-auto w-full max-w-2xl px-4 pt-4 sm:pt-8">
         {body}
       </main>
     </div>
