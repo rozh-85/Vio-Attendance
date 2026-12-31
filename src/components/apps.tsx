@@ -27,7 +27,7 @@ import type { HrTab } from '@/services/hr/navigation';
 type Icon = (p: SVGProps<SVGSVGElement>) => ReactElement;
 
 /**
- * Every page of the admin area, as Home lists them. The same list
+ * Every page of the admin area, as a square on Home. The same list
  * names the page in the top bar, so the two never disagree.
  */
 export interface AppTile {
@@ -37,6 +37,8 @@ export interface AppTile {
   /** One line under the name. */
   about: string;
   icon: Icon;
+  /** Its square on Home from a tablet up: small 1×1, wide 2×1, big 2×2. */
+  size: 'small' | 'wide' | 'big';
   group: 'attendance' | 'people' | 'owner';
   /** Only after the owner password, like the pages themselves. */
   owner?: boolean;
@@ -59,17 +61,19 @@ export const APPS: AppTile[] = [
     label: 'Attendance',
     about: 'Sessions and QR codes',
     icon: Home,
+    size: 'big',
     group: 'attendance',
     under: ['/session/'],
   },
-  { id: 'employees', to: paths.employees, label: 'Employee report', about: 'One person’s history', icon: Search, group: 'attendance' },
-  { id: 'leave', to: paths.leave, label: 'Leave', about: 'Days off', icon: CalendarDays, group: 'attendance' },
+  { id: 'employees', to: paths.employees, label: 'Employee report', about: 'One person’s history', icon: Search, size: 'small', group: 'attendance' },
+  { id: 'leave', to: paths.leave, label: 'Leave', about: 'Days off', icon: CalendarDays, size: 'small', group: 'attendance' },
   {
     id: 'locations',
     to: paths.checkInLocations,
     label: 'Check-in locations',
     about: 'Check-ins away from work',
     icon: MapPin,
+    size: 'wide',
     group: 'attendance',
   },
   {
@@ -78,6 +82,7 @@ export const APPS: AppTile[] = [
     label: 'HR building',
     about: 'All 11 rooms: people, time, hiring',
     icon: Building,
+    size: 'big',
     group: 'people',
   },
   {
@@ -86,6 +91,7 @@ export const APPS: AppTile[] = [
     label: 'Profit',
     about: 'Sales − goods − sponsors',
     icon: TrendingUp,
+    size: 'big',
     group: 'owner',
     owner: true,
   },
@@ -95,6 +101,7 @@ export const APPS: AppTile[] = [
     label: 'Employee voice',
     about: 'What they think, with no name',
     icon: MessageSquare,
+    size: 'big',
     group: 'owner',
     owner: true,
   },
@@ -104,22 +111,23 @@ export const APPS: AppTile[] = [
     label: 'Social media orders',
     about: 'Every seller’s orders',
     icon: Wallet,
+    size: 'small',
     group: 'owner',
     owner: true,
   },
-  { id: 'products', to: paths.profitModels, label: 'Products', about: 'Models and costs', icon: Tag, group: 'owner', owner: true },
-  { id: 'devices', to: paths.devices, label: 'Shared phones', about: 'One phone, many names', icon: Phone, group: 'owner', owner: true },
-  { id: 'posReport', to: paths.posReport, label: 'POS report', about: 'What the till sold, and its prices', icon: FileText, group: 'owner', owner: true },
-  { id: 'pos', to: paths.pos, label: 'Point of sale', about: 'The till, open with its link', icon: DollarSign, group: 'owner', owner: true, closed: !POS_OPEN },
-  { id: 'posStock', to: paths.posStock, label: 'Stock', about: 'How many are left of each item', icon: Box, group: 'owner', owner: true },
-  { id: 'gashben', to: paths.gashbenReport, label: 'Gashben places', about: 'Places and their orders', icon: Building, group: 'owner', owner: true },
+  { id: 'products', to: paths.profitModels, label: 'Products', about: 'Models and costs', icon: Tag, size: 'small', group: 'owner', owner: true },
+  { id: 'devices', to: paths.devices, label: 'Shared phones', about: 'One phone, many names', icon: Phone, size: 'small', group: 'owner', owner: true },
+  { id: 'posReport', to: paths.posReport, label: 'POS report', about: 'What the till sold, and its prices', icon: FileText, size: 'wide', group: 'owner', owner: true },
+  { id: 'pos', to: paths.pos, label: 'Point of sale', about: 'The till, open with its link', icon: DollarSign, size: 'small', group: 'owner', owner: true, closed: !POS_OPEN },
+  { id: 'posStock', to: paths.posStock, label: 'Stock', about: 'How many are left of each item', icon: Box, size: 'small', group: 'owner', owner: true },
+  { id: 'gashben', to: paths.gashbenReport, label: 'Gashben places', about: 'Places and their orders', icon: Building, size: 'small', group: 'owner', owner: true },
 ];
 
 /** The busiest HR rooms, as shortcuts into the building from Home. */
-export const HR_SHORTCUTS: { tab: HrTab; about: string }[] = [
-  { tab: 'people', about: 'Everyone on staff' },
-  { tab: 'time', about: 'Shifts and timesheets' },
-  { tab: 'leave', about: 'Requests and holidays' },
+export const HR_SHORTCUTS: { tab: HrTab; about: string; size: AppTile['size'] }[] = [
+  { tab: 'people', about: 'Everyone on staff', size: 'small' },
+  { tab: 'time', about: 'Shifts and timesheets', size: 'small' },
+  { tab: 'leave', about: 'Requests and holidays', size: 'wide' },
 ];
 
 /** One icon per HR room, the same in the lobby, the corridor and on Home. */

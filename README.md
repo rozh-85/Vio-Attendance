@@ -504,7 +504,7 @@ src/
 
 | Path                     | Who        | Purpose                                |
 | ------------------------ | ---------- | -------------------------------------- |
-| `/`                      | Supervisor | Home — every page of the system in three groups (no sidebar) |
+| `/`                      | Supervisor | Home — every page of the system as a square, in three groups (no sidebar) |
 | `/attendance`            | Supervisor | Attendance dashboard — add employees, start sessions |
 | `/session/:id`           | Supervisor | Control panel + QR codes               |
 | `/employees`             | Supervisor | Employee report + PDF export           |

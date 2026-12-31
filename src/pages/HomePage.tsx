@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { AdminLayout } from '@/components/AdminLayout';
 import { APPS, APP_GROUPS, HR_ROOM_ICONS, HR_SHORTCUTS, type AppTile } from '@/components/apps';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { ArrowRight, Building, ChevronRight, Lock } from '@/components/icons';
+import { ArrowRight, Building, Lock } from '@/components/icons';
 import { paths } from '@/routes';
 import { useAuth } from '@/services/auth/context';
 import { isOwnerUnlocked, lockOwner } from '@/services/auth/ownerGate';
@@ -19,56 +18,106 @@ interface Entry {
   label: string;
   about: string;
   icon: (p: SVGProps<SVGSVGElement>) => ReactElement;
+  size: AppTile['size'];
   /** Switched off for now. */
   closed?: boolean;
 }
 
-const ROW = 'flex h-full items-center gap-3 px-4 py-3 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-card sm:p-4 sm:shadow-sm';
+/** One calm colour per group; white text sits on it in light and dark mode. */
+const COLOR: Record<AppTile['group'], string> = {
+  attendance: '#A5292B',
+  people: '#2F4366',
+  owner: '#245A4A',
+};
+const CLOSED_COLOR = '#64748B';
 
-/** The pages of one group: one list on a phone, a card each from a tablet up. */
-function Pages({ entries }: { entries: Entry[] }) {
-  return (
-    <ul
-      className={cn(
-        'max-sm:divide-y max-sm:divide-slate-200 max-sm:overflow-hidden max-sm:rounded-2xl max-sm:border max-sm:border-slate-200 max-sm:bg-card max-sm:shadow-sm sm:grid sm:grid-cols-2 sm:gap-3',
-        // Rows come out full: nine pages stand three across, four stand four across.
-        entries.length % 3 === 0 ? 'lg:grid-cols-3' : 'xl:grid-cols-4',
-      )}
-    >
-      {entries.map((e) => (
-        <li key={e.key} className="min-w-0 sm:max-lg:last:odd:col-span-2">
-          {e.closed ? (
-            <div className={ROW}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-ink-400">
-                <e.icon width={20} height={20} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-ink-500">{e.label}</span>
-                <span className="mt-0.5 block truncate text-xs text-ink-500">Nobody can sell there for now</span>
-              </span>
-              <Badge className="shrink-0">Closed</Badge>
-            </div>
-          ) : (
-            <Link
-              to={e.to}
-              className={cn(
-                ROW,
-                'group outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 sm:hover:border-slate-300',
-              )}
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
-                <e.icon width={20} height={20} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-ink-900">{e.label}</span>
-                <span className="mt-0.5 block truncate text-xs text-ink-500 sm:line-clamp-2 sm:whitespace-normal">{e.about}</span>
-              </span>
-              <ChevronRight width={16} height={16} className="shrink-0 text-ink-300 transition-colors group-hover:text-ink-500" />
-            </Link>
+/** From a tablet up: small 1×1, wide 2×1, big 2×2. */
+const SPAN: Record<AppTile['size'], string> = {
+  small: 'sm:col-span-1',
+  wide: 'sm:col-span-2',
+  big: 'sm:col-span-2 sm:row-span-2',
+};
+
+/**
+ * One square: a colour, its icon, its name. The whole square opens the page.
+ * On a phone every square is the same size, two across; `phoneWide` lets the
+ * first one of an odd group lie across both, so the rows come out even.
+ */
+function Tile({ entry, color, phoneWide }: { entry: Entry; color: string; phoneWide: boolean }) {
+  const Icon = entry.icon;
+  const big = entry.size === 'big';
+  const box = cn(
+    'group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3 text-white shadow-sm sm:p-4 lg:max-xl:p-3',
+    phoneWide ? 'col-span-2' : 'col-span-1',
+    SPAN[entry.size],
+  );
+  const inside = (
+    <>
+      {/* The icon again, large and faint, in the corner. */}
+      <Icon
+        aria-hidden
+        className="pointer-events-none absolute -bottom-[12%] -right-[10%] size-[62%] opacity-[0.13] transition duration-300 group-hover:opacity-20"
+        strokeWidth={1.5}
+      />
+      <span className="relative flex items-start justify-between gap-2">
+        <Icon className={cn('size-7 shrink-0', big && 'sm:size-10')} strokeWidth={1.8} />
+        {entry.closed && <span className="rounded-lg bg-white/20 px-2 py-0.5 text-xs font-semibold lg:max-xl:px-1.5 lg:max-xl:text-[11px]">Closed</span>}
+      </span>
+      <span className="relative min-w-0">
+        <span className={cn('block text-base font-semibold leading-tight', big ? 'sm:text-xl' : 'lg:max-xl:text-sm')}>{entry.label}</span>
+        <span
+          className={cn(
+            'mt-1 line-clamp-2 text-xs leading-snug text-white/80 sm:text-sm',
+            phoneWide ? 'block' : 'hidden',
+            entry.size === 'small' ? 'sm:hidden' : 'sm:block',
           )}
-        </li>
-      ))}
-    </ul>
+        >
+          {entry.about}
+        </span>
+      </span>
+    </>
+  );
+  if (entry.closed) {
+    return (
+      <div className={box} style={{ background: CLOSED_COLOR }}>
+        {inside}
+      </div>
+    );
+  }
+  return (
+    <Link
+      to={entry.to}
+      className={cn(
+        box,
+        'outline-none transition duration-200 hover:brightness-110 focus-visible:ring-4 focus-visible:ring-brand-500/40 active:scale-[0.98]',
+      )}
+      style={{ background: color }}
+    >
+      {inside}
+    </Link>
+  );
+}
+
+/**
+ * The squares of one group. The grid measures itself, so a square stays square
+ * at any width: 2 across on a phone, 4 on a tablet, and 8 for the owner's group
+ * on a computer, where it lies under the other two.
+ */
+function Squares({ entries, color, wide }: { entries: Entry[]; color: string; wide: boolean }) {
+  return (
+    <div className="@container">
+      <div
+        className={cn(
+          'grid grid-flow-dense grid-cols-2 gap-3 [--cols:2] sm:grid-cols-4 sm:[--cols:4]',
+          wide && 'lg:grid-cols-8 lg:[--cols:8]',
+        )}
+        style={{ gridAutoRows: 'calc((100cqw - (var(--cols) - 1) * 0.75rem) / var(--cols))' }}
+      >
+        {entries.map((e, i) => (
+          <Tile key={e.key} entry={e} color={color} phoneWide={i === 0 && entries.length % 2 === 1} />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -80,7 +129,7 @@ function greeting(hour: number): string {
 }
 
 /**
- * Home: every page of the system in three groups — Attendance, People (the HR
+ * Home: every page of the system as a square, in three groups — Attendance, People (the HR
  * building and its busiest rooms) and the owner's private area, which shows its
  * pages only once its password is in.
  */
@@ -94,8 +143,8 @@ export function HomePage() {
     const list: Entry[] = APPS.filter((a) => a.group === group).map((a) => ({ ...a, key: a.id }));
     if (group === 'people') {
       // The busiest HR rooms, straight from Home.
-      for (const { tab, about } of HR_SHORTCUTS) {
-        list.push({ key: `hr-${tab}`, to: paths.hrTab(tab), label: hrTabLabel(tab), about, icon: HR_ROOM_ICONS[tab] });
+      for (const { tab, about, size } of HR_SHORTCUTS) {
+        list.push({ key: `hr-${tab}`, to: paths.hrTab(tab), label: hrTabLabel(tab), about, size, icon: HR_ROOM_ICONS[tab] });
       }
     }
     return list;
@@ -127,9 +176,9 @@ export function HomePage() {
         </div>
       </div>
 
-      <div className="mt-6 space-y-7 sm:mt-8 sm:space-y-9">
+      <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-7 sm:mt-8 sm:gap-y-9 lg:grid-cols-2">
         {APP_GROUPS.map((g) => (
-          <section key={g.id}>
+          <section key={g.id} className={cn('min-w-0', g.id === 'owner' && 'lg:col-span-2')}>
             <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="font-semibold text-ink-900">{g.label}</h2>
@@ -169,7 +218,7 @@ export function HomePage() {
                 </Link>
               </Card>
             ) : (
-              <Pages entries={entries(g.id)} />
+              <Squares entries={entries(g.id)} color={COLOR[g.id]} wide={g.id === 'owner'} />
             )}
           </section>
         ))}
