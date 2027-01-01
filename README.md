@@ -447,8 +447,8 @@ offer price against its percentage.
 For a meeting: the owner makes a **room** at **`/rozhadmin/voice`** (same owner
 password) and sends its link, by *Copy link*, *WhatsApp* or the *QR code* on the
 screen. Employees open it with no sign-in, in Kurdish or English, and write all
-they want in one large box (up to 2,000 letters, about a page). The texts show up
-on the owner's page by themselves, with **New** on the ones not read yet on that
+they want in one large box (up to 2,000 letters, about a page). *Send* asks once more
+before anything goes, and then says that it arrived. The texts show up on the owner's page by themselves, with **New** on the ones not read yet on that
 device. *Close* stops the link and keeps what was written, *Reopen* lets it take
 texts again. The bin on a room (or *Delete* inside it) deletes it with its texts,
 after asking.

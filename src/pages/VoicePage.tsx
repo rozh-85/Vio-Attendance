@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +25,10 @@ const TEXT = {
     hint: 'هەرچی پێت باشە لێرە بینووسە: کێشەکان، پێشنیارەکانت، یان ئەو شتانەی باشن…',
     left: (n: number) => `${n.toLocaleString('ar-IQ-u-nu-arab')} پیتی تر دەتوانیت بنووسیت`,
     send: 'ناردن',
+    sure: 'دەتەوێت بینێریت؟',
+    sureText: 'دوای ناردن ناتوانیت بیگۆڕیت.',
+    yes: 'بەڵێ، بینێرە',
+    no: 'نا، گەڕانەوە',
     thanks: 'سوپاس، گەیشت!',
     thanksText: 'نووسینەکەت بێ ناو نێردرا.',
     more: 'شتێکی تریش بنووسە',
@@ -52,6 +56,10 @@ const TEXT = {
     hint: 'Write anything you want here: problems, your suggestions, or what is good…',
     left: (n: number) => `You can write ${n} more letters`,
     send: 'Send',
+    sure: 'Do you want to send it?',
+    sureText: 'You cannot change it after that.',
+    yes: 'Yes, send it',
+    no: 'No, go back',
     thanks: 'Thank you, it arrived!',
     thanksText: 'Your text was sent with no name.',
     more: 'Write something else',
@@ -80,6 +88,8 @@ function failedText(t: (typeof TEXT)[Lang], code: VoiceErrorCode): string {
 const emptyText = (): NewPoint => ({ id: uid(), kind: '', body: '' });
 /** From this many letters before the end, the page says how many are left. */
 const SAY_LEFT = 300;
+/** "Yes" comes up where "Send" was: a double tap must not answer the question. */
+const DOUBLE_TAP_MS = 500;
 
 /** A page with nothing to fill in: closed, a broken link, sent. */
 function Notice({ icon, title, text, children }: { icon?: ReactNode; title: string; text?: string; children?: ReactNode }) {
@@ -106,6 +116,9 @@ export function VoicePage() {
   const [room, setRoom] = useState<RoomInfo | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading');
   const [text, setText] = useState<NewPoint>(emptyText);
+  /** When "Send" was pressed and the page asked; 0 while it does not ask. */
+  const [askedAt, setAskedAt] = useState(0);
+  const question = useRef<HTMLParagraphElement>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<VoiceErrorCode | null>(null);
@@ -129,14 +142,24 @@ export function VoicePage() {
     if (room) document.title = room.title;
   }, [room]);
 
+  // Away from the box, so a phone puts its keyboard down and the question shows.
+  useEffect(() => {
+    if (askedAt) question.current?.focus();
+  }, [askedAt]);
+
   const written = text.body.trim();
   const left = MAX_POINT_LENGTH - text.body.length;
 
-  async function onSubmit(e: FormEvent) {
+  function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!written || sending) return;
-    setSending(true);
     setError(null);
+    setAskedAt(Date.now());
+  }
+
+  async function send() {
+    if (sending || Date.now() - askedAt < DOUBLE_TAP_MS) return;
+    setSending(true);
     try {
       await getVoiceStore().send(roomId, [{ ...text, body: written }]);
       setText(emptyText());
@@ -146,6 +169,7 @@ export function VoicePage() {
       setError(voiceErrorCode(err));
     } finally {
       setSending(false);
+      setAskedAt(0);
     }
   }
 
@@ -197,7 +221,11 @@ export function VoicePage() {
             autoComplete="off"
             placeholder={t.hint}
             value={text.body}
-            onChange={(e) => setText({ ...text, body: e.target.value })}
+            readOnly={sending}
+            onChange={(e) => {
+              setText({ ...text, body: e.target.value });
+              setAskedAt(0);
+            }}
             className="mt-3 block min-h-[max(12rem,34dvh)] w-full resize-none rounded-xl border border-slate-300 bg-card px-4 py-3 text-lg leading-loose text-ink-900 [field-sizing:content] placeholder:text-ink-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
           />
           <div className="mt-4 flex items-start gap-3 text-emerald-700">
@@ -221,9 +249,30 @@ export function VoicePage() {
               {t.left(left)}
             </p>
           )}
-          <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 disabled:!opacity-100 !h-14 !text-lg" loading={sending} disabled={!written}>
-            {t.send}
-          </Button>
+          {askedAt ? (
+            <div
+              role="group"
+              aria-labelledby="voice-sure"
+              className="rounded-2xl border-2 border-brand-600 bg-card p-4 text-center shadow-lg sm:p-5"
+            >
+              <p id="voice-sure" ref={question} tabIndex={-1} className="text-xl font-bold leading-snug outline-none sm:text-2xl">
+                {t.sure}
+              </p>
+              <p className="mt-1 text-base leading-relaxed text-ink-600">{t.sureText}</p>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <Button size="lg" fullWidth className="!h-14 !px-2 !text-lg" loading={sending} onClick={() => void send()}>
+                  {t.yes}
+                </Button>
+                <Button size="lg" fullWidth variant="outline" className="!h-14 !px-2 !text-lg" disabled={sending} onClick={() => setAskedAt(0)}>
+                  {t.no}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 disabled:!opacity-100 !h-14 !text-lg" loading={sending} disabled={!written}>
+              {t.send}
+            </Button>
+          )}
         </div>
       </form>
     );
