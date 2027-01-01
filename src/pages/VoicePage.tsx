@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/Button';
-import { CheckCircle, Lock } from '@/components/icons';
+import { CheckCircle, Lock, MessageSquare } from '@/components/icons';
 import {
   MAX_POINT_LENGTH,
   getVoiceStore,
@@ -18,6 +18,7 @@ type Lang = 'ku' | 'en';
 const TEXT = {
   ku: {
     noName: 'بێ ناو دەنێردرێت',
+    noNameShort: 'بێ ناو',
     privacy: 'ناو، ژمارەی مۆبایل و کاتی ناردن هەڵناگیرێن. ناوی خۆت مەنووسە.',
     ask: 'بۆچوونت چییە؟',
     hint: 'هەرچی پێت باشە لێرە بینووسە: کێشەکان، پێشنیارەکانت، یان ئەو شتانەی باشن…',
@@ -44,6 +45,7 @@ const TEXT = {
   },
   en: {
     noName: 'Sent with no name',
+    noNameShort: 'No name',
     privacy: 'Your name, phone number and the time are not saved. Do not write your name.',
     ask: 'What do you think?',
     hint: 'Write anything you want here: problems, your suggestions, or what is good…',
@@ -83,8 +85,8 @@ function Notice({ icon, title, text, children }: { icon?: ReactNode; title: stri
   return (
     <div className="rounded-2xl border border-slate-200 bg-card px-6 py-12 text-center shadow-sm">
       {icon && <div className="mb-4 flex justify-center">{icon}</div>}
-      <h1 className="text-2xl font-bold">{title}</h1>
-      {text && <p className="mt-2 text-ink-500">{text}</p>}
+      <h1 className="text-[1.75rem] font-bold leading-snug">{title}</h1>
+      {text && <p className="mt-3 text-lg leading-loose text-ink-600">{text}</p>}
       {children && <div className="mt-7">{children}</div>}
     </div>
   );
@@ -174,27 +176,33 @@ export function VoicePage() {
   } else {
     body = (
       <form onSubmit={onSubmit}>
-        <h1 dir="auto" className="text-xl font-bold leading-snug [overflow-wrap:anywhere] sm:text-3xl">
-          {room.title}
-        </h1>
-        {room.question && (
-          <p dir="auto" className="mt-1 whitespace-pre-wrap leading-relaxed text-ink-600 max-sm:text-sm sm:mt-2">
-            {room.question}
-          </p>
-        )}
-
-        <div className="mt-3 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-800 sm:mt-5 sm:px-4 sm:py-3">
-          <Lock width={20} height={20} className="shrink-0" />
-          <p className="text-xs leading-relaxed sm:text-sm">
-            <strong className="block font-bold">{t.noName}</strong>
-            {t.privacy}
-          </p>
+        {/* The meeting and what is asked, as one of the squares on Home. */}
+        <div className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#b73235] to-[#92211f] p-5 text-white shadow-sm sm:p-8">
+          <MessageSquare
+            aria-hidden
+            strokeWidth={1.5}
+            className="pointer-events-none absolute -bottom-8 -end-6 size-36 opacity-10 sm:size-48"
+          />
+          <h1 dir="auto" className="relative text-[1.75rem] font-bold leading-snug [overflow-wrap:anywhere] sm:text-4xl sm:leading-snug">
+            {room.title}
+          </h1>
+          {room.question && (
+            <p dir="auto" className="relative mt-2 whitespace-pre-wrap text-lg leading-loose text-white/95 [overflow-wrap:anywhere] sm:mt-3 sm:text-xl sm:leading-loose">
+              {room.question}
+            </p>
+          )}
         </div>
 
-        <section className="mt-3 rounded-2xl border border-slate-200 bg-card p-3 shadow-sm sm:mt-5 sm:p-5">
-          <label htmlFor="voice-text" className="block font-bold sm:text-lg">
-            {t.ask}
-          </label>
+        <section className="mt-4 rounded-2xl border border-slate-200 bg-card p-4 shadow-sm sm:mt-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="voice-text" className="text-xl font-bold sm:text-2xl">
+              {t.ask}
+            </label>
+            {/* Seen before writing, also where the note under the box is off the screen. */}
+            <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+              <Lock width={14} height={14} /> {t.noNameShort}
+            </span>
+          </div>
           <textarea
             id="voice-text"
             // Empty, the box follows the page, so the hint reads the right way round.
@@ -204,23 +212,30 @@ export function VoicePage() {
             placeholder={t.hint}
             value={text.body}
             onChange={(e) => setText({ ...text, body: e.target.value })}
-            className="mt-2 block min-h-[max(12rem,40dvh)] w-full resize-none rounded-xl border border-slate-300 bg-card px-3 py-2.5 text-base leading-loose text-ink-900 [field-sizing:content] placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:mt-3 sm:px-4 sm:py-3"
+            className="mt-3 block min-h-[max(12rem,34dvh)] w-full resize-none rounded-xl border border-slate-300 bg-card px-4 py-3 text-lg leading-loose text-ink-900 [field-sizing:content] placeholder:text-ink-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
           />
+          <div className="mt-4 flex items-start gap-3 text-emerald-700">
+            <Lock width={22} height={22} className="mt-1 shrink-0" />
+            <p className="text-base leading-relaxed">
+              <strong className="block font-bold">{t.noName}</strong>
+              <span className="text-ink-600">{t.privacy}</span>
+            </p>
+          </div>
         </section>
 
         {/* Always in reach, however much is written. */}
         <div className="sticky bottom-0 -mx-4 mt-2 bg-surface/95 px-4 py-3 backdrop-blur sm:mt-4 sm:pb-6">
           {error && (
-            <p role="alert" className="mb-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <p role="alert" className="mb-3 rounded-xl bg-rose-50 px-4 py-3 text-base leading-relaxed text-rose-700">
               {failedText(t, error)}
             </p>
           )}
           {left <= SAY_LEFT && (
-            <p role="status" className="mb-2 text-sm text-amber-700">
+            <p role="status" className="mb-2 text-base text-amber-700">
               {t.left(left)}
             </p>
           )}
-          <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 disabled:!opacity-100 max-sm:h-12" loading={sending} disabled={!written}>
+          <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 disabled:!opacity-100 !h-14 !text-lg" loading={sending} disabled={!written}>
             {t.send}
           </Button>
         </div>
@@ -229,7 +244,13 @@ export function VoicePage() {
   }
 
   return (
-    <div dir={lang === 'ku' ? 'rtl' : 'ltr'} lang={lang === 'ku' ? 'ckb' : 'en'} className="min-h-full bg-surface text-ink-900">
+    // The Kurdish letters come in one weight, already strong: a browser's own
+    // bold on top of it only blurs them.
+    <div
+      dir={lang === 'ku' ? 'rtl' : 'ltr'}
+      lang={lang === 'ku' ? 'ckb' : 'en'}
+      className="min-h-full bg-surface text-ink-900 [font-synthesis:none]"
+    >
       <header className="border-b border-slate-200 bg-card">
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-4 sm:h-16">
           <Logo size={36} />

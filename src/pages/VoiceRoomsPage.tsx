@@ -506,11 +506,11 @@ function Room({ id }: { id: string }) {
       <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 leading-snug text-2xl font-semibold tracking-tight text-ink-900">
-            <bdi className="min-w-0 [overflow-wrap:anywhere]">{room.title}</bdi>
+            <bdi className="min-w-0 [font-synthesis:none] [overflow-wrap:anywhere]">{room.title}</bdi>
             {room.open ? <Badge tone="success">Open</Badge> : <Badge>Closed</Badge>}
           </h1>
           {room.question && (
-            <p className="mt-1 max-w-3xl whitespace-pre-wrap text-ink-500 max-sm:text-sm">
+            <p className="mt-2 max-w-3xl whitespace-pre-wrap text-base leading-loose text-ink-600">
               <bdi>{room.question}</bdi>
             </p>
           )}
