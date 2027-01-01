@@ -4,12 +4,13 @@ import { QRCodeSVG } from 'qrcode.react';
 import { format, parseISO } from 'date-fns';
 import { AdminLayout } from '@/components/AdminLayout';
 import { KIND_LABEL } from '@/components/voice/kinds';
+import { QuickView } from '@/components/voice/QuickView';
 import { RoomCard } from '@/components/voice/RoomCard';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Textarea } from '@/components/ui/Input';
-import { ArrowLeft, Check, ChevronRight, Copy, Download, Lock, MessageSquare, Pencil, Plus, QrIcon, Trash } from '@/components/icons';
+import { ArrowLeft, Check, ChevronRight, Copy, Download, Eye, Lock, MessageSquare, Pencil, Plus, QrIcon, Trash } from '@/components/icons';
 import { useCopy } from '@/hooks/useCopy';
 import { paths } from '@/routes';
 import { exportVoicePdf } from '@/services/report/voicePdf';
@@ -358,17 +359,19 @@ function ShareBar({ title, url }: { title: string; url: string }) {
   );
 }
 
-/** What one employee wrote: as a PDF, or deleted. Deleting asks here, on the text itself. */
+/** What one employee wrote: read large, as a PDF, or deleted. Deleting asks here, on the text itself. */
 function TextCard({
   text,
   isNew,
   exporting,
+  onView,
   onExport,
   onDelete,
 }: {
   text: VoicePoint;
   isNew: boolean;
   exporting: boolean;
+  onView: () => void;
   onExport: () => void;
   onDelete: () => Promise<void>;
 }) {
@@ -394,6 +397,15 @@ function TextCard({
             {isNew && <Badge tone="info">New</Badge>}
             {text.kind && <Badge>{KIND_LABEL[text.kind].en}</Badge>}
           </div>
+          <button
+            type="button"
+            aria-label="Quick view of this text"
+            title="Quick view"
+            onClick={onView}
+            className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-500 hover:bg-slate-100 hover:text-ink-900 lg:size-9"
+          >
+            <Eye width={18} height={18} />
+          </button>
           <Button
             size="sm"
             variant="outline"
@@ -427,6 +439,8 @@ function Room({ id }: { id: string }) {
   const [points, setPoints] = useState<VoicePoint[]>([]);
   /** What is being made into a PDF: one text by its id, or all of them. */
   const [exporting, setExporting] = useState<string | null>(null);
+  /** The text open in the quick view, by its id. */
+  const [viewing, setViewing] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -585,20 +599,24 @@ function Room({ id }: { id: string }) {
         </Card>
       ) : (
         <>
-          <div className="mt-6 flex items-center justify-between gap-3">
-            <div className="min-w-0">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
               <h2 className="text-lg font-bold">{count(texts.length, 'text')}</h2>
               <p className="text-xs text-ink-500 sm:text-sm">In the PDF each one starts a new page.</p>
             </div>
-            <Button
-              className="shrink-0"
-              leftIcon={<Download width={18} height={18} />}
-              loading={exporting === 'all'}
-              disabled={exporting !== null}
-              onClick={() => void exportPdf('all', texts)}
-            >
-              Export all
-            </Button>
+            <div className="grid shrink-0 grid-cols-2 gap-2">
+              <Button variant="outline" leftIcon={<Eye width={18} height={18} />} onClick={() => setViewing(texts[0].id)}>
+                Quick view
+              </Button>
+              <Button
+                leftIcon={<Download width={18} height={18} />}
+                loading={exporting === 'all'}
+                disabled={exporting !== null}
+                onClick={() => void exportPdf('all', texts)}
+              >
+                Export all
+              </Button>
+            </div>
           </div>
           <ul className="mt-3 grid items-start gap-3 md:grid-cols-2 md:gap-4">
             {texts.map((p) => (
@@ -607,11 +625,25 @@ function Room({ id }: { id: string }) {
                 text={p}
                 isNew={isNew(p)}
                 exporting={exporting === p.id}
+                onView={() => setViewing(p.id)}
                 onExport={() => void exportPdf(p.id, [p])}
                 onDelete={() => run(() => getVoiceStore().deletePoint(p.id))}
               />
             ))}
           </ul>
+          {/* Gone by itself when its text was deleted on another device. */}
+          {texts.some((p) => p.id === viewing) && (
+            <QuickView
+              title={room.title}
+              texts={texts}
+              current={viewing!}
+              isNew={isNew}
+              exporting={exporting === viewing}
+              onShow={setViewing}
+              onExport={(p) => void exportPdf(p.id, [p])}
+              onClose={() => setViewing(null)}
+            />
+          )}
         </>
       )}
     </>
@@ -627,7 +659,7 @@ export function VoiceRoomsPage() {
   const { roomId } = useParams();
   return (
     <AdminLayout>
-      <div className="font-soft">{roomId ? <Room key={roomId} id={roomId} /> : <RoomList />}</div>
+      <div className="font-rabar">{roomId ? <Room key={roomId} id={roomId} /> : <RoomList />}</div>
     </AdminLayout>
   );
 }

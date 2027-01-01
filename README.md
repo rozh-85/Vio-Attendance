@@ -454,6 +454,10 @@ on that device. *Close* stops the link and keeps what was written, *Reopen* lets
 texts again. The bin on a room (or *Delete* inside it) deletes it with its texts,
 after asking.
 
+**Quick view** (or the eye on a text) reads the texts on the screen, one at a time in large
+letters, with *Next* and *Back*, a swipe or the arrow keys
+([`QuickView.tsx`](src/components/voice/QuickView.tsx)).
+
 **PDF.** *PDF* on a text makes a file of that one, *Export all* one file with each
 text on its own A4 page. It is a real file, not a print window: a phone opens its
 share sheet, a computer downloads it ([`voicePdf.ts`](src/services/report/voicePdf.ts)).
@@ -466,9 +470,8 @@ never made small to fit.
 Kurdish* ([`index.css`](src/index.css)): titles and buttons (600) in Rabar 013, which is a
 bold font with no other weight, and all other text in Vazirmatn (free, SIL Open Font
 License). Use `font-bold` or `font-semibold` for a title and nothing for reading text, and
-keep Kurdish at 14px (`text-sm`) or more. Employee voice and its PDF use `font-soft`
-instead: Vazirmatn for the titles too, in a true semi-bold, as Rabar is heavy at small
-sizes. Printed papers stay in Rabar throughout.
+keep Kurdish at 14px (`text-sm`) or more. Employee voice and its PDF use `font-rabar`
+instead, which is Rabar for every Kurdish letter, as on the printed papers.
 
 **No name, really.** The database keeps the text and the **day** (and, on texts from
 before there was one box, a kind: problem, idea or good). There is no name, phone,
