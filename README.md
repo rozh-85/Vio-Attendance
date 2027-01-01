@@ -456,7 +456,9 @@ after asking.
 **PDF.** *PDF* on a text makes a file of that one, *Export all* one file with each
 text on its own A4 page. It is a real file, not a print window: a phone opens its
 share sheet, a computer downloads it ([`voicePdf.ts`](src/services/report/voicePdf.ts)).
-The pages are pictures, so their words cannot be selected.
+The pages are pictures, so their words cannot be selected. A sentence or two stands large
+in the middle of its page, a longer text starts at the top in smaller letters. Kurdish is
+never set in bold there: the font has one weight, and a browser's own bold smears it.
 
 **No name, really.** The database keeps the text and the **day** (and, on texts from
 before there was one box, a kind: problem, idea or good). There is no name, phone,
