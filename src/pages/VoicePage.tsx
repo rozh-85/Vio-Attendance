@@ -19,9 +19,10 @@ type Lang = 'ku' | 'en';
 
 const TEXT = {
   ku: {
-    noName: 'بێ ناو دەنێردرێت',
-    noNameShort: 'بێ ناو',
-    privacy: 'ناو، ژمارەی مۆبایل و کاتی ناردن هەڵناگیرێن. ناوی خۆت مەنووسە.',
+    noName: 'بەبێ ناو دەنێردرێت',
+    noNameShort: 'بەبێ ناو',
+    privacy: 'ناو و ژمارەکەت تۆمار ناکرێن، ئازادانە بنووسە.',
+    leaveOut: 'تکایە ناوی خۆت مەنووسە.',
     ask: 'بۆچوونت چییە؟',
     hint: 'هەرچی پێت باشە لێرە بینووسە: کێشەکان، پێشنیارەکانت، یان ئەو شتانەی باشن…',
     left: (n: number) => `${n.toLocaleString('ar-IQ-u-nu-arab')} پیتی تر دەتوانیت بنووسیت`,
@@ -31,7 +32,7 @@ const TEXT = {
     yes: 'بەڵێ، بینێرە',
     no: 'نا، گەڕانەوە',
     thanks: 'سوپاس، گەیشت!',
-    thanksText: 'نووسینەکەت بێ ناو نێردرا.',
+    thanksText: 'نووسینەکەت بەبێ ناو نێردرا.',
     more: 'شتێکی تریش بنووسە',
     loading: 'چاوەڕێ بە…',
     retry: 'دووبارە هەوڵ بدەرەوە',
@@ -50,9 +51,10 @@ const TEXT = {
     notLoadedText: 'ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.',
   },
   en: {
-    noName: 'Sent with no name',
+    noName: 'Sent without your name',
     noNameShort: 'No name',
-    privacy: 'Your name, phone number and the time are not saved. Do not write your name.',
+    privacy: 'Your name and number are not saved.',
+    leaveOut: 'Please do not write your own name.',
     ask: 'What do you think?',
     hint: 'Write anything you want here: problems, your suggestions, or what is good…',
     left: (n: number) => `You can write ${n} more letters`,
@@ -62,7 +64,7 @@ const TEXT = {
     yes: 'Yes, send it',
     no: 'No, go back',
     thanks: 'Thank you, it arrived!',
-    thanksText: 'Your text was sent with no name.',
+    thanksText: 'Your text was sent without your name.',
     more: 'Write something else',
     loading: 'Loading…',
     retry: 'Try again',
@@ -217,14 +219,15 @@ export function VoicePage() {
               placeholder={t.hint}
               value={text.body}
               onChange={(e) => setText({ ...text, body: e.target.value })}
-              className="mt-3 block min-h-[max(12rem,34dvh)] w-full resize-none rounded-xl border border-slate-300 bg-card px-4 py-3 text-lg leading-loose text-ink-900 [field-sizing:content] placeholder:text-ink-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+              // As high as the screen leaves room for, so the note under it shows too.
+              className="mt-3 block min-h-[max(11rem,calc(100dvh-var(--rest)))] w-full [--rest:33rem] sm:[--rest:37.75rem] resize-none rounded-xl border border-slate-300 bg-card px-4 py-3 text-lg leading-loose text-ink-900 [field-sizing:content] placeholder:text-ink-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
             />
-            <div className="mt-4 flex items-start gap-3 text-emerald-700">
-              <Lock width={22} height={22} className="mt-1 shrink-0" />
-              <p className="text-base leading-relaxed">
-                <strong className="block font-bold">{t.noName}</strong>
-                <span className="text-ink-600">{t.privacy}</span>
+            <div className="mt-3 rounded-xl bg-emerald-50 px-4 py-3 text-base leading-relaxed text-ink-700">
+              <p className="flex items-center gap-2 text-lg font-semibold text-emerald-700">
+                <Lock width={20} height={20} className="shrink-0" /> {t.noName}
               </p>
+              <p>{t.privacy}</p>
+              <p>{t.leaveOut}</p>
             </div>
           </section>
 

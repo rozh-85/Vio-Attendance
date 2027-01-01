@@ -185,7 +185,7 @@ function drawFrame(ctx: CanvasRenderingContext2D, meeting: string, header: Heade
   ctx.stroke();
 
   ctx.fillStyle = SOFT;
-  const foot = 'بێ ناو نووسراوە';
+  const foot = 'بەبێ ناو نووسراوە';
   letters(ctx, 12);
   write(ctx, foot, HEIGHT - mm(11), SIDE, true);
   write(ctx, page, HEIGHT - mm(11), SIDE, false);

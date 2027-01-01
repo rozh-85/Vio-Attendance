@@ -471,7 +471,8 @@ sizes. Printed papers stay in Rabar throughout.
 **No name, really.** The database keeps the text and the **day** (and, on texts from
 before there was one box, a kind: problem, idea or good). There is no name, phone,
 account, device or time, and the list is in random order inside a day. The phone keeps
-nothing either. Do not add any of these: the page promises it to the employees.
+nothing either. Do not add any of these: the page tells the employees that it is sent
+without a name.
 (Supabase's own server log lists every request to the whole app with its
 network address for a short while, without the text.)
 
