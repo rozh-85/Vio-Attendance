@@ -471,7 +471,8 @@ Kurdish* ([`index.css`](src/index.css)): titles and buttons (600) in Rabar 013, 
 bold font with no other weight, and all other text in Vazirmatn (free, SIL Open Font
 License). Use `font-bold` or `font-semibold` for a title and nothing for reading text, and
 keep Kurdish at 14px (`text-sm`) or more. Employee voice and its PDF use `font-rabar`
-instead, which is Rabar for every Kurdish letter, as on the printed papers.
+instead, which is Rabar for every Kurdish letter: Rabar 015 is the regular of the same
+design. The printed papers stay in the bold Rabar throughout.
 
 **No name, really.** The database keeps the text and the **day** (and, on texts from
 before there was one box, a kind: problem, idea or good). There is no name, phone,
