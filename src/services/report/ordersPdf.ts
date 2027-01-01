@@ -71,7 +71,7 @@ export function buildOrdersPdfHtml({
 <style>
 @page{size:A4 landscape;margin:10mm}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-@font-face{font-family:'Rabar 013';src:url('${fontUrl}') format('truetype');font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:'Rabar 013';src:url('${fontUrl}') format('truetype');font-weight:100 900;font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
 html{color-scheme:light;background:#fff}
 body{font-family:'Rabar 013','Segoe UI',Tahoma,Arial,sans-serif;color:#1f2937;background:#fff;font-size:11px;margin:0}
 .band{display:flex;align-items:center;gap:16px;background:${BRAND.red};color:#fff;border-radius:12px;padding:16px 20px}

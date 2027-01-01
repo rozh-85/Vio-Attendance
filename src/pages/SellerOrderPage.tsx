@@ -170,7 +170,7 @@ const priceNumber = (price: string) => Number(price.replace(/\D/g, '')) || 0;
 
 const chipClass = (selected: boolean) =>
   cn(
-    'min-h-11 rounded-xl border px-3.5 py-2 text-sm font-semibold transition active:scale-[0.98]',
+    'min-h-11 rounded-xl border px-3.5 py-2 text-sm max-[360px]:px-1 font-semibold transition active:scale-[0.98]',
     selected
       ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
       : 'border-slate-200 bg-card text-ink-700 hover:border-slate-300 hover:bg-slate-50',
@@ -603,7 +603,7 @@ function SellerWorkspace({
               <Icon width={18} height={18} className="shrink-0" />
               <span className="flex-1">
                 {item.label}
-                <span dir="rtl" className={cn('block text-xs font-medium', active ? 'text-white/75' : 'text-ink-400')}>
+                <span dir="rtl" className={cn('block text-sm font-medium', active ? 'text-white/75' : 'text-ink-400')}>
                   {item.ku}
                 </span>
               </span>
@@ -724,9 +724,9 @@ function SellerWorkspace({
             </button>
             <Logo size={30} className="shrink-0 rounded-lg" />
             <div className="min-w-0 flex-1 leading-tight">
-              <div className="truncate text-sm font-bold text-ink-900">{title.en}</div>
-              <div className="truncate text-[11px] text-ink-500">
-                Hi, {firstName} · <b className="text-ink-900">{allTime.orders.toLocaleString('en-US')}</b>{' '}
+              <div className="truncate text-base font-bold text-ink-900">{title.en}</div>
+              <div className="truncate text-sm text-ink-500">
+                Hi, <bdi>{firstName}</bdi> · <b className="text-ink-900">{allTime.orders.toLocaleString('en-US')}</b>{' '}
                 {allTime.orders === 1 ? 'order' : 'orders'} · {today.orders} today
               </div>
             </div>
@@ -1035,7 +1035,7 @@ function MyOrders({
                         </div>
                         <div className="font-mono text-xs text-ink-500">{o.customerPhone}</div>
                         {o.secondPhone && <div className="font-mono text-xs text-ink-400">{o.secondPhone}</div>}
-                        <div dir="auto" className="text-left text-xs text-ink-400 md:hidden">
+                        <div dir="auto" className="text-left text-sm text-ink-400 md:hidden">
                           {o.city}
                         </div>
                       </td>
@@ -1043,7 +1043,7 @@ function MyOrders({
                         <div dir="auto" className="text-left font-medium text-ink-900">
                           {o.city}
                         </div>
-                        <div dir="auto" className="max-w-[10rem] truncate text-left text-xs text-ink-500" title={o.address}>
+                        <div dir="auto" className="max-w-[10rem] truncate text-left text-sm text-ink-500" title={o.address}>
                           {o.address || '—'}
                         </div>
                         <div className="max-w-[10rem] truncate font-mono text-xs text-ink-400 xl:hidden" title={o.itemModel}>
@@ -1056,7 +1056,7 @@ function MyOrders({
                           {o.itemModel || '—'}
                           {(o.quantity ?? 1) > 1 && <span className="text-brand-700"> ×{o.quantity}</span>}
                         </div>
-                        <div dir="auto" className="max-w-[10rem] truncate text-left text-xs text-ink-500" title={o.itemCategory}>
+                        <div dir="auto" className="max-w-[10rem] truncate text-left text-sm text-ink-500" title={o.itemCategory}>
                           {o.itemCategory}
                         </div>
                       </td>
@@ -1335,7 +1335,7 @@ function OrderDatePicker({
               }}
             >
               {o.en}
-              <span dir="rtl" className="block text-xs font-medium opacity-75">
+              <span dir="rtl" className="block text-sm font-medium opacity-75">
                 {o.ku}
               </span>
             </button>
@@ -1626,7 +1626,7 @@ function OrderForm({
               {(Object.keys(SHIFT_LABEL) as (keyof typeof SHIFT_LABEL)[]).map((s) => (
                 <button key={s} type="button" className={chipClass(draft.shift === s)} onClick={() => set('shift', s)}>
                   {SHIFT_LABEL[s].en}
-                  <span className="block text-xs font-medium opacity-75">
+                  <span className="block text-sm font-medium opacity-75">
                     <span dir="rtl">{SHIFT_LABEL[s].ku}</span> {SHIFT_LABEL[s].hours}
                   </span>
                 </button>
@@ -1890,7 +1890,7 @@ function SummaryRow({ label, value, sub, full }: { label: string; value: string;
           {value || '—'}
         </div>
         {sub && (
-          <div dir="auto" className={cn('text-left text-xs text-ink-500', full ? 'break-words' : 'truncate')}>
+          <div dir="auto" className={cn('text-left text-sm text-ink-500', full ? 'break-words' : 'truncate')}>
             {sub}
           </div>
         )}

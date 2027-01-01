@@ -138,7 +138,7 @@ export function ItemPicker({
                   <Photo itemKey={p.key} model={p.model} image={p.image} />
                   <span className="text-left leading-tight">
                     <span className="block font-mono text-sm font-bold text-ink-900">{p.model}</span>
-                    <span dir="auto" className="block max-w-32 truncate text-xs text-ink-500">
+                    <span dir="auto" className="block max-w-32 truncate text-sm text-ink-500">
                       {p.name || typeOf(p) || ' '}
                     </span>
                   </span>
@@ -181,7 +181,7 @@ export function ItemPicker({
           </span>
           <span className={cn('block text-xs', spare ? 'text-brand-700' : 'text-ink-500')}>
             Only a part of the item, not the item.
-            <bdi className="block">تەنها پارچەیەک، نەک ئایتمەکە</bdi>
+            <bdi className="block text-sm">تەنها پارچەیەک، نەک ئایتمەکە</bdi>
           </span>
         </span>
       </button>

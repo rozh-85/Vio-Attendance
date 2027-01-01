@@ -447,9 +447,10 @@ offer price against its percentage.
 For a meeting: the owner makes a **room** at **`/rozhadmin/voice`** (same owner
 password) and sends its link, by *Copy link*, *WhatsApp* or the *QR code* on the
 screen. Employees open it with no sign-in, in Kurdish or English, and write all
-they want in one large box (up to 2,000 letters, about a page). *Send* asks once more
-before anything goes, and then says that it arrived. The texts show up on the owner's page by themselves, with **New** on the ones not read yet on that
-device. *Close* stops the link and keeps what was written, *Reopen* lets it take
+they want in one large box (up to 2,000 letters, about a page). *Send* asks once more,
+in the middle of the screen, before anything goes, and then says that it arrived. The
+texts show up on the owner's page by themselves, with **New** on the ones not read yet
+on that device. *Close* stops the link and keeps what was written, *Reopen* lets it take
 texts again. The bin on a room (or *Delete* inside it) deletes it with its texts,
 after asking.
 
@@ -457,8 +458,13 @@ after asking.
 text on its own A4 page. It is a real file, not a print window: a phone opens its
 share sheet, a computer downloads it ([`voicePdf.ts`](src/services/report/voicePdf.ts)).
 The pages are pictures, so their words cannot be selected. A sentence or two stands large
-in the middle of its page, a longer text starts at the top in smaller letters. Kurdish is
-never set in bold there: the font has one weight, and a browser's own bold smears it.
+in the middle of its page, a longer text starts at the top in smaller letters.
+
+**Kurdish letters.** The whole app sets Kurdish in two real weights under one name, *Vio
+Kurdish* ([`index.css`](src/index.css)): titles and buttons (600) in Rabar 013, which is a
+bold font with no other weight, and all other text in Vazirmatn (free, SIL Open Font
+License). Use `font-bold` or `font-semibold` for a title and nothing for reading text, and
+keep Kurdish at 14px (`text-sm`) or more. Printed papers stay in Rabar throughout.
 
 **No name, really.** The database keeps the text and the **day** (and, on texts from
 before there was one box, a kind: problem, idea or good). There is no name, phone,

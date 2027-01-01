@@ -587,13 +587,13 @@ function BackLink({ onClick }: { onClick: () => void }) {
 }
 
 /** A dot and a word: where the repair is. */
-function StatusLabel({ ticket, small = false, end = false }: { ticket: RepairTicket; small?: boolean; end?: boolean }) {
+function StatusLabel({ ticket, end = false }: { ticket: RepairTicket; end?: boolean }) {
   const status = repairStatus(ticket);
   const late = isOverdue(ticket);
   const dot = { waiting: 'bg-amber-500', ready: 'bg-blue-500', delivered: 'bg-emerald-500' }[status];
   return (
     <span
-      className={cn('flex items-center gap-1.5', small ? 'text-xs' : 'text-sm', end && 'justify-end', late ? 'font-semibold' : 'text-ink-600')}
+      className={cn('flex items-center gap-1.5 text-sm', end && 'justify-end', late ? 'font-semibold' : 'text-ink-600')}
       style={late ? { color: LATE } : undefined}
     >
       <span className={cn('size-2 shrink-0 rounded-full', !late && dot)} style={late ? { background: LATE } : undefined} />
@@ -818,7 +818,7 @@ function RepairTable({
                     </td>
                     <td className={td}>
                       <span className="font-semibold">{t.customerName}</span>
-                      {n > 1 && <span className="ms-2 rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-ink-600">{n} جار</span>}
+                      {n > 1 && <span className="ms-2 rounded-md bg-slate-100 px-1.5 py-0.5 text-sm text-ink-600">{n} جار</span>}
                     </td>
                     <td className={cn(td, 'tabular-nums text-ink-700')}>
                       <Ltr>{formatPhone(t.phone)}</Ltr>

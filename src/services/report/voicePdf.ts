@@ -34,6 +34,7 @@ const SIZES = [
   [16, Infinity],
   [13.5, Infinity],
   [11.5, Infinity],
+  [10.75, Infinity],
   [10, Infinity],
 ] as const;
 const SMALLEST = 10;
@@ -44,7 +45,7 @@ const MARK_GAP = mm(6);
 
 const INK = '#111827';
 const SOFT = '#64748b';
-const FONT = `'Rabar 013', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif`;
+const FONT = `'Vio Kurdish', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif`;
 
 /** The speech bubble of the card in the app, and a quotation mark, both 24 wide. */
 const BUBBLE = 'M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4zM8 9h8M8 13h5';
@@ -79,13 +80,9 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
   return [...lines, line];
 }
 
-/**
- * The Kurdish font has one weight, already strong. Asked for a bold one, the
- * browser smears the letters, so only Latin text is ever set in bold.
- */
-function letters(ctx: CanvasRenderingContext2D, points: number, text: string, strong = false): void {
-  const weight = strong && !/[\u0600-\u08ff]/.test(text) ? 600 : 400;
-  ctx.font = `${weight} ${pt(points)}px ${FONT}`;
+/** Titles in bold, all else in regular: both are real weights, also in Kurdish. */
+function letters(ctx: CanvasRenderingContext2D, points: number, strong = false): void {
+  ctx.font = `${strong ? 600 : 400} ${pt(points)}px ${FONT}`;
 }
 
 /** Writes from the side the text starts on, `inset` from the edge of the paper. */
@@ -117,7 +114,7 @@ interface Header {
 /** A long name takes more lines in smaller letters, and the red grows with it. */
 function measureHeader(ctx: CanvasRenderingContext2D, meeting: string): Header {
   const fit = (points: number) => {
-    letters(ctx, points, meeting, true);
+    letters(ctx, points, true);
     return wrap(ctx, meeting, WIDTH - 2 * SIDE);
   };
   let points = 30;
@@ -158,18 +155,18 @@ function drawFrame(ctx: CanvasRenderingContext2D, meeting: string, header: Heade
   ctx.fill(new Path2D(VIO_LETTERS.path), 'evenodd');
   ctx.restore();
   const label = 'بۆچوونی کارمەندان';
-  letters(ctx, 15, label);
+  letters(ctx, 15, true);
   write(ctx, label, mm(18) + pt(5), SIDE, true);
 
   let y = mm(30) + pt(header.points * 1.05);
-  letters(ctx, header.points, meeting, true);
+  letters(ctx, header.points, true);
   for (const line of header.lines) {
     write(ctx, line, y, SIDE, rtl);
     y += pt(header.points * 1.45);
   }
   const day = [format(parseISO(text.day), 'dd/MM/yyyy'), text.kind && KIND_LABEL[text.kind].ku].filter(Boolean).join('  ·  ');
   ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-  letters(ctx, 14, day);
+  letters(ctx, 14);
   write(ctx, day, header.end - mm(10), SIDE, rtl);
 
   const top = header.end + mm(9);
@@ -189,9 +186,8 @@ function drawFrame(ctx: CanvasRenderingContext2D, meeting: string, header: Heade
 
   ctx.fillStyle = SOFT;
   const foot = 'بێ ناو نووسراوە';
-  letters(ctx, 12, foot);
+  letters(ctx, 12);
   write(ctx, foot, HEIGHT - mm(11), SIDE, true);
-  letters(ctx, 12, page);
   write(ctx, page, HEIGHT - mm(11), SIDE, false);
 }
 
@@ -203,7 +199,8 @@ async function picture(canvas: HTMLCanvasElement): Promise<PdfPage> {
 
 /** Makes the file and hands it over. One text or many: each starts its own page. */
 export async function exportVoicePdf(meeting: string, texts: VoicePoint[]): Promise<void> {
-  await Promise.race([document.fonts.load(`40px 'Rabar 013'`, 'پ'), new Promise((done) => setTimeout(done, 3000))]).catch(() => undefined);
+  const fonts = [400, 600].map((weight) => document.fonts.load(`${weight} 40px 'Vio Kurdish'`, 'پ'));
+  await Promise.race([Promise.all(fonts), new Promise((done) => setTimeout(done, 3000))]).catch(() => undefined);
 
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
@@ -223,7 +220,7 @@ export async function exportVoicePdf(meeting: string, texts: VoicePoint[]): Prom
     const paragraphs = text.body.trim().split('\n');
     for (const [points, most] of SIZES) {
       const room = Math.floor(space / pt(points * LINE));
-      letters(ctx, points, text.body);
+      letters(ctx, points);
       const lines = paragraphs.flatMap((p) => wrap(ctx, p, WIDTH - 2 * inset).map((line) => ({ text: line, rtl: isRtl(p) })));
       // Only a text too long for the smallest letters goes on to a second page.
       if (lines.length > Math.min(room, most) && points !== SMALLEST) continue;
@@ -251,7 +248,7 @@ export async function exportVoicePdf(meeting: string, texts: VoicePoint[]): Prom
     y += MARK * 0.5 + MARK_GAP + pt(page.points * 1.1);
 
     ctx.fillStyle = INK;
-    letters(ctx, page.points, page.text.body);
+    letters(ctx, page.points);
     for (const { text, rtl } of page.lines) {
       if (page.centred) {
         ctx.direction = rtl ? 'rtl' : 'ltr';

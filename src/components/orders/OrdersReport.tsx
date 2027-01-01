@@ -1371,7 +1371,7 @@ export function OrdersReport({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 text-xs text-ink-500">
+                        <div className="flex items-center gap-1.5 text-sm text-ink-500">
                           <span className="font-mono text-ink-400">#{o.orderNo}</span>
                           <span>·</span>
                           <span>{format(new Date(o.createdAt), 'd MMM yy')}</span>
@@ -1385,7 +1385,7 @@ export function OrdersReport({
                           {o.customerName}
                         </div>
                         <div className="font-mono text-xs text-ink-500">{o.customerPhone}</div>
-                        <div className="truncate text-xs text-ink-400">
+                        <div className="truncate text-sm text-ink-500">
                           <span dir="auto">{o.city}</span>
                           {o.itemModel && <span className="font-mono"> · {o.itemModel}</span>}
                           {o.quantity > 1 && <span className="font-semibold text-ink-700"> ×{o.quantity}</span>}
@@ -1490,11 +1490,11 @@ export function OrdersReport({
                             {o.customerPhone}
                             {o.secondPhone && <span className="hidden sm:inline"> · {o.secondPhone}</span>}
                           </div>
-                          <div dir="auto" className="max-w-[11rem] truncate text-left text-xs text-ink-500 xl:max-w-[14rem] 2xl:hidden">
+                          <div dir="auto" className="max-w-[11rem] truncate text-left text-sm text-ink-500 xl:max-w-[14rem] 2xl:hidden">
                             {o.city}
                           </div>
                           <div
-                            className="max-w-[11rem] truncate text-xs text-ink-400 xl:max-w-[14rem]"
+                            className="max-w-[11rem] truncate text-sm text-ink-500 xl:max-w-[14rem]"
                             title={[o.itemModel, o.itemCategory, o.note].filter(Boolean).join(' · ')}
                           >
                             <span className="font-mono">{o.itemModel}</span>
@@ -1511,7 +1511,7 @@ export function OrdersReport({
                           <div dir="auto" className="text-left">
                             {o.city}
                           </div>
-                          <div dir="auto" className="max-w-[12rem] truncate text-left text-xs text-ink-400" title={o.address}>
+                          <div dir="auto" className="max-w-[12rem] truncate text-left text-sm text-ink-400" title={o.address}>
                             {o.address}
                           </div>
                         </td>

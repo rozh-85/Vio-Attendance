@@ -889,7 +889,7 @@ function OrdersToFix({
                   <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-sm font-bold text-ink-900">
                     {o.itemModel.trim() || 'No model written'}
                   </span>
-                  {o.itemCategory && <bdi className="truncate text-xs text-ink-500">{o.itemCategory}</bdi>}
+                  {o.itemCategory && <bdi className="truncate text-sm text-ink-500">{o.itemCategory}</bdi>}
                 </div>
                 <div className="mt-1 text-xs text-ink-500">
                   #{o.orderNo} · {format(new Date(o.createdAt), 'd MMM')} · <bdi>{o.sellerName || 'Seller'}</bdi> ·{' '}

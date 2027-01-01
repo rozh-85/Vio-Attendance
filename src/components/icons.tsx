@@ -241,6 +241,13 @@ export const Upload = (p: IconProps) => (
   </svg>
 );
 
+export const Send = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M21 3 14.5 21l-3.7-7.8L3 9.5z" />
+    <path d="M21 3 10.8 13.2" />
+  </svg>
+);
+
 export const MessageSquare = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />

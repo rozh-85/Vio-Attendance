@@ -9,7 +9,7 @@ export function RoomCard({ title, question }: { title: string; question: string 
   return (
     <div
       dir="auto"
-      className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#b73235] to-[#92211f] p-5 text-white shadow-sm [font-synthesis:none] sm:p-8"
+      className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#b73235] to-[#92211f] p-5 text-white shadow-sm sm:p-8"
     >
       <MessageSquare
         aria-hidden

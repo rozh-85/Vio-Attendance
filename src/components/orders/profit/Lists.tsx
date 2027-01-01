@@ -92,7 +92,7 @@ export function TopModels({ s }: { s: ProfitSummary }) {
                         <ModelPhoto model={r.key} image={r.image} />
                         <div className="min-w-0">
                           <div className="truncate font-mono text-sm font-bold text-ink-900">{r.label}</div>
-                          {name && <bdi className="block truncate text-xs text-ink-500">{name}</bdi>}
+                          {name && <bdi className="block truncate text-sm text-ink-500">{name}</bdi>}
                         </div>
                       </div>
                     </td>
@@ -204,7 +204,7 @@ export function SponsorList({ s, sponsors, from, to }: { s: ProfitSummary; spons
                       <span className="flex items-center gap-2">
                         <span className="truncate text-sm font-semibold text-ink-900">{sp.platform || 'Platform not set'}</span>
                         {sp.promoted && (
-                          <span dir="auto" className="truncate rounded-full bg-slate-100 px-2 py-0.5 text-xs text-ink-600">
+                          <span dir="auto" className="truncate rounded-full bg-slate-100 px-2 py-0.5 text-sm text-ink-600">
                             {sp.promoted}
                           </span>
                         )}

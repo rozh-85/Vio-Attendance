@@ -249,7 +249,7 @@ function RoomList() {
                           {/* dir: a Kurdish name starts from the right, and a long one is cut at its end. */}
                           <span
                             dir="auto"
-                            className="line-clamp-2 text-base font-bold leading-snug [font-synthesis:none] [overflow-wrap:anywhere] sm:line-clamp-1"
+                            className="line-clamp-2 text-base font-bold leading-snug [overflow-wrap:anywhere] sm:line-clamp-1"
                           >
                             {r.title}
                           </span>
