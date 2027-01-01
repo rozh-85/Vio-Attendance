@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 import { Screen } from '@/components/Screen';
 import { LockdownGate } from '@/components/LockdownGate';
 import { useAuth } from '@/services/auth/context';
-import { useHomeScreenApp } from '@/services/homeScreen';
+import { paths } from '@/routes';
+import { isHomeScreenApp, useHomeScreenApp } from '@/services/homeScreen';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 /**
@@ -16,6 +18,14 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { authRequired, user, loading } = useAuth();
   useHomeScreenApp(!authRequired || !!user);
+  const location = useLocation();
+
+  // The app on the Home Screen starts on Home, also from an icon saved on
+  // another page. 'default' is the router's key for the page it was opened on,
+  // so moving around and a reload stay where they are.
+  if (location.key === 'default' && location.pathname !== paths.home && isHomeScreenApp()) {
+    return <Navigate to={paths.home} replace />;
+  }
 
   // The whole supervisor app is the "Vio admin" view, so it follows the
   // maintenance switch. Public employee pages (check-in / check-out / recover /

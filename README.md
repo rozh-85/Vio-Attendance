@@ -539,7 +539,8 @@ route while signed out — shows the neutral employee page, so nobody stumbles
 onto the admin area.
 
 **On the phone's Home Screen.** Open `/VioAdmin` or Home and choose *Add to Home
-Screen*: the app gets the Vio icon and opens on Home. An iPhone does not share
+Screen*: the app gets the Vio icon and opens on Home, also from an icon saved on
+another supervisor page. An iPhone does not share
 Safari's sign-in with it, so the first time it asks to sign in once more; in that
 app the neutral page leads to the sign-in, because there is no address bar.
 Only the supervisor's pages carry the manifest (`useHomeScreenApp`), so a seller
