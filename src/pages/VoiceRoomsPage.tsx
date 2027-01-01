@@ -4,6 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { format, parseISO } from 'date-fns';
 import { AdminLayout } from '@/components/AdminLayout';
 import { KIND_LABEL } from '@/components/voice/kinds';
+import { RoomCard } from '@/components/voice/RoomCard';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -245,10 +246,10 @@ function RoomList() {
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
-                          {/* dir: a long Kurdish name is cut at its end, not at its beginning. */}
+                          {/* dir: a Kurdish name starts from the right, and a long one is cut at its end. */}
                           <span
                             dir="auto"
-                            className="line-clamp-2 text-left text-base font-bold leading-snug [overflow-wrap:anywhere] sm:line-clamp-1"
+                            className="line-clamp-2 text-base font-bold leading-snug [font-synthesis:none] [overflow-wrap:anywhere] sm:line-clamp-1"
                           >
                             {r.title}
                           </span>
@@ -502,54 +503,44 @@ function Room({ id }: { id: string }) {
 
   return (
     <>
-      {back}
-      <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 leading-snug text-2xl font-semibold tracking-tight text-ink-900">
-            <bdi className="min-w-0 [font-synthesis:none] [overflow-wrap:anywhere]">{room.title}</bdi>
-            {room.open ? <Badge tone="success">Open</Badge> : <Badge>Closed</Badge>}
-          </h1>
-          {room.question && (
-            <p className="mt-2 max-w-3xl whitespace-pre-wrap text-base leading-loose text-ink-600">
-              <bdi>{room.question}</bdi>
-            </p>
-          )}
-        </div>
-        {/* Three even buttons on a phone, beside the name from a tablet up. */}
-        <div className="grid shrink-0 grid-cols-3 gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            className={TOUCH}
-            leftIcon={<Pencil width={15} height={15} />}
-            aria-expanded={editing}
-            onClick={() => setEditing(!editing)}
-          >
-            Edit
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className={TOUCH}
-            leftIcon={<Lock width={15} height={15} />}
-            title={room.open ? 'Stop the link; the texts stay' : 'Let the link take texts again'}
-            onClick={() =>
-              void run(() => getVoiceStore().saveRoom(id, { title: room.title, question: room.question, open: !room.open }))
-            }
-          >
-            {room.open ? 'Close' : 'Reopen'}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className={cn(TOUCH, 'text-rose-600')}
-            leftIcon={<Trash width={15} height={15} />}
-            aria-expanded={askDelete}
-            onClick={() => setAskDelete(!askDelete)}
-          >
-            Delete
-          </Button>
-        </div>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        {back}
+        {room.open ? <Badge tone="success">Open</Badge> : <Badge>Closed</Badge>}
+      </div>
+      <RoomCard title={room.title} question={room.question} />
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:flex">
+        <Button
+          size="sm"
+          variant="outline"
+          className={TOUCH}
+          leftIcon={<Pencil width={15} height={15} />}
+          aria-expanded={editing}
+          onClick={() => setEditing(!editing)}
+        >
+          Edit
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className={TOUCH}
+          leftIcon={<Lock width={15} height={15} />}
+          title={room.open ? 'Stop the link; the texts stay' : 'Let the link take texts again'}
+          onClick={() =>
+            void run(() => getVoiceStore().saveRoom(id, { title: room.title, question: room.question, open: !room.open }))
+          }
+        >
+          {room.open ? 'Close' : 'Reopen'}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className={cn(TOUCH, 'text-rose-600')}
+          leftIcon={<Trash width={15} height={15} />}
+          aria-expanded={askDelete}
+          onClick={() => setAskDelete(!askDelete)}
+        >
+          Delete
+        </Button>
       </div>
       {askDelete && (
         <DeleteRoom

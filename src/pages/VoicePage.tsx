@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/Button';
-import { CheckCircle, Lock, MessageSquare } from '@/components/icons';
+import { RoomCard } from '@/components/voice/RoomCard';
+import { CheckCircle, Lock } from '@/components/icons';
 import {
   MAX_POINT_LENGTH,
   getVoiceStore,
@@ -176,22 +177,7 @@ export function VoicePage() {
   } else {
     body = (
       <form onSubmit={onSubmit}>
-        {/* The meeting and what is asked, as one of the squares on Home. */}
-        <div className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#b73235] to-[#92211f] p-5 text-white shadow-sm sm:p-8">
-          <MessageSquare
-            aria-hidden
-            strokeWidth={1.5}
-            className="pointer-events-none absolute -bottom-8 -end-6 size-36 opacity-10 sm:size-48"
-          />
-          <h1 dir="auto" className="relative text-[1.75rem] font-bold leading-snug [overflow-wrap:anywhere] sm:text-4xl sm:leading-snug">
-            {room.title}
-          </h1>
-          {room.question && (
-            <p dir="auto" className="relative mt-2 whitespace-pre-wrap text-lg leading-loose text-white/95 [overflow-wrap:anywhere] sm:mt-3 sm:text-xl sm:leading-loose">
-              {room.question}
-            </p>
-          )}
-        </div>
+        <RoomCard title={room.title} question={room.question} />
 
         <section className="mt-4 rounded-2xl border border-slate-200 bg-card p-4 shadow-sm sm:mt-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
