@@ -3,7 +3,7 @@ import { getSupabaseClient } from '@/lib/supabase';
 
 /**
  * Employee voice: the owner makes a room for a meeting and sends its link;
- * whoever has the link writes their points, with no sign-in and no name. In
+ * whoever has the link writes what they think, with no sign-in and no name. In
  * Supabase it goes through the functions in supabase/voice.sql; with no
  * Supabase configured, the same rules run on this browser's storage.
  *
@@ -30,7 +30,7 @@ export interface VoiceRoom extends RoomInfo {
 export interface NewPoint {
   /** Random, made by the page: sending again after a lost answer saves nothing twice. */
   id: string;
-  /** '' when the employee did not say. */
+  /** '' since the page has one box; older texts still have one. */
   kind: PointKind | '';
   body: string;
 }
@@ -42,7 +42,6 @@ export interface VoicePoint extends NewPoint {
 
 /** As in supabase/voice.sql. */
 export const MAX_POINT_LENGTH = 2000;
-export const MAX_POINTS_PER_SEND = 50;
 
 export type VoiceErrorCode =
   | 'ROOM_NOT_FOUND'
@@ -73,7 +72,7 @@ export function voiceErrorMessage(err: unknown): string {
     case 'NOT_SET_UP':
       return 'Employee voice is not set up in the database yet. Run supabase/voice.sql once in the Supabase SQL editor.';
     case 'NOT_ALLOWED':
-      return 'This account cannot read the employees’ points. Sign out, and sign in again with your own account.';
+      return 'This account cannot read what the employees wrote. Sign out, and sign in again with your own account.';
     case 'OFFLINE':
       return 'No internet, or the server does not answer. Please try again.';
     default:

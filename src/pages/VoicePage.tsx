@@ -1,20 +1,16 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/Button';
-import { KINDS } from '@/components/voice/kinds';
-import { CheckCircle, Lock, Plus, X } from '@/components/icons';
+import { CheckCircle, Lock } from '@/components/icons';
 import {
-  MAX_POINTS_PER_SEND,
   MAX_POINT_LENGTH,
   getVoiceStore,
   voiceErrorCode,
   type NewPoint,
-  type PointKind,
   type RoomInfo,
   type VoiceErrorCode,
 } from '@/services/voice/store';
-import { cn } from '@/utils/cn';
 import { uid } from '@/utils/id';
 
 type Lang = 'ku' | 'en';
@@ -23,14 +19,10 @@ const TEXT = {
   ku: {
     noName: 'بێ ناو دەنێردرێت',
     privacy: 'ناو، ژمارەی مۆبایل و کاتی ناردن هەڵناگیرێن. ناوی خۆت مەنووسە.',
-    optional: 'پێویست ناکات هەموویان پڕ بکەیتەوە.',
-    kinds: {
-      problem: { ask: 'چی کێشەیە؟', hint: 'کێشەیەک لێرە بنووسە…', more: 'کێشەیەکی تر' },
-      idea: { ask: 'پێشنیارت چییە؟', hint: 'پێشنیارێک لێرە بنووسە…', more: 'پێشنیارێکی تر' },
-      good: { ask: 'چی باشە؟', hint: 'شتێکی باش لێرە بنووسە…', more: 'شتێکی باشی تر' },
-    },
-    remove: 'سڕینەوەی ئەم خاڵە',
-    send: (n: number) => (n > 1 ? `ناردنی ${n.toLocaleString('ar-IQ-u-nu-arab')} خاڵ` : 'ناردن'),
+    ask: 'بۆچوونت چییە؟',
+    hint: 'هەرچی پێت باشە لێرە بینووسە: کێشەکان، پێشنیارەکانت، یان ئەو شتانەی باشن…',
+    left: (n: number) => `${n.toLocaleString('ar-IQ-u-nu-arab')} پیتی تر دەتوانیت بنووسیت`,
+    send: 'ناردن',
     thanks: 'سوپاس، گەیشت!',
     thanksText: 'نووسینەکەت بێ ناو نێردرا.',
     more: 'شتێکی تریش بنووسە',
@@ -53,21 +45,17 @@ const TEXT = {
   en: {
     noName: 'Sent with no name',
     privacy: 'Your name, phone number and the time are not saved. Do not write your name.',
-    optional: 'You do not have to fill in all of them.',
-    kinds: {
-      problem: { ask: 'What is a problem?', hint: 'Write a problem here…', more: 'Another problem' },
-      idea: { ask: 'What do you suggest?', hint: 'Write a suggestion here…', more: 'Another suggestion' },
-      good: { ask: 'What is good?', hint: 'Write a good thing here…', more: 'Another good thing' },
-    },
-    remove: 'Remove this point',
-    send: (n: number) => (n > 1 ? `Send ${n} points` : 'Send'),
+    ask: 'What do you think?',
+    hint: 'Write anything you want here: problems, your suggestions, or what is good…',
+    left: (n: number) => `You can write ${n} more letters`,
+    send: 'Send',
     thanks: 'Thank you, it arrived!',
     thanksText: 'Your text was sent with no name.',
     more: 'Write something else',
     loading: 'Loading…',
     retry: 'Try again',
     closed: 'This room is closed',
-    closedText: 'It takes no more points.',
+    closedText: 'It takes no more texts.',
     missing: 'This link does not work',
     missingText: 'It may not have been copied whole. Please ask for it again.',
     failed: {
@@ -86,9 +74,9 @@ function failedText(t: (typeof TEXT)[Lang], code: VoiceErrorCode): string {
   return code in t.failed ? t.failed[code as keyof typeof t.failed] : t.failed.OTHER;
 }
 
-const emptyPoint = (kind: PointKind): NewPoint => ({ id: uid(), kind, body: '' });
-/** One empty box for each kind. */
-const emptyForm = () => KINDS.map((k) => emptyPoint(k.id));
+const emptyText = (): NewPoint => ({ id: uid(), kind: '', body: '' });
+/** From this many letters before the end, the page says how many are left. */
+const SAY_LEFT = 300;
 
 /** A page with nothing to fill in: closed, a broken link, sent. */
 function Notice({ icon, title, text, children }: { icon?: ReactNode; title: string; text?: string; children?: ReactNode }) {
@@ -103,8 +91,8 @@ function Notice({ icon, title, text, children }: { icon?: ReactNode; title: stri
 }
 
 /**
- * Where an employee writes their points about the company, from the link the
- * owner sent. No sign-in and no name. Nothing about the phone is read or sent
+ * Where an employee writes what they think about the company, all in one box,
+ * from the link the owner sent. No sign-in and no name. Nothing about the phone is read or sent
  * here, and what is being written is not kept on it either: a phone can be
  * shared.
  */
@@ -114,12 +102,10 @@ export function VoicePage() {
   const t = TEXT[lang];
   const [room, setRoom] = useState<RoomInfo | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading');
-  const [points, setPoints] = useState<NewPoint[]>(emptyForm);
+  const [text, setText] = useState<NewPoint>(emptyText);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<VoiceErrorCode | null>(null);
-  /** The box to put the cursor in, once it is on the page. */
-  const focusId = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     setState('loading');
@@ -140,24 +126,17 @@ export function VoicePage() {
     if (room) document.title = room.title;
   }, [room]);
 
-  const write = (id: string, body: string) => setPoints((all) => all.map((p) => (p.id === id ? { ...p, body } : p)));
-
-  function addPoint(kind: PointKind) {
-    const next = emptyPoint(kind);
-    focusId.current = next.id;
-    setPoints((all) => [...all, next]);
-  }
-
-  const written = points.filter((p) => p.body.trim());
+  const written = text.body.trim();
+  const left = MAX_POINT_LENGTH - text.body.length;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!written.length || sending) return;
+    if (!written || sending) return;
     setSending(true);
     setError(null);
     try {
-      await getVoiceStore().send(roomId, written.map((p) => ({ ...p, body: p.body.trim() })));
-      setPoints(emptyForm());
+      await getVoiceStore().send(roomId, [{ ...text, body: written }]);
+      setText(emptyText());
       setSent(true);
       window.scrollTo({ top: 0 });
     } catch (err) {
@@ -212,69 +191,22 @@ export function VoicePage() {
           </p>
         </div>
 
-        <p className="mt-3 text-xs text-ink-500 sm:mt-6 sm:text-sm">{t.optional}</p>
-        <div className="mt-1.5 space-y-3 sm:mt-2 sm:space-y-4">
-          {KINDS.map((k) => {
-            const text = t.kinds[k.id];
-            const own = points.filter((p) => p.kind === k.id);
-            return (
-              <section key={k.id} className="rounded-2xl border border-slate-200 bg-card p-3 shadow-sm sm:p-5">
-                <h2 id={`ask-${k.id}`} className="flex items-center gap-2.5 font-bold sm:text-lg">
-                  <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg sm:size-10 sm:rounded-xl', k.tint)}>
-                    <k.icon className="size-4.5 sm:size-5" />
-                  </span>
-                  {text.ask}
-                </h2>
-                {own.map((p) => (
-                  <div key={p.id} className="relative mt-2 sm:mt-3">
-                    <textarea
-                      ref={(el) => {
-                        if (el && focusId.current === p.id) {
-                          focusId.current = null;
-                          el.focus();
-                        }
-                      }}
-                      aria-labelledby={`ask-${k.id}`}
-                      // Empty, the box follows the page, so the hint reads the right way round.
-                      dir={p.body ? 'auto' : undefined}
-                      rows={2}
-                      maxLength={MAX_POINT_LENGTH}
-                      autoComplete="off"
-                      placeholder={text.hint}
-                      value={p.body}
-                      onChange={(e) => write(p.id, e.target.value)}
-                      className={cn(
-                        'block min-h-18 w-full resize-none rounded-xl border border-slate-300 bg-card px-3 py-2.5 text-base sm:min-h-24 sm:px-4 sm:py-3 leading-relaxed text-ink-900 [field-sizing:content] placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30',
-                        own.length > 1 && (lang === 'ku' ? 'pl-12' : 'pr-12'),
-                      )}
-                    />
-                    {own.length > 1 && (
-                      <button
-                        type="button"
-                        aria-label={t.remove}
-                        title={t.remove}
-                        onClick={() => setPoints((all) => all.filter((x) => x.id !== p.id))}
-                        className="absolute end-1.5 top-1.5 grid size-10 place-items-center rounded-lg text-ink-400 hover:bg-slate-100 hover:text-rose-600"
-                      >
-                        <X width={18} height={18} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-                {/* Once the last box is used, there is room for one more. */}
-                {own[own.length - 1]?.body.trim() && points.length < MAX_POINTS_PER_SEND && (
-                  <button
-                    type="button"
-                    onClick={() => addPoint(k.id)}
-                    className="mt-2 inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-brand-600 hover:bg-brand-50"
-                  >
-                    <Plus width={18} height={18} /> {text.more}
-                  </button>
-                )}
-              </section>
-            );
-          })}
-        </div>
+        <section className="mt-3 rounded-2xl border border-slate-200 bg-card p-3 shadow-sm sm:mt-5 sm:p-5">
+          <label htmlFor="voice-text" className="block font-bold sm:text-lg">
+            {t.ask}
+          </label>
+          <textarea
+            id="voice-text"
+            // Empty, the box follows the page, so the hint reads the right way round.
+            dir={text.body ? 'auto' : undefined}
+            maxLength={MAX_POINT_LENGTH}
+            autoComplete="off"
+            placeholder={t.hint}
+            value={text.body}
+            onChange={(e) => setText({ ...text, body: e.target.value })}
+            className="mt-2 block min-h-[max(12rem,40dvh)] w-full resize-none rounded-xl border border-slate-300 bg-card px-3 py-2.5 text-base leading-loose text-ink-900 [field-sizing:content] placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:mt-3 sm:px-4 sm:py-3"
+          />
+        </section>
 
         {/* Always in reach, however much is written. */}
         <div className="sticky bottom-0 -mx-4 mt-2 bg-surface/95 px-4 py-3 backdrop-blur sm:mt-4 sm:pb-6">
@@ -283,8 +215,13 @@ export function VoicePage() {
               {failedText(t, error)}
             </p>
           )}
-          <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 disabled:!opacity-100 max-sm:h-12" loading={sending} disabled={!written.length}>
-            {t.send(written.length)}
+          {left <= SAY_LEFT && (
+            <p role="status" className="mb-2 text-sm text-amber-700">
+              {t.left(left)}
+            </p>
+          )}
+          <Button type="submit" size="lg" fullWidth className="disabled:!bg-slate-200 disabled:!text-ink-500 disabled:!opacity-100 max-sm:h-12" loading={sending} disabled={!written}>
+            {t.send}
           </Button>
         </div>
       </form>

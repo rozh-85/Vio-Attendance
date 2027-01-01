@@ -442,29 +442,32 @@ its own device. The items and photos come from
 [`scripts/import-pos-2026.py`](scripts/import-pos-2026.py), which checks every
 offer price against its percentage.
 
-## Employee voice (points with no name)
+## Employee voice (texts with no name)
 
 For a meeting: the owner makes a **room** at **`/rozhadmin/voice`** (same owner
 password) and sends its link, by *Copy link*, *WhatsApp* or the *QR code* on the
-screen. Employees open it with no sign-in, in Kurdish or English, and find one
-box each for a problem (چی کێشەیە؟), a suggestion (پێشنیارت چییە؟) and a good
-thing (چی باشە؟). They fill in what they want, and a used box offers another of
-its kind. The points show up on the owner's page by themselves: three columns side
-by side on a computer, four tabs on a phone or tablet, with **New** on the ones
-not read yet on that device. *Close* stops the link and keeps what was written,
-*Reopen* lets it take points again. The bin on a room (or *Delete* inside it)
-deletes it with its points, after asking.
+screen. Employees open it with no sign-in, in Kurdish or English, and write all
+they want in one large box (up to 2,000 letters, about a page). The texts show up
+on the owner's page by themselves, with **New** on the ones not read yet on that
+device. *Close* stops the link and keeps what was written, *Reopen* lets it take
+texts again. The bin on a room (or *Delete* inside it) deletes it with its texts,
+after asking.
 
-**No name, really.** The database keeps the text, its kind and the **day**.
-There is no name, phone, account, device or time, points sent together are not
-tied to each other, and the list is in random order inside a day. The phone keeps
+**PDF.** *PDF* on a text makes a file of that one, *Export all* one file with each
+text on its own A4 page. It is a real file, not a print window: a phone opens its
+share sheet, a computer downloads it ([`voicePdf.ts`](src/services/report/voicePdf.ts)).
+The pages are pictures, so their words cannot be selected.
+
+**No name, really.** The database keeps the text and the **day** (and, on texts from
+before there was one box, a kind: problem, idea or good). There is no name, phone,
+account, device or time, and the list is in random order inside a day. The phone keeps
 nothing either. Do not add any of these: the page promises it to the employees.
 (Supabase's own server log lists every request to the whole app with its
 network address for a short while, without the text.)
 
 **Database: run [`supabase/voice.sql`](supabase/voice.sql) once** in the
 Supabase SQL editor (safe to run again). The database lets only the login
-`vioadmin@gmail.com` list the rooms, read the points or change anything. Whoever
+`vioadmin@gmail.com` list the rooms, read the texts or change anything. Whoever
 signs in with it is stopped only by the owner password, which hides the page. To
 let the owner alone in, make a login of their own in Supabase and put its email
 in that file, in `voice_can_read()` and in the check at the top.
@@ -528,7 +531,7 @@ src/
 | `/repair`                | Repair desk | Repairs (عەتڵ): own sign-in, search by phone, small prints |
 | `/pos`                   | Anyone with the link | The till: sell, past sales, returns, A4 invoice — no sign-in |
 | `/rozhadmin/pos`         | Owner      | What the till sold, every filter, and its price list (same password) |
-| `/voice/:roomId`         | Anyone with the link | Employees write points about the company, no sign-in and no name |
+| `/voice/:roomId`         | Anyone with the link | Employees write about the company, no sign-in and no name |
 | `/rozhadmin/voice`       | Owner      | The rooms, their links and what was written (same password) |
 
 Anything else — `/login`, `/register`, any unknown URL, and every supervisor

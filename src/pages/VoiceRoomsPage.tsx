@@ -1,22 +1,22 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { format, parseISO } from 'date-fns';
 import { AdminLayout } from '@/components/AdminLayout';
-import { KINDS } from '@/components/voice/kinds';
+import { KIND_LABEL } from '@/components/voice/kinds';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Textarea } from '@/components/ui/Input';
-import { ArrowLeft, Check, ChevronRight, Copy, Lock, MessageSquare, Pencil, Plus, QrIcon, Trash } from '@/components/icons';
+import { ArrowLeft, Check, ChevronRight, Copy, Download, Lock, MessageSquare, Pencil, Plus, QrIcon, Trash } from '@/components/icons';
 import { useCopy } from '@/hooks/useCopy';
 import { paths } from '@/routes';
+import { exportVoicePdf } from '@/services/report/voicePdf';
 import {
   getVoiceStore,
   saveSeenPoints,
   seenPoints,
   voiceErrorMessage,
-  type PointKind,
   type RoomInfo,
   type VoicePoint,
   type VoiceRoom,
@@ -25,7 +25,7 @@ import { cn } from '@/utils/cn';
 import { uid } from '@/utils/id';
 import { absoluteUrl } from '@/utils/url';
 
-/** New points show up by themselves while the page is open. */
+/** New texts show up by themselves while the page is open. */
 const REFRESH_MS = 10_000;
 
 const NEW_ROOM: RoomInfo = {
@@ -140,7 +140,7 @@ function DeleteRoom({
   return (
     <div className="mt-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
       <p>
-        Delete this room{room.points > 0 && ` and its ${count(room.points, 'point')}`}? Its link stops working. This cannot be
+        Delete this room{room.points > 0 && ` and its ${count(room.points, 'text')}`}? Its link stops working. This cannot be
         undone.
       </p>
       {error && <p role="alert" className="mt-2 font-semibold">{error}</p>}
@@ -253,7 +253,7 @@ function RoomList() {
                             {r.title}
                           </span>
                           <span className="mt-0.5 block truncate text-sm text-ink-500">
-                            {count(r.points, 'point')} · {format(parseISO(r.createdAt), 'd MMM yyyy')}
+                            {count(r.points, 'text')} · {format(parseISO(r.createdAt), 'd MMM yyyy')}
                           </span>
                         </span>
                         {fresh > 0 && <Badge tone="info" className="shrink-0 max-sm:hidden">{fresh} new</Badge>}
@@ -357,16 +357,28 @@ function ShareBar({ title, url }: { title: string; url: string }) {
   );
 }
 
-/** One point. Deleting asks here, on the point itself. */
-function PointCard({ point, isNew, onDelete }: { point: VoicePoint; isNew: boolean; onDelete: () => Promise<void> }) {
+/** What one employee wrote: as a PDF, or deleted. Deleting asks here, on the text itself. */
+function TextCard({
+  text,
+  isNew,
+  exporting,
+  onExport,
+  onDelete,
+}: {
+  text: VoicePoint;
+  isNew: boolean;
+  exporting: boolean;
+  onExport: () => void;
+  onDelete: () => Promise<void>;
+}) {
   const [asking, setAsking] = useState(false);
   return (
     <li className="flex min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-card shadow-sm">
-      <p dir="auto" className="flex-1 whitespace-pre-wrap px-4 pt-4 text-base leading-relaxed [overflow-wrap:anywhere]">
-        {point.body}
+      <p dir="auto" className="whitespace-pre-wrap px-4 pb-3 pt-4 text-base leading-loose [overflow-wrap:anywhere]">
+        {text.body}
       </p>
       {asking ? (
-        <div className="grid grid-cols-2 gap-2 p-3">
+        <div className="grid grid-cols-2 gap-2 border-t border-slate-200 p-3">
           <Button size="sm" variant="danger" className={TOUCH} onClick={() => void onDelete()}>
             Delete
           </Button>
@@ -375,15 +387,29 @@ function PointCard({ point, isNew, onDelete }: { point: VoicePoint; isNew: boole
           </Button>
         </div>
       ) : (
-        <div className="flex items-center gap-2 py-1 pl-4 pr-1">
-          <span className="text-xs text-ink-500">{format(parseISO(point.day), 'd MMM yyyy')}</span>
-          {isNew && <Badge tone="info">New</Badge>}
+        <div className="flex items-center gap-2 border-t border-slate-200 py-1.5 pl-4 pr-1.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="whitespace-nowrap text-xs text-ink-500">{format(parseISO(text.day), 'd MMM yyyy')}</span>
+            {isNew && <Badge tone="info">New</Badge>}
+            {text.kind && <Badge>{KIND_LABEL[text.kind].en}</Badge>}
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className={cn(TOUCH, 'shrink-0')}
+            leftIcon={<Download width={15} height={15} />}
+            loading={exporting}
+            title="This text as a PDF"
+            onClick={onExport}
+          >
+            PDF
+          </Button>
           <button
             type="button"
-            aria-label="Delete this point"
-            title="Delete this point"
+            aria-label="Delete this text"
+            title="Delete this text"
             onClick={() => setAsking(true)}
-            className="ml-auto grid size-11 place-items-center rounded-xl text-ink-400 hover:bg-slate-100 hover:text-rose-600 lg:size-9"
+            className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-400 hover:bg-slate-100 hover:text-rose-600 lg:size-9"
           >
             <Trash width={16} height={16} />
           </button>
@@ -393,12 +419,13 @@ function PointCard({ point, isNew, onDelete }: { point: VoicePoint; isNew: boole
   );
 }
 
-/** One room: its link to send, and every point written in it. */
+/** One room: its link to send, and every text written in it. */
 function Room({ id }: { id: string }) {
   const navigate = useNavigate();
   const [room, setRoom] = useState<VoiceRoom | null | undefined>(undefined);
   const [points, setPoints] = useState<VoicePoint[]>([]);
-  const [filter, setFilter] = useState<PointKind | null>(null);
+  /** What is being made into a PDF: one text by its id, or all of them. */
+  const [exporting, setExporting] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -436,6 +463,17 @@ function Room({ id }: { id: string }) {
     }
   }
 
+  async function exportPdf(what: string, texts: VoicePoint[]) {
+    setExporting(what);
+    try {
+      await exportVoicePdf(room?.title ?? '', texts);
+    } catch (err) {
+      setError(voiceErrorMessage(err));
+    } finally {
+      setExporting(null);
+    }
+  }
+
   const back = (
     <Link
       to={paths.voiceRooms}
@@ -460,13 +498,7 @@ function Room({ id }: { id: string }) {
 
   const isNew = (p: VoicePoint) => !seenBefore.has(p.id);
   // New ones first, so they are not lost among the ones already read.
-  const ofKind = (kind: VoicePoint['kind']) =>
-    points.filter((p) => p.kind === kind).sort((a, b) => Number(isNew(b)) - Number(isNew(a)));
-  // Points sent before the page had a box for each kind may have none.
-  const columns: { id: VoicePoint['kind']; label: string; icon: ReactNode; tint: string; points: VoicePoint[] }[] = [
-    ...KINDS.map((k) => ({ ...k, icon: <k.icon width={18} height={18} />, points: ofKind(k.id) })),
-    { id: '' as const, label: 'Other', icon: <MessageSquare width={18} height={18} />, tint: 'bg-slate-100 text-ink-500', points: ofKind('') },
-  ].filter((c) => c.id !== '' || c.points.length > 0);
+  const texts = [...points].sort((a, b) => Number(isNew(b)) - Number(isNew(a)));
 
   return (
     <>
@@ -500,7 +532,7 @@ function Room({ id }: { id: string }) {
             variant="outline"
             className={TOUCH}
             leftIcon={<Lock width={15} height={15} />}
-            title={room.open ? 'Stop the link; the points stay' : 'Let the link take points again'}
+            title={room.open ? 'Stop the link; the texts stay' : 'Let the link take texts again'}
             onClick={() =>
               void run(() => getVoiceStore().saveRoom(id, { title: room.title, question: room.question, open: !room.open }))
             }
@@ -548,7 +580,7 @@ function Room({ id }: { id: string }) {
       ) : (
         <Card className="mt-4 flex items-center gap-3 p-4 text-sm text-ink-600 sm:mt-6">
           <Lock width={18} height={18} className="shrink-0" />
-          The room is closed. Nobody can write any more, and every point stays here.
+          The room is closed. Nobody can write any more, and every text stays here.
         </Card>
       )}
 
@@ -557,66 +589,38 @@ function Room({ id }: { id: string }) {
           <MessageSquare width={36} height={36} className="mx-auto text-ink-300" />
           <p className="mt-3 text-lg font-bold">Nothing written yet</p>
           <p className="mt-1 text-ink-500">
-            {room.open ? 'Send the link. New points show up here by themselves.' : 'Reopen the room to send its link.'}
+            {room.open ? 'Send the link. New texts show up here by themselves.' : 'Reopen the room to send its link.'}
           </p>
         </Card>
       ) : (
         <>
-          {/* Up to a tablet the columns lie under each other: four even tabs,
-              always in reach, pick one. A computer shows all three at once. */}
-          <div className="sticky top-14 z-20 -mx-4 mt-2 bg-surface/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:mt-4 sm:px-6 lg:hidden [@media(max-height:480px)]:static">
-            <div className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-200 bg-card p-1 shadow-sm">
-              {[{ id: null, label: 'All' }, ...KINDS].map((k) => (
-                <button
-                  key={k.label}
-                  type="button"
-                  aria-pressed={filter === k.id}
-                  onClick={() => setFilter(k.id)}
-                  className={cn(
-                    'flex h-13 min-w-0 flex-col items-center justify-center rounded-xl transition-colors',
-                    filter === k.id ? 'bg-brand-600 text-white' : 'text-ink-600 hover:bg-slate-50',
-                  )}
-                >
-                  <span className="text-base font-bold leading-tight">
-                    {k.id ? points.filter((p) => p.kind === k.id).length : points.length}
-                  </span>
-                  <span className="whitespace-nowrap text-xs font-semibold leading-tight">{k.label}</span>
-                </button>
-              ))}
+          <div className="mt-6 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold">{count(texts.length, 'text')}</h2>
+              <p className="text-xs text-ink-500 sm:text-sm">In the PDF each one has its own page.</p>
             </div>
+            <Button
+              className="shrink-0"
+              leftIcon={<Download width={18} height={18} />}
+              loading={exporting === 'all'}
+              disabled={exporting !== null}
+              onClick={() => void exportPdf('all', texts)}
+            >
+              Export all
+            </Button>
           </div>
-          <div className="mt-2 grid gap-6 lg:mt-6 lg:grid-cols-3 lg:gap-4 xl:gap-5">
-            {columns.map((c) => (
-              <section
-                key={c.label}
-                className={cn(
-                  'min-w-0 lg:rounded-2xl lg:bg-slate-100 lg:p-3 dark:lg:bg-card/50',
-                  c.id === '' && 'lg:col-span-3',
-                  (filter === null ? c.points.length === 0 : filter !== c.id) && 'max-lg:hidden',
-                )}
-              >
-                <h2 className={cn('mb-3 flex items-center gap-2.5 font-bold', filter !== null && 'max-lg:hidden')}>
-                  <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', c.tint)}>{c.icon}</span>
-                  {c.label}
-                  <span className="ml-auto pr-1 text-sm font-semibold text-ink-500">{c.points.length}</span>
-                </h2>
-                {c.points.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-ink-500">None yet</p>
-                ) : (
-                  <ul className="grid gap-3 sm:max-lg:grid-cols-2">
-                    {c.points.map((p) => (
-                      <PointCard
-                        key={p.id}
-                        point={p}
-                        isNew={isNew(p)}
-                        onDelete={() => run(() => getVoiceStore().deletePoint(p.id))}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </section>
+          <ul className="mt-3 grid items-start gap-3 md:grid-cols-2 md:gap-4">
+            {texts.map((p) => (
+              <TextCard
+                key={p.id}
+                text={p}
+                isNew={isNew(p)}
+                exporting={exporting === p.id}
+                onExport={() => void exportPdf(p.id, [p])}
+                onDelete={() => run(() => getVoiceStore().deletePoint(p.id))}
+              />
             ))}
-          </div>
+          </ul>
         </>
       )}
     </>
