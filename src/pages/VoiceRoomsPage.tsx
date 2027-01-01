@@ -625,5 +625,9 @@ function Room({ id }: { id: string }) {
  */
 export function VoiceRoomsPage() {
   const { roomId } = useParams();
-  return <AdminLayout>{roomId ? <Room key={roomId} id={roomId} /> : <RoomList />}</AdminLayout>;
+  return (
+    <AdminLayout>
+      <div className="font-soft">{roomId ? <Room key={roomId} id={roomId} /> : <RoomList />}</div>
+    </AdminLayout>
+  );
 }

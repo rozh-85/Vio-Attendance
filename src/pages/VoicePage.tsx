@@ -265,7 +265,7 @@ export function VoicePage() {
     <div
       dir={lang === 'ku' ? 'rtl' : 'ltr'}
       lang={lang === 'ku' ? 'ckb' : 'en'}
-      className="min-h-full bg-surface text-ink-900"
+      className="min-h-full bg-surface font-soft text-ink-900"
     >
       <header className="border-b border-slate-200 bg-card">
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-4 sm:h-16">

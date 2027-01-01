@@ -45,7 +45,7 @@ const MARK_GAP = mm(6);
 
 const INK = '#111827';
 const SOFT = '#64748b';
-const FONT = `'Vio Kurdish', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif`;
+const FONT = `'Vio Kurdish Soft', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif`;
 
 /** The speech bubble of the card in the app, and a quotation mark, both 24 wide. */
 const BUBBLE = 'M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4zM8 9h8M8 13h5';
@@ -80,7 +80,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
   return [...lines, line];
 }
 
-/** Titles in bold, all else in regular: both are real weights, also in Kurdish. */
+/** Titles in semi-bold, all else in regular: both are real weights, also in Kurdish. */
 function letters(ctx: CanvasRenderingContext2D, points: number, strong = false): void {
   ctx.font = `${strong ? 600 : 400} ${pt(points)}px ${FONT}`;
 }
@@ -199,7 +199,7 @@ async function picture(canvas: HTMLCanvasElement): Promise<PdfPage> {
 
 /** Makes the file and hands it over. One text or many: each starts its own page. */
 export async function exportVoicePdf(meeting: string, texts: VoicePoint[]): Promise<void> {
-  const fonts = [400, 600].map((weight) => document.fonts.load(`${weight} 40px 'Vio Kurdish'`, 'پ'));
+  const fonts = [400, 600].map((weight) => document.fonts.load(`${weight} 40px 'Vio Kurdish Soft'`, 'پ'));
   await Promise.race([Promise.all(fonts), new Promise((done) => setTimeout(done, 3000))]).catch(() => undefined);
 
   const canvas = document.createElement('canvas');

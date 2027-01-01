@@ -464,7 +464,9 @@ in the middle of its page, a longer text starts at the top in smaller letters.
 Kurdish* ([`index.css`](src/index.css)): titles and buttons (600) in Rabar 013, which is a
 bold font with no other weight, and all other text in Vazirmatn (free, SIL Open Font
 License). Use `font-bold` or `font-semibold` for a title and nothing for reading text, and
-keep Kurdish at 14px (`text-sm`) or more. Printed papers stay in Rabar throughout.
+keep Kurdish at 14px (`text-sm`) or more. Employee voice and its PDF use `font-soft`
+instead: Vazirmatn for the titles too, in a true semi-bold, as Rabar is heavy at small
+sizes. Printed papers stay in Rabar throughout.
 
 **No name, really.** The database keeps the text and the **day** (and, on texts from
 before there was one box, a kind: problem, idea or good). There is no name, phone,

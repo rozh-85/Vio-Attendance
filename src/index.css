@@ -23,6 +23,16 @@
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
 }
+/* Vazirmatn in all its weights, for pages whose titles are a true semi-bold in
+   Kurdish too (`font-soft`): Rabar is much heavier than that at small sizes. */
+@font-face {
+  font-family: 'Vio Kurdish Soft';
+  src: url('/fonts/Vazirmatn.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+}
 /* The printed papers (repair, till) are in Rabar throughout: a thin letter is
    lost on a receipt printer. All weights are this one file, so none is smeared. */
 @font-face {
@@ -39,6 +49,9 @@
      otherwise come from whichever system font has Arabic (e.g. Segoe UI). */
   --font-sans:
     'Vio Kurdish', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-soft:
+    'Vio Kurdish Soft', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
     Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
 
