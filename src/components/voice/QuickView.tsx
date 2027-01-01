@@ -96,6 +96,16 @@ export function QuickView({ title, texts, current, isNew, exporting, onShow, onE
           </button>
         </header>
 
+        {text && (
+          <div className="flex items-center justify-between gap-3 px-5 pt-4 sm:px-10">
+            <span className="text-sm text-ink-500">{format(parseISO(text.day), 'd MMM yyyy')}</span>
+            <span className="flex gap-1.5">
+              {isNew(text) && <Badge tone="info">New</Badge>}
+              {text.kind && <Badge>{KIND_LABEL[text.kind].en}</Badge>}
+            </span>
+          </div>
+        )}
+
         <div
           ref={page}
           tabIndex={-1}
@@ -119,35 +129,25 @@ export function QuickView({ title, texts, current, isNew, exporting, onShow, onE
           </p>
         </div>
 
-        {text && (
-          <footer className="border-t border-slate-200 px-4 pb-4 pt-3 sm:px-6">
-            <div className="flex min-h-11 items-center gap-2">
-              <span className="text-sm text-ink-500">{format(parseISO(text.day), 'd MMM yyyy')}</span>
-              {isNew(text) && <Badge tone="info">New</Badge>}
-              {text.kind && <Badge>{KIND_LABEL[text.kind].en}</Badge>}
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="ml-auto max-lg:h-11"
-                leftIcon={<Download width={15} height={15} />}
-                loading={exporting}
-                title="This text as a PDF"
-                onClick={() => onExport(text)}
-              >
-                PDF
-              </Button>
-            </div>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <Button type="button" variant="outline" fullWidth disabled={at === 0} leftIcon={<ArrowLeft width={18} height={18} />} onClick={() => go(-1)}>
-                Back
-              </Button>
-              <Button type="button" fullWidth disabled={at === texts.length - 1} onClick={() => go(1)}>
-                Next <ChevronRight width={18} height={18} />
-              </Button>
-            </div>
-          </footer>
-        )}
+        <footer className="grid grid-cols-3 gap-2 border-t border-slate-200 p-3 sm:gap-3 sm:px-6 sm:py-4">
+          <Button type="button" variant="outline" className="!px-2" disabled={at === 0} leftIcon={<ArrowLeft width={18} height={18} />} onClick={() => go(-1)}>
+            Back
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="!px-2"
+            leftIcon={<Download width={18} height={18} />}
+            loading={exporting}
+            title="This text as a PDF"
+            onClick={() => text && onExport(text)}
+          >
+            PDF
+          </Button>
+          <Button type="button" className="!px-2" disabled={at === texts.length - 1} onClick={() => go(1)}>
+            Next <ChevronRight width={18} height={18} />
+          </Button>
+        </footer>
       </div>
     </dialog>
   );

@@ -378,54 +378,59 @@ function TextCard({
   const [asking, setAsking] = useState(false);
   return (
     <li className="flex min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-card shadow-sm">
-      <p dir="auto" className="whitespace-pre-wrap px-4 pb-3 pt-4 text-base leading-loose [overflow-wrap:anywhere]">
+      <div className="flex items-center justify-between gap-3 px-4 pt-3">
+        <span className="whitespace-nowrap text-sm text-ink-500">{format(parseISO(text.day), 'd MMM yyyy')}</span>
+        <span className="flex gap-1.5">
+          {isNew && <Badge tone="info">New</Badge>}
+          {text.kind && <Badge>{KIND_LABEL[text.kind].en}</Badge>}
+        </span>
+      </div>
+      <p dir="auto" className="flex-1 whitespace-pre-wrap px-4 pb-3 pt-1 text-base leading-loose [overflow-wrap:anywhere]">
         {text.body}
       </p>
+      {/* Equal buttons, like the row of the room itself. */}
       {asking ? (
-        <div className="grid grid-cols-2 gap-2 border-t border-slate-200 p-3">
+        <div className="grid grid-cols-2 gap-2 px-3 pb-3">
           <Button size="sm" variant="danger" className={TOUCH} onClick={() => void onDelete()}>
-            Delete
+            Yes, delete
           </Button>
           <Button size="sm" variant="outline" className={TOUCH} onClick={() => setAsking(false)}>
-            Keep
+            Keep it
           </Button>
         </div>
       ) : (
-        <div className="flex items-center gap-2 border-t border-slate-200 py-1.5 pl-4 pr-1.5">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="whitespace-nowrap text-xs text-ink-500">{format(parseISO(text.day), 'd MMM yyyy')}</span>
-            {isNew && <Badge tone="info">New</Badge>}
-            {text.kind && <Badge>{KIND_LABEL[text.kind].en}</Badge>}
-          </div>
-          <button
-            type="button"
-            aria-label="Quick view of this text"
-            title="Quick view"
-            onClick={onView}
-            className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-500 hover:bg-slate-100 hover:text-ink-900 lg:size-9"
-          >
-            <Eye width={18} height={18} />
-          </button>
+        <div className="grid grid-cols-3 gap-2 px-3 pb-3">
           <Button
             size="sm"
             variant="outline"
-            className={cn(TOUCH, 'shrink-0')}
-            leftIcon={<Download width={15} height={15} />}
+            className={cn(TOUCH, '!px-1.5')}
+            leftIcon={<Eye width={16} height={16} />}
+            aria-label="Quick view of this text"
+            onClick={onView}
+          >
+            View
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className={cn(TOUCH, '!px-1.5')}
+            leftIcon={<Download width={16} height={16} />}
             loading={exporting}
             title="This text as a PDF"
             onClick={onExport}
           >
             PDF
           </Button>
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="outline"
+            className={cn(TOUCH, '!px-1.5 text-rose-600')}
+            leftIcon={<Trash width={16} height={16} />}
             aria-label="Delete this text"
-            title="Delete this text"
             onClick={() => setAsking(true)}
-            className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-400 hover:bg-slate-100 hover:text-rose-600 lg:size-9"
           >
-            <Trash width={16} height={16} />
-          </button>
+            Delete
+          </Button>
         </div>
       )}
     </li>
@@ -618,7 +623,7 @@ function Room({ id }: { id: string }) {
               </Button>
             </div>
           </div>
-          <ul className="mt-3 grid items-start gap-3 md:grid-cols-2 md:gap-4">
+          <ul className="mt-3 grid gap-3 md:grid-cols-2 md:gap-4">
             {texts.map((p) => (
               <TextCard
                 key={p.id}

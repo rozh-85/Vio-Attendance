@@ -454,7 +454,7 @@ on that device. *Close* stops the link and keeps what was written, *Reopen* lets
 texts again. The bin on a room (or *Delete* inside it) deletes it with its texts,
 after asking.
 
-**Quick view** (or the eye on a text) reads the texts on the screen, one at a time in large
+**Quick view** (or *View* on a text) reads the texts on the screen, one at a time in large
 letters, with *Next* and *Back*, a swipe or the arrow keys
 ([`QuickView.tsx`](src/components/voice/QuickView.tsx)).
 
