@@ -588,7 +588,7 @@ function Room({ id }: { id: string }) {
           <div className="mt-6 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-lg font-bold">{count(texts.length, 'text')}</h2>
-              <p className="text-xs text-ink-500 sm:text-sm">In the PDF each one has its own page.</p>
+              <p className="text-xs text-ink-500 sm:text-sm">In the PDF each one starts a new page.</p>
             </div>
             <Button
               className="shrink-0"

@@ -26,18 +26,18 @@ const SHEET_END = HEIGHT - mm(23);
 
 /**
  * The letters of a text, in points, and the most lines they are used for: a
- * short text stands large, a long one gets smaller until it fits the page.
+ * short text stands large, a longer one in a size that reads well on paper. A
+ * text too long for one page keeps the reading size and takes a second page;
+ * it is never made small to fit.
  */
 const SIZES = [
   [26, 4],
   [20, 8],
-  [16, Infinity],
-  [13.5, Infinity],
-  [11.5, Infinity],
-  [10.75, Infinity],
-  [10, Infinity],
+  [17, Infinity],
+  [15, Infinity],
+  [14, Infinity],
 ] as const;
-const SMALLEST = 10;
+const READING = 15;
 const LINE = 1.8;
 /** The quotation mark over the text, and the air under it. */
 const MARK = mm(13);
@@ -55,6 +55,13 @@ const QUOTE = 'M5 17h3l2-4V7H4v6h3zm9 0h3l2-4V7h-6v6h3z';
 function isRtl(text: string): boolean {
   const found = /[A-Za-z\u00c0-\u024f\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.exec(text);
   return !found || found[0] >= '\u0590';
+}
+
+interface Line {
+  text: string;
+  rtl: boolean;
+  /** The last line of a paragraph keeps its own length; the others fill the width. */
+  last: boolean;
 }
 
 /** Cuts one paragraph into lines; a word wider than the page is cut too. */
@@ -92,6 +99,47 @@ function write(ctx: CanvasRenderingContext2D, text: string, y: number, inset: nu
   ctx.fillText(text, rtl ? WIDTH - inset : inset, y);
 }
 
+/** A word of digits and signs only: it has no direction of its own. */
+const NUMBER = /^[^A-Za-z\u00c0-\u024f\u0590-\u08ff]*\d[^A-Za-z\u00c0-\u024f\u0590-\u08ff]*$/;
+
+/**
+ * The words of a line, but words of the other direction stay together with the
+ * numbers after them: "VO 2201" in a Kurdish line is read from the left, and
+ * only the browser itself lays such a piece out right.
+ */
+function pieces(text: string, rtl: boolean): string[] {
+  const out: string[] = [];
+  let foreign = false;
+  for (const word of text.split(' ')) {
+    const number = NUMBER.test(word);
+    const other = /[A-Za-z\u00c0-\u024f\u0590-\u08ff]/.test(word) && isRtl(word) !== rtl;
+    if (foreign && (other || number)) out[out.length - 1] += ` ${word}`;
+    else {
+      out.push(word);
+      foreign = other;
+    }
+  }
+  return out;
+}
+
+/** Writes a line from edge to edge, so both sides of the text are straight. */
+function writeLine(ctx: CanvasRenderingContext2D, line: Line, y: number, inset: number): void {
+  const parts = line.last ? [] : pieces(line.text, line.rtl);
+  const widths = parts.map((part) => ctx.measureText(part).width);
+  const width = WIDTH - 2 * inset;
+  const gap = (width - widths.reduce((sum, w) => sum + w, 0)) / (parts.length - 1);
+  // A line with few words, before a very long one, would get holes in it.
+  if (parts.length < 3 || gap > 3.2 * ctx.measureText(' ').width) {
+    write(ctx, line.text, y, inset, line.rtl);
+    return;
+  }
+  let at = inset;
+  parts.forEach((part, i) => {
+    write(ctx, part, y, at, line.rtl);
+    at += widths[i] + gap;
+  });
+}
+
 /** A drawing that is 24 wide, at `x`, `y` and `size` wide. */
 function draw(ctx: CanvasRenderingContext2D, path: string, x: number, y: number, size: number, how: 'fill' | 'stroke'): void {
   ctx.save();
@@ -127,7 +175,7 @@ function measureHeader(ctx: CanvasRenderingContext2D, meeting: string): Header {
 }
 
 /** The red header with the meeting and the day, the sheet for the text, and the foot. */
-function drawFrame(ctx: CanvasRenderingContext2D, meeting: string, header: Header, text: VoicePoint, page: string): void {
+function drawFrame(ctx: CanvasRenderingContext2D, meeting: string, header: Header, text: VoicePoint, page: string, part: string): void {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.textBaseline = 'alphabetic';
@@ -185,7 +233,7 @@ function drawFrame(ctx: CanvasRenderingContext2D, meeting: string, header: Heade
   ctx.stroke();
 
   ctx.fillStyle = SOFT;
-  const foot = 'بەبێ ناو نووسراوە';
+  const foot = ['بەبێ ناو نووسراوە', part].filter(Boolean).join('  ·  ');
   letters(ctx, 12);
   write(ctx, foot, HEIGHT - mm(11), SIDE, true);
   write(ctx, page, HEIGHT - mm(11), SIDE, false);
@@ -211,50 +259,59 @@ export async function exportVoicePdf(meeting: string, texts: VoicePoint[]): Prom
   const header = measureHeader(ctx, meeting);
   const top = header.end + mm(9) + PAD;
   // The mark's drawing ends halfway down its box: the words start from there.
-  const space = SHEET_END - PAD - top - MARK / 2 - MARK_GAP;
+  const mark = MARK / 2 + MARK_GAP;
+  const space = SHEET_END - PAD - top - mark;
   const inset = SIDE + PAD;
 
   // First the lines of every page, so each page can say how many there are.
-  const pages: { text: VoicePoint; points: number; centred: boolean; first: boolean; lines: { text: string; rtl: boolean }[] }[] = [];
+  const pages: { text: VoicePoint; points: number; centred: boolean; part: number; parts: number; lines: Line[] }[] = [];
   for (const text of texts) {
     const paragraphs = text.body.trim().split('\n');
-    for (const [points, most] of SIZES) {
-      const room = Math.floor(space / pt(points * LINE));
+    const cut = (points: number): Line[] => {
       letters(ctx, points);
-      const lines = paragraphs.flatMap((p) => wrap(ctx, p, WIDTH - 2 * inset).map((line) => ({ text: line, rtl: isRtl(p) })));
-      // Only a text too long for the smallest letters goes on to a second page.
-      if (lines.length > Math.min(room, most) && points !== SMALLEST) continue;
-      // A sentence or two stands in the middle, like a quotation. More than
-      // that, or a list, is easier to read from its own side and from the top.
-      const centred = paragraphs.length === 1 && lines.length <= 4;
-      for (let at = 0; at < lines.length; at += room) pages.push({ text, points, centred, first: at === 0, lines: lines.slice(at, at + room) });
-      break;
-    }
+      return paragraphs.flatMap((p) =>
+        wrap(ctx, p, WIDTH - 2 * inset).map((line, i, all) => ({ text: line, rtl: isRtl(p), last: i === all.length - 1 })),
+      );
+    };
+    const roomFor = (points: number, height: number) => Math.floor(height / pt(points * LINE));
+    const fits = SIZES.find(([points, most]) => cut(points).length <= Math.min(most, roomFor(points, space)));
+    const points = fits ? fits[0] : READING;
+    const lines = cut(points);
+    // A sentence or two stands in the middle, like a quotation. More than
+    // that, or a list, is easier to read from its own side and from the top.
+    const centred = paragraphs.length === 1 && lines.length <= 4;
+    const sheets: Line[][] = [lines.slice(0, roomFor(points, space))];
+    // Only the first page has the mark: the next ones have its room for lines.
+    const more = roomFor(points, space + mark);
+    for (let at = sheets[0].length; at < lines.length; at += more) sheets.push(lines.slice(at, at + more));
+    sheets.forEach((sheet, i) => pages.push({ text, points, centred, part: i + 1, parts: sheets.length, lines: sheet }));
   }
 
   const drawn: PdfPage[] = [];
   for (const [i, page] of pages.entries()) {
-    drawFrame(ctx, meeting, header, page.text, `${i + 1} / ${pages.length}`);
+    const part = page.parts > 1 ? `بەشی ${page.part} لە ${page.parts}` : '';
+    drawFrame(ctx, meeting, header, page.text, `${i + 1} / ${pages.length}`, part);
     const line = pt(page.points * LINE);
     // A little over the middle, where the eye expects it.
     let y = page.centred ? top + (space - page.lines.length * line) * 0.42 : top;
-    if (page.first) {
+    if (page.part === 1) {
       // The drawing keeps 4 of its 24 free at each side and 7 above it.
       const air = MARK / 6;
       const x = page.centred ? (WIDTH - MARK) / 2 : page.lines[0].rtl ? WIDTH - inset - MARK + air : inset - air;
       ctx.fillStyle = BRAND.red;
       draw(ctx, QUOTE, x, y - (MARK * 7) / 24, MARK, 'fill');
+      y += mark;
     }
-    y += MARK * 0.5 + MARK_GAP + pt(page.points * 1.1);
+    y += pt(page.points * 1.1);
 
     ctx.fillStyle = INK;
     letters(ctx, page.points);
-    for (const { text, rtl } of page.lines) {
+    for (const words of page.lines) {
       if (page.centred) {
-        ctx.direction = rtl ? 'rtl' : 'ltr';
+        ctx.direction = words.rtl ? 'rtl' : 'ltr';
         ctx.textAlign = 'center';
-        ctx.fillText(text, WIDTH / 2, y);
-      } else write(ctx, text, y, inset, rtl);
+        ctx.fillText(words.text, WIDTH / 2, y);
+      } else writeLine(ctx, words, y, inset);
       y += line;
     }
     drawn.push(await picture(canvas));

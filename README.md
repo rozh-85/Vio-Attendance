@@ -458,7 +458,9 @@ after asking.
 text on its own A4 page. It is a real file, not a print window: a phone opens its
 share sheet, a computer downloads it ([`voicePdf.ts`](src/services/report/voicePdf.ts)).
 The pages are pictures, so their words cannot be selected. A sentence or two stands large
-in the middle of its page, a longer text starts at the top in smaller letters.
+in the middle of its page; a longer text starts at the top, with both edges straight, in
+letters of 14 points or more. A text too long for one page goes on to a second one and is
+never made small to fit.
 
 **Kurdish letters.** The whole app sets Kurdish in two real weights under one name, *Vio
 Kurdish* ([`index.css`](src/index.css)): titles and buttons (600) in Rabar 013, which is a
